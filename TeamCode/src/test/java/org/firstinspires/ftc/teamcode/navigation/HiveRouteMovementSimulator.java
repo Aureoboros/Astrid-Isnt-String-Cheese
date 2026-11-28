@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.firstinspires.ftc.teamcode.config.HiveAutoConfig;
 import org.firstinspires.ftc.teamcode.config.RobotConfig;
+import org.firstinspires.ftc.teamcode.config.PreloadedHiveAutoConfig;
 import org.firstinspires.ftc.teamcode.control.HiveShotController;
 import org.firstinspires.ftc.teamcode.control.PollenBatchInventory;
 import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
@@ -136,7 +137,7 @@ final class HiveRouteMovementSimulator {
   private boolean shoot(Stage stage) {
     double started = time, fourthPulseAt = -1;
     HiveShotController shot = new HiveShotController(started, HiveAutoConfig.FEED_PULSE_SECONDS,
-        4, route.requiresTip(stage));
+        4, route.requiresTip(stage), PreloadedHiveAutoConfig.SHOOT_BATCH_TIMEOUT_SECONDS);
     while (time < scoringDeadline()) {
       time += DT;
       // Synthetic vision: stable high after .3s; required tip .4s after pulse 4 completes.

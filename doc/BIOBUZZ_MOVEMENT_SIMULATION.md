@@ -11,12 +11,50 @@ motor directions, Pinpoint, floor friction, acceleration, camera calibration, or
 real nectar counts. Speed/power scaling is assumed linear, not measured. Position
 and heading interpolate concurrently; each leg settles at its exact endpoint for
 at least 0.1 seconds. This is slightly more conservative than the executor's
-current 3-inch/5-degree practice endpoint tolerance (1.5 inches in live mode).
+current 3-inch/5-degree route tolerance (1 inch at pickups).
 The default unmeasured tag map skips the
 position correction, just as the executor does. A measured-map correction and its
 latency are not modeled.
 
-## Results under illustrative assumptions
+## November 28 current Red/Blue live configuration
+
+Ran the current route with live-mechanism dwell/shot timing and the actual
+`PreloadedHiveAutoConfig` unlimited movement deadlines. Both alliances completed
+all five stages, three simulated four-nectar batches, two flower pickups and two
+synthetic tip confirmations, then parked. Sampled paths were 180° mirrors and
+passed field/own-half footprint and nominal hive-frame clearance checks.
+
+| Assumed full-power translation / rotation | Red | Blue | Modeled elapsed |
+| --- | --- | --- | --- |
+| 100 in/s / 360°/s | Parked (−61, 48) | Parked (61, −48) | 33.70 s each |
+| 20 in/s / 72°/s | Parked (−61, 48) | Parked (61, −48) | 88.68 s each |
+
+The current 35% drive cap scales those illustrative translation rates to 35 and
+7 in/s. These are assumed rates, not measured speeds or predictions of actual
+robot duration. The runs use the current unlimited practice timing and do not
+establish completion within a 30-second match.
+
+| Stage completed, both alliances | Nominal profile | Slow profile |
+| --- | --- | --- |
+| Preloaded batch of 4, first-side tip | 6.42 s | 11.78 s |
+| Flower 1 pickup | 10.56 s | 24.40 s |
+| First batch of 4 on opposite side | 19.76 s | 48.30 s |
+| Flower 2 pickup | 24.20 s | 62.70 s |
+| Second batch of 4, opposite-side tip | 31.28 s | 77.82 s |
+| Parking | 33.70 s | 88.68 s |
+
+Separately, `GatedAutoBatchTest` passed normal three-batch feeding, temporary-jam
+recovery without crediting stalled travel, persistent-jam shutdown and blocking
+feed when the shooter is not ready. Start-policy/config/registration tests confirm
+both current entries remain enabled with live mechanisms, 2900-RPM reverse
+Shoot1, 60-RPM forward gate, Play confirmation, and unlimited movement timing.
+The new TeleOp bumper navigation, periodic tag correction and strafe heading hold
+are not used by these autonomous entries. No autonomous production code changed
+for this simulation run; the test helper now uses the production 20-second batch
+timeout and includes the current live/unlimited scenario.
+
+## Historical results under illustrative assumptions
+
 
 The nominal profile assumes 100 in/s translation and 360 deg/s rotation at full
 power: 35 in/s and 126 deg/s at the configured 0.35 drive-power cap. Pickup creeps
@@ -58,30 +96,24 @@ high-tag stability after 0.3 seconds, and a required tip 0.4 seconds after pulse
 four completes. It includes the configured 1.5-second pickup dwells. Actual delays
 may differ substantially; the scenario does not bypass live commissioning gates.
 
-The timed baseline/live software budget remains **28 seconds**, reserving seven
-for parking: scoring stops at **21 seconds**. The new Blue/Red driving-only entries
-now use unlimited practice timing, so those overall cutoffs do not apply to them.
-Disable the Driver Station timer separately for practice; the app cannot prevent
-the Driver Station from stopping an OpMode. A driving-only pass does not establish that
-three real four-nectar batches fit. Measure transit, turn, pickup, spin-up, and tip
-confirmation times before live operation. Unlimited practice is restricted to
-`DRY_RUN`; switching to live mode restores the timed limits.
+The historical timed baseline uses the legacy 28-second budget with seven
+seconds reserved for parking. Current Red/Blue three-batch entries use unlimited
+practice timing even with live mechanisms enabled. Driver Station STOP and
+hardware/vision/feed faults remain active; the app cannot override the Driver
+Station timer. Actual intake reach, nectar counts, real tag detection and Pedro
+tracking under floor friction require robot testing.
 
 ## Build and test status
 
-The seven simulation tests pass for both alliances. The earlier full-suite run had 248 tests:
-245 passed, and three existing `MecanumDriveTest` assertions failed. Those assert
-old forward/strafe/rotation power patterns that differ from the current configured
-mixing. The simulation additions do not change drive mappings, and no production
-motor-direction changes were made to force these assertions to pass. Autonomous,
-route, start-policy, shot, inventory, vision, and Pedro-layout tests passed.
+The Android debug build and all **379 unit tests passed**, including all eight
+movement simulation tests and the four gate/batch simulation tests.
 
 ## Run again
 
 From the project root:
 
 ```sh
-./gradlew -Dorg.gradle.java.home='/Applications/Android Studio.app/Contents/jbr/Contents/Home' :TeamCode:testDebugUnitTest --tests '*HiveRouteMovementSimulationTest' --no-daemon
+./gradlew -Dorg.gradle.java.home='/Applications/Android Studio.app/Contents/jbr/Contents/Home' :TeamCode:testDebugUnitTest --tests '*HiveRouteMovementSimulationTest' --tests '*GatedAutoBatchTest' --no-daemon
 ```
 
 Detailed stage timestamps are in the simulation test's standard output in

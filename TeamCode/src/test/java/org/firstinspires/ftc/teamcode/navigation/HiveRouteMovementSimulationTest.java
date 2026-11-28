@@ -8,6 +8,44 @@ import org.junit.Test;
 
 /** Illustrative speed profiles, NOT measured robot velocities or a test of Pedro PID dynamics. */
 public final class HiveRouteMovementSimulationTest {
+  @Test public void currentLiveRedBlueRoutesCompleteAllBatchesAndParkAtNominalAndSlowSpeeds() {
+    assertTrue(PreloadedHiveAutoConfig.MECHANISMS_ENABLED);
+    for (double linear : new double[] {100, 20}) {
+      HiveRouteMovementSimulator red = new HiveRouteMovementSimulator(Alliance.RED, linear, linear * 3.6, false,
+          PreloadedHiveAutoConfig.autoBudgetSeconds(), PreloadedHiveAutoConfig.legTimeoutSeconds()).run();
+      HiveRouteMovementSimulator blue = new HiveRouteMovementSimulator(Alliance.BLUE, linear, linear * 3.6, false,
+          PreloadedHiveAutoConfig.autoBudgetSeconds(), PreloadedHiveAutoConfig.legTimeoutSeconds()).run();
+      for (HiveRouteMovementSimulator s : new HiveRouteMovementSimulator[] {red, blue}) {
+        Alliance a = s == red ? Alliance.RED : Alliance.BLUE;
+        System.out.println("CURRENT LIVE, assumed full-power " + linear + " in/s: " + s.summary(a));
+        for (String event : s.events) { System.out.println("  " + event); }
+        assertEquals("FULL_ROUTE_PARKED", s.outcome);
+        assertEquals(5, s.completedStages); assertEquals(12, s.inventory.getTotalFed());
+        assertEquals(2, s.confirmedTips); assertTrue(s.parked);
+        assertFalse(s.reserveReached); assertFalse(s.movementFault);
+        assertEquals(a == Alliance.RED ? -61 : 61, s.current.getX(), 1e-6);
+        assertEquals(a == Alliance.RED ? 48 : -48, s.current.getY(), 1e-6);
+        for (Waypoint p : s.samples) {
+          assertTrue("Footprint left field", s.field.footprintInsideField(p));
+          double extent = 9 * (Math.abs(Math.cos(Math.toRadians(p.getHeadingDegrees())))
+              + Math.abs(Math.sin(Math.toRadians(p.getHeadingDegrees()))));
+          assertTrue("Footprint crossed alliance half", a == Alliance.RED ? p.getX() + extent <= 0
+              : p.getX() - extent >= 0);
+          double radius = Math.hypot(9, 9);
+          assertFalse("Nominal hive-frame collision", p.getX() > -49.46 / 2 - radius
+              && p.getX() < 49.46 / 2 + radius && p.getY() > -38.95 / 2 - radius
+              && p.getY() < 38.95 / 2 + radius);
+        }
+      }
+      assertEquals(red.time, blue.time, 1e-6); assertEquals(red.samples.size(), blue.samples.size());
+      for (int i = 0; i < red.samples.size(); i++) {
+        assertEquals(-red.samples.get(i).getX(), blue.samples.get(i).getX(), 1e-6);
+        assertEquals(-red.samples.get(i).getY(), blue.samples.get(i).getY(), 1e-6);
+      }
+      if (linear == 20) { assertTrue(red.time > 30); }
+    }
+  }
+
   @Test public void unlimitedPracticeCompletesBothRoutesAtSlowSpeedBeyondThirtySeconds() {
     for (Alliance a : Alliance.values()) {
       HiveRouteMovementSimulator s = new HiveRouteMovementSimulator(a, 20, 72, true,
