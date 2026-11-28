@@ -44,9 +44,9 @@ public final class GatedAutoBatchTest {
     }
     fail("Gated batch failed to finish or fault"); return result;
   }
-  @Test public void threeLiveBatchesEstimateTwelveFeedsWithTipsOnFirstAndLast() {
+  @Test public void fourLiveBatchesEstimateSixteenFeedsWithTipsOnSecondAndFourth() {
     int feeds=0;
-    for (boolean requireTip : new boolean[] {true,false,true}) {
+    for (boolean requireTip : new boolean[] {false,true,false,true}) {
       Result result=run(false,false,true,requireTip);
       assertEquals(HiveShotController.State.COMPLETE,result.shot.getState());
       assertEquals(4,result.shot.getCompletedPulses());
@@ -54,7 +54,7 @@ public final class GatedAutoBatchTest {
       feeds+=result.shot.getCompletedPulses();
       assertEquals(0,result.gate.getOutputRpm(),0);
     }
-    assertEquals(12,feeds);
+    assertEquals(16,feeds);
   }
   @Test public void jamRecoveryExtendsFeedWithoutCreditingStalledGateTravel() {
     Result normal=run(false,false,true,false), recovered=run(true,false,true,false);

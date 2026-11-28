@@ -1,29 +1,41 @@
 # Blue and Red: preloaded hive autonomous
 
-Select **BIOBUZZ: Blue 3 Batches + Park** or **BIOBUZZ: Red 3 Batches + Park** on
+Select **BIOBUZZ: Blue 4 Batches + Park** or **BIOBUZZ: Red 4 Batches + Park** on
 the Driver Station. Their alliance is locked by the selected OpMode. Place the robot
 at the displayed start; pressing **Play confirms placement and starts the route**.
 No A-button confirmation is required, and A has no effect during INIT in these entries.
 There are no controller commands after Play; Driver Station STOP aborts.
 
-Only the first hive side starts with three nectars. Under the team's scoring
-assumption, four additional nectars tip that side. The opposite side needs eight,
-supplied by two separate four-nectar flower pickups. The software attempts:
+The current route supplies **eight nectars to each hive side**, in two batches
+of four. The robot starts with four preloads and collects three refills: first
+from the alliance garden, then from the two alliance flowers.
 
-1. Start with four robot preloads; approach hive side 1 and optionally reconcile
-   Pinpoint X/Y with the configured Limelight tag map.
-2. Shoot four at side 1 and require a confirmed tag high-to-low transition.
-3. Visit the first flower to the robot's left, collect four, and use the outer
-   corridor to reach the opposite hive side (side 2).
-4. Shoot four at side 2; this batch does **not** require a tip.
-5. Visit the next alliance flower, collect four, and return to **the same side 2**.
-6. Shoot four more at side 2 and require its tag high-to-low transition.
-7. Retreat to the outer corridor and park partly in the alliance loading zone.
+1. Approach side 1 and shoot four preloads. This batch does **not** require a tip.
+2. Visit the alliance garden and pick up four.
+3. Return to **the same side 1**, shoot four more, and require a confirmed
+   tag high-to-low transition (eight delivered to side 1).
+4. Visit flower 1 to the robot's left and pick up four.
+5. Travel around the outer corridor to side 2 and shoot four. No tip is required yet.
+6. Visit flower 2, pick up four, and return to **the same side 2**.
+7. Shoot four more and require its confirmed high-to-low transition
+   (eight delivered to side 2), then retreat to the parking corner.
 
-The same side-2 tag detector is retained across batches 2 and 3. A tip after only
-batch 2 stops further scoring and attempts parking rather than firing at a low cell.
-Any interrupted feed or pickup makes inventory unknown and blocks another pickup.
-There is no garden pickup, no Shoot2 dependency, and no official score guarantee.
+The same side-1 detector is retained across batches 1/2 and the same side-2
+detector across batches 3/4. Expected inventory never exceeds four; the total
+feed estimate is **16**. An interrupted feed/pickup makes inventory unknown and
+blocks another pickup. No Shoot2 motor is needed. Nectar counts remain timed/
+encoder-based estimates without a counting sensor.
+
+```mermaid
+flowchart LR
+    P["Side 1: shoot 4 preloads"] --> G["Garden: pick 4"]
+    G --> S1["Side 1: shoot 4, tip"]
+    S1 --> F1["Flower 1: pick 4"]
+    F1 --> S2["Side 2: shoot 4"]
+    S2 --> F2["Flower 2: pick 4"]
+    F2 --> T2["Side 2: shoot 4, tip"]
+    T2 --> Park["Park"]
+```
 
 ## Starts and endpoints
 
@@ -33,11 +45,17 @@ rotated 180 degrees. With an 18-inch starting length:
 | Location | Red (X, Y, heading) | Blue (X, Y, heading) |
 | --- | --- | --- |
 | Start | (-36, -63, 90°), RED_B1_AUDIENCE | (36, 63, 270°), BLUE_E6_FAR |
-| Batch 1, side 1 | (-12.75, -40, 90°) | (12.75, 40, 270°) |
+| Batches 1 and 2, side 1 | (-12.75, -40, 90°) | (12.75, 40, 270°) |
+| Garden pickup | (-60, -60, 270°) | (60, 60, 90°) |
 | Flower 1 pickup | (-54, -24, 180°) | (54, 24, 0°) |
-| Batches 2 and 3, side 2 | (-12.75, 46, 270°) | (12.75, -46, 90°) |
+| Batches 3 and 4, side 2 | (-12.75, 46, 270°) | (12.75, -46, 90°) |
 | Flower 2 pickup | (-24, 58, 90°) | (24, -58, 270°) |
 | Park center: nearest inner corner | (-61, 48, 180°) | (61, -48, 0°) |
+
+Garden approach ends at Red (−60, −52, 270°), mirrored for Blue. It uses an
+8-inch intake creep to the garden pickup and reverses back to the approach before
+turning in the outer corridor. This new garden leg needs physical reach/clearance
+verification.
 
 Pickup poses are provisional robot-center positions, not flower centers. The last
 11 inches (flower 1) or 15 inches (flower 2) are an intake creep at reduced drive power.
@@ -54,7 +72,7 @@ turns to face the flower during the lateral approach and keeps that heading for
 the final approach/creep, instead of turning 180 degrees on a short segment.
 A bounded dwell follows
 in live mode. The opposite shooting pose is six inches farther back along the
-robot's heading; both refill batches use it. These adjustments live in
+robot's heading; batches 3 and 4 use it. These adjustments live in
 `PreloadedHiveAutoConfig.FLOWER_PICKUP_DEPTH_INCHES`, `FLOWER_PICKUP_EXTRA_REACH_INCHES`,
 `FLOWER_2_ADDITIONAL_REACH_INCHES`, `PICKUP_POSITION_TOLERANCE_INCHES`, and
 `OPPOSITE_SHOT_BACKOFF_INCHES`.
@@ -77,7 +95,7 @@ Both Driver Station entries now enable real intake pickups, Shoot1 and gateMotor
 validation. Shoot1 is set to **2900 RPM, reverse**; gateMotor uses **60 RPM, forward**.
 TeleTourney and the older autonomous entries retain their existing defaults.
 
-The intake runs at the shared pickup power during each final flower approach and
+The intake runs at the shared pickup power during each final garden/flower approach and
 the 1.5-second pickup dwell. At the hive, the gate and intake feed only during the
 four-pulse batch. The intake pauses while the gate is stopped, reversing, or below
 its movement threshold. Feeding resumes after jam recovery. A persistent gate fault
@@ -95,8 +113,8 @@ is configured on pipeline 0 in INIT; fresh matching frames after servo settling
 are required before robot-space observations are published. This avoids the
 uncalibrated moving-pan mode, which withholds tag-height measurements. Live shots
 still require visible high-tag evidence, a settled robot pose and Shoot1 RPM readiness.
-Low-tag evidence stops feeding immediately. First and final batches require a
-confirmed high-to-low transition; the middle batch does not.
+Low-tag evidence stops feeding immediately. Batches 2 and 4 require a confirmed
+high-to-low transition; batches 1 and 3 do not.
 
 The shot controller allows 20 seconds of batch-control time for visibility and
 flywheel spin-up. Gate stalls/reversal do not advance a feed pulse. An individual
@@ -128,7 +146,7 @@ budget, parking-reserve cutoff, movement-leg timer or Pedro path-end correction
 timer. Set it false to restore the shared 28-second budget, seven-second parking
 reserve and five-second movement-leg timer. Mechanism enable is independent.
 
-General arrival remains **3 inches / 5 degrees**, settled for 0.1 second; flower
+General arrival remains **3 inches / 5 degrees**, settled for 0.1 second; garden/flower
 pickup arrival and dwell use **1 inch / 5 degrees**. All previous flower reach,
 six-inch opposite-side shooting backoff and corner parking adjustments are shared
 by Red and Blue. STOP and finite/READY Pinpoint checks remain active.

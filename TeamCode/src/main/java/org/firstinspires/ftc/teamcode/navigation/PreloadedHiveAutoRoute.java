@@ -6,12 +6,12 @@ import java.util.List;
 import org.firstinspires.ftc.teamcode.config.PreloadedHiveAutoConfig;
 import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
 
-/** Only side 1 starts with three nectars: four tip it; two four-nectar batches tip side 2. */
+/** Eight nectars per hive side: preloads/garden on side 1, two flower batches on side 2. */
 public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
   private final Alliance alliance;
   private static final List<Stage> STAGES = Collections.unmodifiableList(Arrays.asList(
-      Stage.PRELOAD_SHOT, Stage.FLOWER_1_PICKUP, Stage.FIRST_REFILL_SHOT,
-      Stage.FLOWER_2_PICKUP, Stage.SECOND_REFILL_SHOT));
+      Stage.PRELOAD_SHOT, Stage.GARDEN_PICKUP, Stage.FIRST_REFILL_SHOT,
+      Stage.FLOWER_1_PICKUP, Stage.SECOND_INITIAL_SHOT, Stage.FLOWER_2_PICKUP, Stage.SECOND_REFILL_SHOT));
 
   public PreloadedHiveAutoRoute(Alliance alliance) { super(alliance); this.alliance = alliance; }
 
@@ -27,18 +27,18 @@ public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
 
   @Override public List<Stage> stages() { return STAGES; }
   @Override public boolean requiresTip(Stage stage) {
-    return stage == Stage.PRELOAD_SHOT || stage == Stage.SECOND_REFILL_SHOT;
+    return stage == Stage.FIRST_REFILL_SHOT || stage == Stage.SECOND_REFILL_SHOT;
   }
   @Override public String description() {
-    return "Side 1: shoot 4 -> left flower: pick 4 -> side 2: shoot 4"
-        + " -> next flower: pick 4 -> side 2: shoot 4 -> park";
+    return "Side 1: shoot 4 preloads -> garden: pick 4 -> side 1: shoot 4 and tip"
+        + " -> flower 1: pick 4 -> side 2: shoot 4 -> flower 2: pick 4 -> side 2: shoot 4 and tip -> park";
   }
 
   @Override public int tagMin(Stage stage) {
     if (stage.isPickup()) { throw new IllegalArgumentException("Pickup has no target tags"); }
     switch (stage) {
-      case PRELOAD_SHOT: return firstTagMin();
-      case FIRST_REFILL_SHOT: case SECOND_REFILL_SHOT: return secondTagMin();
+      case PRELOAD_SHOT: case FIRST_REFILL_SHOT: return firstTagMin();
+      case SECOND_INITIAL_SHOT: case SECOND_REFILL_SHOT: return secondTagMin();
       default: throw new IllegalArgumentException("Stage is not in this route");
     }
   }
@@ -46,11 +46,19 @@ public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
   @Override public List<Waypoint> approach(Stage stage) {
     switch (stage) {
       case PRELOAD_SHOT: return firstApproach();
+      case GARDEN_PICKUP:
+        // Retreat to the outer corridor before approaching the alliance garden.
+        return points(new Waypoint(-44, -40, 270), new Waypoint(-44, -52, 270),
+            new Waypoint(-60, -52, 270));
+      case FIRST_REFILL_SHOT:
+        // Back eight inches out of the garden before turning; return to the SAME first side.
+        return points(new Waypoint(-60, -52, 270), new Waypoint(-44, -52, 90),
+            new Waypoint(-44, -40, 90), new Waypoint(-12.75, -40, 90));
       case FLOWER_1_PICKUP:
         // Keep the depth-adjusted approach; extra reach is added only to the final intake creep.
         return points(new Waypoint(-44, -40, 180), new Waypoint(-44, -24, 180),
             new Waypoint(-49 + PreloadedHiveAutoConfig.FLOWER_PICKUP_DEPTH_INCHES, -24, 180));
-      case FIRST_REFILL_SHOT:
+      case SECOND_INITIAL_SHOT:
         // Back away from flower 1; use the outer corridor around the hive.
         return points(new Waypoint(-44, -24, 180), new Waypoint(-44, 40, 90),
             new Waypoint(-44, oppositeShotY(), 90), new Waypoint(-12.75, oppositeShotY(), 270));
@@ -67,8 +75,9 @@ public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
   }
 
   @Override public Waypoint pickupTarget(Stage stage) {
+    if (stage == Stage.GARDEN_PICKUP) { return super.pickupTarget(stage); }
     if (stage != Stage.FLOWER_1_PICKUP && stage != Stage.FLOWER_2_PICKUP) {
-      throw new IllegalArgumentException("Only the two alliance flowers are visited");
+      throw new IllegalArgumentException("Not a garden or flower pickup");
     }
     Waypoint previous = super.pickupTarget(stage);
     double h = Math.toRadians(previous.getHeadingDegrees());

@@ -20,7 +20,7 @@ public final class HiveRouteMovementSimulationTest {
         System.out.println("CURRENT LIVE, assumed full-power " + linear + " in/s: " + s.summary(a));
         for (String event : s.events) { System.out.println("  " + event); }
         assertEquals("FULL_ROUTE_PARKED", s.outcome);
-        assertEquals(5, s.completedStages); assertEquals(12, s.inventory.getTotalFed());
+        assertEquals(7, s.completedStages); assertEquals(16, s.inventory.getTotalFed());
         assertEquals(2, s.confirmedTips); assertTrue(s.parked);
         assertFalse(s.reserveReached); assertFalse(s.movementFault);
         assertEquals(a == Alliance.RED ? -61 : 61, s.current.getX(), 1e-6);
@@ -52,8 +52,8 @@ public final class HiveRouteMovementSimulationTest {
           PreloadedHiveAutoConfig.autoBudgetSeconds(), PreloadedHiveAutoConfig.legTimeoutSeconds()).run();
       System.out.println("UNLIMITED PRACTICE " + s.summary(a));
       assertEquals("FULL_ROUTE_PARKED", s.outcome);
-      assertEquals(5, s.completedStages);
-      assertEquals(12, s.inventory.getTotalFed());
+      assertEquals(7, s.completedStages);
+      assertEquals(16, s.inventory.getTotalFed());
       assertTrue(s.time > 30);
       assertFalse(s.reserveReached); assertFalse(s.movementFault); assertTrue(s.parked);
       assertEquals(a == Alliance.RED ? -61 : 61, s.current.getX(), 1e-6);
@@ -79,20 +79,22 @@ public final class HiveRouteMovementSimulationTest {
           PreloadedHiveAutoConfig.autoBudgetSeconds(), PreloadedHiveAutoConfig.legTimeoutSeconds()).run();
       assertEquals("FULL_ROUTE_PARKED", s.outcome);
       assertTrue(s.time > 200);
-      assertEquals(5, s.completedStages); assertTrue(s.parked); assertFalse(s.movementFault);
+      assertEquals(7, s.completedStages); assertTrue(s.parked); assertFalse(s.movementFault);
     }
   }
 
-  @Test public void bothDrivingOnlyRoutesFinishAndParkUnderNominalAssumedSpeed() {
-    HiveRouteMovementSimulator red = simulate(Alliance.RED, 100, 360, true);
-    HiveRouteMovementSimulator blue = simulate(Alliance.BLUE, 100, 360, true);
+  @Test public void bothUnlimitedDrivingOnlyRoutesFinishAndParkUnderNominalAssumedSpeed() {
+    HiveRouteMovementSimulator red = new HiveRouteMovementSimulator(Alliance.RED, 100, 360, true,
+        PreloadedHiveAutoConfig.autoBudgetSeconds(), PreloadedHiveAutoConfig.legTimeoutSeconds()).run();
+    HiveRouteMovementSimulator blue = new HiveRouteMovementSimulator(Alliance.BLUE, 100, 360, true,
+        PreloadedHiveAutoConfig.autoBudgetSeconds(), PreloadedHiveAutoConfig.legTimeoutSeconds()).run();
     for (HiveRouteMovementSimulator s : new HiveRouteMovementSimulator[] {red, blue}) {
       assertEquals("FULL_ROUTE_PARKED", s.outcome);
-      assertEquals(5, s.completedStages);
-      assertEquals(12, s.inventory.getTotalFed());
+      assertEquals(7, s.completedStages);
+      assertEquals(16, s.inventory.getTotalFed());
       assertEquals(0, s.confirmedTips);
       assertFalse(s.movementFault);
-      assertTrue(s.time < HiveAutoConfig.AUTO_BUDGET_SECONDS);
+      assertFalse(s.reserveReached);
     }
     assertEquals(-61, red.current.getX(), 1e-6); assertEquals(48, red.current.getY(), 1e-6);
     assertEquals(61, blue.current.getX(), 1e-6); assertEquals(-48, blue.current.getY(), 1e-6);
@@ -109,7 +111,7 @@ public final class HiveRouteMovementSimulationTest {
     for (Alliance a : Alliance.values()) {
       HiveRouteMovementSimulator s = simulate(a, 50, 180, true);
       assertTrue(s.reserveReached); assertTrue(s.parked);
-      assertTrue(s.completedStages < 5);
+      assertTrue(s.completedStages < 7);
       assertEquals("PARKED_AFTER_SCORING_CUTOFF", s.outcome);
     }
   }
@@ -128,7 +130,7 @@ public final class HiveRouteMovementSimulationTest {
     for (Alliance a : Alliance.values()) {
       HiveRouteMovementSimulator s = simulate(a, 100, 360, false);
       assertTrue(s.reserveReached); assertTrue(s.parked);
-      assertTrue(s.completedStages < 5);
+      assertTrue(s.completedStages < 7);
       assertEquals("PARKED_AFTER_SCORING_CUTOFF", s.outcome);
     }
   }

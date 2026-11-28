@@ -17,7 +17,7 @@ public final class CompetitionRegistrationTest {
       assertNotNull(annotation);
       assertTrue("Duplicate Driver Station name: " + annotation.name(), names.add(annotation.name()));
     }
-    assertTrue(names.contains("BIOBUZZ: Red 3 Batches + Park"));
-    assertTrue(names.contains("BIOBUZZ: Blue 3 Batches + Park"));
+    assertTrue(names.contains("BIOBUZZ: Red 4 Batches + Park"));
+    assertTrue(names.contains("BIOBUZZ: Blue 4 Batches + Park"));
   }
 }

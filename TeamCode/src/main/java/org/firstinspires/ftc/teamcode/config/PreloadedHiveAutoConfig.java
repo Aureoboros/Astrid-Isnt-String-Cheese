@@ -1,9 +1,9 @@
 package org.firstinspires.ftc.teamcode.config;
 
-/** New three-batch route commissioning; shared timing/vision settings remain in HiveAutoConfig. */
+/** Four-batch route settings; shared timing/vision settings remain in HiveAutoConfig. */
 public final class PreloadedHiveAutoConfig {
   private PreloadedHiveAutoConfig() {}
-  // Operator validated the mechanisms and enabled live Red/Blue three-batch operation.
+  // Operator validated the mechanisms and enabled live Red/Blue operation.
   public static final boolean ROUTE_VERIFIED = true;
   public static final boolean MECHANISMS_ENABLED = true;
   public static final double GATE_RPM = 60;

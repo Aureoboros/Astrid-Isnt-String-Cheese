@@ -6,8 +6,8 @@ import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
 import org.firstinspires.ftc.teamcode.navigation.HiveAutoRoute;
 import org.firstinspires.ftc.teamcode.navigation.PreloadedHiveAutoRoute;
 
-/** Red wall start; three four-nectar batches and two alliance-flower pickups, then park. */
-@Autonomous(name = "BIOBUZZ: Red 3 Batches + Park", group = "Competition")
+/** Red wall start; four four-nectar batches, an alliance-garden pickup and two flower pickups, then park. */
+@Autonomous(name = "BIOBUZZ: Red 4 Batches + Park", group = "Competition")
 public final class RedPreloadedHiveAuto extends BiobuzzHiveAuto {
   @Override protected Alliance initialAlliance() { return Alliance.RED; }
   @Override protected boolean allowAllianceSelection() { return false; }

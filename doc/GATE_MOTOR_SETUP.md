@@ -126,7 +126,7 @@ polarity cannot be verified or repaired through source changes alone.
 ## Automatic jam recovery
 
 Jam recovery is enabled in `GateMotorSubsystem`, used by **Test: Gate Motor**,
-**TeleTourney**, and both **BIOBUZZ: Red/Blue 3 Batches + Park** autos.
+**TeleTourney**, and both **BIOBUZZ: Red/Blue 4 Batches + Park** autos.
 When the gate is requested ON at 5 RPM or higher, it allows 400 ms for startup.
 It then compares encoder movement over a 500 ms window with the commanded speed.
 Both encoder progress and measured RPM must be below 20% of the target to declare

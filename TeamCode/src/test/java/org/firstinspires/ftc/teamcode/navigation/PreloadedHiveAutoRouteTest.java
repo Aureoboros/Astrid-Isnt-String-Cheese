@@ -12,26 +12,27 @@ import org.firstinspires.ftc.teamcode.navigation.HiveAutoRoute.Stage;
 import org.junit.Test;
 
 public final class PreloadedHiveAutoRouteTest {
-  @Test public void threeBatchesRequireTipsOnlyAfterPreloadsAndFinalOppositeSideRefill() {
+  @Test public void fourBatchesRequireTipsOnlyAfterGardenAndFinalOppositeSideRefill() {
     for (Alliance a : Alliance.values()) {
       PreloadedHiveAutoRoute r = new PreloadedHiveAutoRoute(a);
-      assertEquals(Arrays.asList(Stage.PRELOAD_SHOT, Stage.FLOWER_1_PICKUP,
-          Stage.FIRST_REFILL_SHOT, Stage.FLOWER_2_PICKUP, Stage.SECOND_REFILL_SHOT), r.stages());
-      assertTrue(r.requiresTip(Stage.PRELOAD_SHOT));
-      assertFalse(r.requiresTip(Stage.FIRST_REFILL_SHOT));
-      assertTrue(r.requiresTip(Stage.SECOND_REFILL_SHOT));
+      assertEquals(Arrays.asList(Stage.PRELOAD_SHOT, Stage.GARDEN_PICKUP, Stage.FIRST_REFILL_SHOT,
+          Stage.FLOWER_1_PICKUP, Stage.SECOND_INITIAL_SHOT, Stage.FLOWER_2_PICKUP, Stage.SECOND_REFILL_SHOT), r.stages());
+      assertFalse(r.requiresTip(Stage.PRELOAD_SHOT)); assertTrue(r.requiresTip(Stage.FIRST_REFILL_SHOT));
+      assertFalse(r.requiresTip(Stage.SECOND_INITIAL_SHOT)); assertTrue(r.requiresTip(Stage.SECOND_REFILL_SHOT));
       assertEquals(r.firstTagMin(), r.tagMin(Stage.PRELOAD_SHOT));
-      assertEquals(r.secondTagMin(), r.tagMin(Stage.FIRST_REFILL_SHOT));
+      assertEquals(r.firstTagMin(), r.tagMin(Stage.FIRST_REFILL_SHOT));
+      assertEquals(r.secondTagMin(), r.tagMin(Stage.SECOND_INITIAL_SHOT));
       assertEquals(r.secondTagMin(), r.tagMin(Stage.SECOND_REFILL_SHOT));
-      Waypoint second = last(r.approach(Stage.FIRST_REFILL_SHOT));
-      Waypoint third = last(r.approach(Stage.SECOND_REFILL_SHOT));
-      assertEquals(second.getX(), third.getX(), 0);
-      assertEquals(second.getY(), third.getY(), 0);
-      assertEquals(second.getHeadingDegrees(), third.getHeadingDegrees(), 0);
+      for (Stage[] pair : new Stage[][] {{Stage.PRELOAD_SHOT,Stage.FIRST_REFILL_SHOT},
+          {Stage.SECOND_INITIAL_SHOT,Stage.SECOND_REFILL_SHOT}}) {
+        Waypoint first=last(r.approach(pair[0])), second=last(r.approach(pair[1]));
+        assertEquals(first.getX(),second.getX(),0); assertEquals(first.getY(),second.getY(),0);
+        assertEquals(first.getHeadingDegrees(),second.getHeadingDegrees(),0);
+      }
     }
   }
 
-  @Test public void inventoryNeverExceedsFourAndOnlyTwoFlowersSupplyTwelveTotalShots() {
+  @Test public void inventoryNeverExceedsFourAndGardenPlusTwoFlowersSupplySixteenTotalShots() {
     PollenBatchInventory inventory = new PollenBatchInventory();
     int pickups = 0;
     for (Stage stage : new PreloadedHiveAutoRoute(Alliance.RED).stages()) {
@@ -42,8 +43,8 @@ public final class PreloadedHiveAutoRouteTest {
       }
       assertTrue(inventory.getRemaining() >= 0 && inventory.getRemaining() <= 4);
     }
-    assertEquals(2, pickups);
-    assertEquals(12, inventory.getTotalFed());
+    assertEquals(3, pickups);
+    assertEquals(16, inventory.getTotalFed());
     assertEquals(0, inventory.getRemaining());
   }
 
@@ -67,7 +68,7 @@ public final class PreloadedHiveAutoRouteTest {
     for (Alliance a : Alliance.values()) {
       PreloadedHiveAutoRoute r = new PreloadedHiveAutoRoute(a);
       for (Stage stage : r.stages()) {
-        if (!stage.isPickup()) { continue; }
+        if (!stage.isPickup() || stage == Stage.GARDEN_PICKUP) { continue; }
         Waypoint from = last(r.approach(stage)), to = r.pickupTarget(stage);
         double h = Math.toRadians(to.getHeadingDegrees());
         assertEquals(stage == Stage.FLOWER_2_PICKUP ? 15 : 11,
@@ -79,7 +80,7 @@ public final class PreloadedHiveAutoRouteTest {
             + (to.getY() - original.getY()) * Math.sin(h), 1e-6);
         assertEquals(from.getHeadingDegrees(), to.getHeadingDegrees(), 0);
       }
-      List<Waypoint> transit = r.approach(Stage.FIRST_REFILL_SHOT);
+      List<Waypoint> transit = r.approach(Stage.SECOND_INITIAL_SHOT);
       assertEquals(a == Alliance.RED ? -44 : 44, transit.get(0).getX(), 0);
       assertEquals(transit.get(0).getX(), transit.get(1).getX(), 0);
     }
@@ -91,7 +92,7 @@ public final class PreloadedHiveAutoRouteTest {
       double sign = a == Alliance.RED ? 1 : -1;
       assertEquals(-54 * sign, r.pickupTarget(Stage.FLOWER_1_PICKUP).getX(), 1e-6);
       assertEquals(58 * sign, r.pickupTarget(Stage.FLOWER_2_PICKUP).getY(), 1e-6);
-      for (Stage stage : Arrays.asList(Stage.FIRST_REFILL_SHOT, Stage.SECOND_REFILL_SHOT)) {
+      for (Stage stage : Arrays.asList(Stage.SECOND_INITIAL_SHOT, Stage.SECOND_REFILL_SHOT)) {
         Waypoint shot = last(r.approach(stage));
         assertEquals(-12.75 * sign, shot.getX(), 0);
         assertEquals(46 * sign, shot.getY(), 0);
@@ -145,8 +146,16 @@ public final class PreloadedHiveAutoRouteTest {
     }
   }
 
-  @Test(expected = IllegalArgumentException.class) public void gardenPickupIsNotPartOfThisPlan() {
-    new PreloadedHiveAutoRoute(Alliance.RED).pickupTarget(Stage.GARDEN_PICKUP);
+  @Test public void gardenPickupIsEightInchesAndReturnBacksOutBeforeTurning() {
+    for (Alliance a : Alliance.values()) {
+      PreloadedHiveAutoRoute r=new PreloadedHiveAutoRoute(a);
+      Waypoint from=last(r.approach(Stage.GARDEN_PICKUP)), to=r.pickupTarget(Stage.GARDEN_PICKUP);
+      double h=Math.toRadians(to.getHeadingDegrees());
+      assertEquals(8,(to.getX()-from.getX())*Math.cos(h)+(to.getY()-from.getY())*Math.sin(h),1e-9);
+      Waypoint retreat=r.approach(Stage.FIRST_REFILL_SHOT).get(0);
+      assertEquals(from.getX(),retreat.getX(),0); assertEquals(from.getY(),retreat.getY(),0);
+      assertEquals(to.getHeadingDegrees(),retreat.getHeadingDegrees(),0);
+    }
   }
 
   private static Waypoint last(List<Waypoint> points) { return points.get(points.size() - 1); }

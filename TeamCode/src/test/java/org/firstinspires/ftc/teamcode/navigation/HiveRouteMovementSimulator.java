@@ -158,9 +158,9 @@ final class HiveRouteMovementSimulator {
 
   String summary(Alliance alliance) {
     return String.format(java.util.Locale.US,
-        "%s %s: %s; %.2fs, %.2fin, %d/5 stages, %d feed estimate, %d synthetic tips; final (%.2f, %.2f)",
+        "%s %s: %s; %.2fs, %.2fin, %d/%d stages, %d feed estimate, %d synthetic tips; final (%.2f, %.2f)",
         alliance, dryRun ? "driving-only" : "synthetic live timing", outcome, time, distance,
-        completedStages, inventory.getTotalFed(), confirmedTips, current.getX(), current.getY());
+        completedStages, route.stages().size(), inventory.getTotalFed(), confirmedTips, current.getX(), current.getY());
   }
 
   private double scoringDeadline() {
