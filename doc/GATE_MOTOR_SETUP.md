@@ -166,7 +166,7 @@ recovery and encoder position holding are unchanged.
 
 Y toggles intake START/HOLD; B reverses intake without releasing its held target. Back toggles Shoot1, which starts ON
 at 3200 RPM reverse. A resets absolute field pose from mapped Limelight data;
-left bumper re-anchors the relative tag/odometry comparison. See
+left/right bumper navigates to the pulled field targets. See
 [current tournament controls](TOURNAMENT_CONTROLS.md) for the full map and defaults.
 The isolated Test: Gate Motor retains A direction / B START/HOLD / X shooter.
 

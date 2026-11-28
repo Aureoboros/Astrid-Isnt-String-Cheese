@@ -203,6 +203,17 @@ public final class RobotConfig {
     public static final double RIGHT_BUMPER_TARGET_Y_INCHES = -42;
     public static final double BUMPER_NAV_ARRIVE_INCHES = 1.5;
     public static final double BUMPER_NAV_TIMEOUT_SECONDS = 8;
+    public static final boolean TAG_RELOCALIZE_ENABLED = true;
+    public static final double TAG_RELOCALIZE_GAIN = 0.2;
+    public static final double TAG_RELOCALIZE_HEADING_GAIN = 0.1;
+    public static final double TAG_RELOCALIZE_DEADBAND_INCHES = 0.5;
+    public static final double TAG_RELOCALIZE_MAX_CORRECTION_INCHES = 6;
+    public static final double TAG_RELOCALIZE_MAX_SPEED_INCHES_PER_SECOND = 0.5;
+    public static final double TAG_RELOCALIZE_MAX_TURN_DEGREES_PER_SECOND = 5;
+    public static final double TAG_RELOCALIZE_INTERVAL_SECONDS = 5;
+    public static final int TAG_RELOCALIZE_MEASURE_FRAMES = 5;
+    public static final double TAG_RELOCALIZE_MEASURE_TIMEOUT_SECONDS = 2;
+    public static final double TAG_RELOCALIZE_FAILURE_BACKOFF_SECONDS = 10;
 
     private TeleTourney() {}
   }

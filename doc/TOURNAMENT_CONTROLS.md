@@ -14,7 +14,8 @@ Buttons act once per press; overlapping presses on both controllers count once.
 | D-pad up / down | Shooter + / −50 RPM, bounded to 0–6000 |
 | D-pad left / right | Pan turret left / right while held; automatic tracking resumes on release |
 | A | One-shot absolute Limelight field position **and heading** reset |
-| Left bumper | Re-anchor the relative tag/odometry comparison |
+| Left bumper | Drive to field (29, 42), retaining current heading |
+| Right bumper | Drive to field (29, −42), retaining current heading |
 
 The gate starts in HOLD at Play with 40 RPM reverse selected. Its existing jam
 recovery remains active while feeding. Selected speeds survive mechanism toggles. Motors remain unpowered during INIT and stop on Driver Station STOP.
@@ -45,6 +46,42 @@ encoder input. Driver Station STOP releases active holding torque.
 **Y** forward/reverse. Holding begins after Play. `IntakeSubsystem` enables holding
 explicitly for these tournament/test modes; other users retain their existing
 inactive behavior.
+
+## Bumper navigation and periodic tag correction
+
+The pulled bumper navigation is retained. Left/right bumper starts a straight
+Pedro path to **(29, 42)** / **(29, −42)** inches, holding the current heading.
+These are fixed field coordinates for both alliances. Release sticks/triggers
+before pressing a bumper. Holding a bumper does not restart the route; opposing
+bumper inputs are ignored. Any drive input or an A reset cancels the route and
+returns manual control in the same loop. Arrival tolerance is **1.5 inches**, with
+an **8-second timeout** specific to bumper navigation. This does not add timeouts
+to the Red/Blue autonomous routines. Invalid poses or Pinpoint faults stop navigation.
+The path is a direct line; it needs clear space and does not plan around obstacles.
+
+Navigation requires **Field frame known = true**. TeleOpTourney starts from its
+selected alliance/saved field pose. TeleTourney starts with a local origin and
+requires a successful mapped-tag A reset before using field targets. Left bumper
+now navigates instead of manually re-anchoring the relative tag comparison;
+comparison baselines are captured automatically and refreshed after pose corrections.
+
+Periodic tag relocalization is enabled once the field frame is known. While idle,
+with a tag visible, the camera briefly centers to collect **five distinct stable
+mapped poses**. Driving, bumper navigation, A reset, gate feeding, manual pan,
+push recovery, disconnection, or a Pinpoint fault blocks/interrupts this measurement.
+Actual odometry motion must also stay below **0.5 in/s** and **5°/s**.
+
+An accepted measurement blends **20%** of the XY error and **10%** of heading
+error into the current pose. Disagreement beyond **6 inches** or **10°** is
+rejected; use A for a deliberate larger reset. Position agreement within **0.5 inch**
+requires no XY correction. Pose samples must agree within 2 inches and 5°.
+Each attempt lasts at most **2 seconds**, with **5 seconds** between successful
+or interrupted attempts and **10 seconds** after an unsuccessful timeout. Tracking
+resumes after the measurement; uncalibrated off-center poses remain withheld.
+
+Targets/timeouts and periodic settings are in `RobotConfig.TeleTourney.BUMPER_NAV_*`,
+`LEFT_BUMPER_TARGET_*`, `RIGHT_BUMPER_TARGET_*`, and `TAG_RELOCALIZE_*`.
+Implementation: `pedroPathing/BumperNavigation.java` and `localization/TagPoseCorrector.java`.
 
 ## Heading hold during strafing
 
@@ -107,7 +144,8 @@ without sleeps; active drive input clears the collected samples.
 
 After the attempt, automatic image tracking resumes and robot-space poses are
 withheld again before the servo moves, since off-center pan yaw remains
-uncalibrated. Pinpoint stays the position source between explicit A resets.
+uncalibrated. Pinpoint stays the position source between explicit A resets and the periodic
+stationary tag corrections described below.
 
 ## Entry differences and quick edits
 

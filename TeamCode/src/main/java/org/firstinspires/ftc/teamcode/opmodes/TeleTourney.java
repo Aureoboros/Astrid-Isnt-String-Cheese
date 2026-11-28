@@ -1,15 +1,14 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
 import org.firstinspires.ftc.teamcode.pedroPathing.PushTunaFinal;
+import org.firstinspires.ftc.teamcode.pedroPathing.BumperNavigation;
 import org.firstinspires.ftc.teamcode.telemetry.OdometryTelemetry;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
-import com.pedropathing.paths.Path;
 import java.util.List;
 import org.firstinspires.ftc.teamcode.config.RobotConfig;
 import org.firstinspires.ftc.teamcode.control.DualGamepadDriveControls;
@@ -101,20 +100,15 @@ public class TeleTourney extends LinearOpMode {
       gateMotor.setState(false, mechanisms.isGateReversed(), mechanisms.getGateRpm());
       long lastTelemetryNanos = 0;
       long previousLoopNanos = System.nanoTime();
-      boolean previousLeftBumper = false;
-      boolean previousRightBumper = false;
-      boolean bumperNavActive = false;
-      long bumperNavStartedNanos = 0;
-      double bumperNavTargetX = 0;
-      double bumperNavTargetY = 0;
-      String bumperNavStatus = "IDLE";
-      boolean tagRelocalize = RobotConfig.TeleTourney.TAG_RELOCALIZE_ENABLED && usesFieldFramePose();
+      BumperNavigation bumperNavigation = new BumperNavigation(follower, pushTuna);
+      boolean fieldFrameKnown = usesFieldFramePose();
       TagPoseCorrector tagCorrector = new TagPoseCorrector(RobotConfig.TeleTourney.TAG_RELOCALIZE_GAIN,
           RobotConfig.TeleTourney.TAG_RELOCALIZE_HEADING_GAIN,
           RobotConfig.TeleTourney.TAG_RELOCALIZE_DEADBAND_INCHES,
           RobotConfig.TeleTourney.TAG_RELOCALIZE_MAX_CORRECTION_INCHES,
           RobotConfig.TeleTourney.TAG_RELOCALIZE_MAX_SPEED_INCHES_PER_SECOND,
-          RobotConfig.TeleTourney.TAG_RELOCALIZE_MAX_TURN_DEGREES_PER_SECOND, 72);
+          RobotConfig.TeleTourney.TAG_RELOCALIZE_MAX_TURN_DEGREES_PER_SECOND, 72,
+          RobotConfig.TeleTourney.TAG_RELOCALIZE_MEASURE_FRAMES);
       boolean tagMeasuring = false;
       double tagMeasureStartedSeconds = 0;
       double tagNextMeasureSeconds = 0;
@@ -124,79 +118,17 @@ public class TeleTourney extends LinearOpMode {
         double loopMilliseconds = (loopNanos - previousLoopNanos) / 1e6;
         previousLoopNanos = loopNanos;
         DriveCommand command = DualGamepadDriveControls.read(gamepad1, gamepad2);
-        boolean leftBumper = gamepad1.left_bumper || gamepad2.left_bumper;
-        boolean rightBumper = gamepad1.right_bumper || gamepad2.right_bumper;
-        boolean leftBumperPressed = leftBumper && !previousLeftBumper;
-        boolean rightBumperPressed = rightBumper && !previousRightBumper;
-        previousLeftBumper = leftBumper;
-        previousRightBumper = rightBumper;
-        boolean pinpointReady = pinpoint.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY;
-
-        if (bumperNavActive) {
-          // Driver input always wins; the same call hands the drivetrain back to the sticks.
-          if (command.isActive()) {
-            pushTuna.reset();
-            bumperNavActive = false;
-            bumperNavStatus = "CANCELLED: driver input";
-          } else if (!pinpointReady) {
-            pushTuna.reset();
-            bumperNavActive = false;
-            bumperNavStatus = "ABORTED: Pinpoint not READY";
-          } else {
-            follower.update();
-            Pose navPose = follower.getPose();
-            double navError = Math.hypot(bumperNavTargetX - navPose.getX(), bumperNavTargetY - navPose.getY());
-            if (navError <= RobotConfig.TeleTourney.BUMPER_NAV_ARRIVE_INCHES) {
-              pushTuna.reset(); // Back to driver control; position recovery re-arms at this spot.
-              bumperNavActive = false;
-              bumperNavStatus = String.format("ARRIVED at (%.0f, %.0f)", bumperNavTargetX, bumperNavTargetY);
-            } else if ((loopNanos - bumperNavStartedNanos) / 1e9 >= RobotConfig.TeleTourney.BUMPER_NAV_TIMEOUT_SECONDS) {
-              pushTuna.reset();
-              bumperNavActive = false;
-              bumperNavStatus = String.format("TIMED OUT, %.1f in short", navError);
-            } else {
-              bumperNavStatus = String.format("Driving to (%.0f, %.0f), %.1f in away",
-                  bumperNavTargetX, bumperNavTargetY, navError);
-            }
-          }
-        } else {
-          if (leftBumperPressed != rightBumperPressed) { // Both pressed at once is ambiguous: ignore.
-            if (poseReset.isActive()) {
-              bumperNavStatus = "NOT STARTED: pose reset in progress";
-            } else if (!pinpointReady) {
-              bumperNavStatus = "NOT STARTED: Pinpoint not READY";
-            } else if (command.isActive()) {
-              bumperNavStatus = "NOT STARTED: release sticks/triggers first";
-            } else {
-              bumperNavTargetX = leftBumperPressed ? RobotConfig.TeleTourney.LEFT_BUMPER_TARGET_X_INCHES
-                  : RobotConfig.TeleTourney.RIGHT_BUMPER_TARGET_X_INCHES;
-              bumperNavTargetY = leftBumperPressed ? RobotConfig.TeleTourney.LEFT_BUMPER_TARGET_Y_INCHES
-                  : RobotConfig.TeleTourney.RIGHT_BUMPER_TARGET_Y_INCHES;
-              follower.updatePose();
-              Pose from = follower.getPose();
-              if (Math.hypot(bumperNavTargetX - from.getX(), bumperNavTargetY - from.getY())
-                  <= RobotConfig.TeleTourney.BUMPER_NAV_ARRIVE_INCHES) {
-                bumperNavStatus = String.format("Already at (%.0f, %.0f)", bumperNavTargetX, bumperNavTargetY);
-              } else {
-                // Straight line, keeping the heading the robot has right now.
-                Path path = new Path(new BezierLine(from, new Pose(bumperNavTargetX, bumperNavTargetY, from.getHeading())));
-                path.setConstantHeadingInterpolation(from.getHeading());
-                pushTuna.reset(); // Clears any held pose and the strafe heading hold.
-                follower.followPath(path, true);
-                bumperNavActive = true;
-                bumperNavStartedNanos = loopNanos;
-                bumperNavStatus = String.format("Driving to (%.0f, %.0f)", bumperNavTargetX, bumperNavTargetY);
-              }
-            }
-          }
-          if (!bumperNavActive) {
-            // Pedro uses positive left strafe and counterclockwise turn; the mapper uses right/CW.
-            pushTuna.update(command.getDrive(), -command.getStrafe(), -command.getRotate());
-          }
+        mechanisms.update(gamepad1, gamepad2);
+        bumperNavigation.update(gamepad1.left_bumper || gamepad2.left_bumper,
+            gamepad1.right_bumper || gamepad2.right_bumper, command.isActive(),
+            poseReset.isActive() || mechanisms.isOdometryResetRequested(), fieldFrameKnown, loopNanos / 1e9);
+        boolean bumperNavActive = bumperNavigation.isActive();
+        if (!bumperNavActive) {
+          // Includes the cancellation loop: driver input immediately replaces autonomous motion.
+          pushTuna.update(command.getDrive(), -command.getStrafe(), -command.getRotate());
         }
 
         aprilTags.update();
-        mechanisms.update(gamepad1, gamepad2);
         intake.setState(mechanisms.isIntakeEnabled(), mechanisms.isIntakeReversed()
             ? IntakeSubsystem.Direction.REVERSE : IntakeSubsystem.Direction.FORWARD);
         shooter.setState(mechanisms.isShooterEnabled(), mechanisms.isShooterReversed(), mechanisms.getShooterRpm());
@@ -207,7 +139,9 @@ public class TeleTourney extends LinearOpMode {
           tagNextMeasureSeconds = loopNanos / 1e9 + RobotConfig.TeleTourney.TAG_RELOCALIZE_INTERVAL_SECONDS;
         }
         if (mechanisms.isOdometryResetRequested() && !poseReset.isActive() && !bumperNavActive) {
-          if (!aprilTags.isConnected()) { poseReset.unavailable("Limelight disconnected"); }
+          if (pinpoint.getDeviceStatus() != GoBildaPinpointDriver.DeviceStatus.READY) {
+            poseReset.unavailable("Pinpoint not READY");
+          } else if (!aprilTags.isConnected()) { poseReset.unavailable("Limelight disconnected"); }
           else if (pan.beginFieldPoseMeasurement()) { poseReset.begin(System.nanoTime() / 1e9); }
           else { poseReset.unavailable("camera cannot provide a centered field measurement"); }
         }
@@ -217,6 +151,9 @@ public class TeleTourney extends LinearOpMode {
         Pose pose = follower.getPose();
         List<AprilTagObservation> visibleTags = aprilTags.getObservations();
         AprilTagObservation nearestTag = aprilTags.getNearestObservation();
+        if (poseReset.isActive() && pinpoint.getDeviceStatus() != GoBildaPinpointDriver.DeviceStatus.READY) {
+          poseReset.unavailable("Pinpoint not READY");
+        }
         poseReset.update(System.nanoTime() / 1e9, aprilTags.isConnected(), pan.isFieldPoseMeasurementReady(),
             command.isActive(), aprilTags.getResultTimestamp(),
             new PoseEstimate(pose.getX(), pose.getY(), Math.toDegrees(pose.getHeading())), aprilTags.getFieldPose());
@@ -226,7 +163,9 @@ public class TeleTourney extends LinearOpMode {
           follower.setPose(new Pose(corrected.getX(), corrected.getY(), Math.toRadians(corrected.getHeadingDegrees())));
           pose = follower.getPose();
           validation.resetBaseline();
+          fieldFrameKnown = true;
         }
+        boolean tagRelocalize = RobotConfig.TeleTourney.TAG_RELOCALIZE_ENABLED && fieldFrameKnown;
         if (tagRelocalize) {
           double nowSeconds = loopNanos / 1e9;
           boolean resetBusy = poseReset.isActive() || corrected != null;
@@ -234,7 +173,12 @@ public class TeleTourney extends LinearOpMode {
               pose.getX(), pose.getY(), Math.toDegrees(pose.getHeading()));
           // getFieldPose() is null unless the camera's mount yaw is known, so a panned turret is never used.
           PoseEstimate tagFix = tagCorrector.update(nowSeconds, aprilTags.getResultTimestamp(),
-              odometryEstimate, aprilTags.getFieldPose(), !resetBusy && !bumperNavActive);
+              odometryEstimate, aprilTags.getFieldPose(), tagMeasuring && !resetBusy && !bumperNavActive
+                  && nowSeconds - tagMeasureStartedSeconds < RobotConfig.TeleTourney.TAG_RELOCALIZE_MEASURE_TIMEOUT_SECONDS
+                  && aprilTags.isConnected()
+                  && !command.isActive() && !mechanisms.isGateEnabled() && !pushTuna.isRecovering()
+                  && !mechanisms.isTurretLeftRequested() && !mechanisms.isTurretRightRequested()
+                  && pinpoint.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY);
           TagPoseCorrector.Result tagResult = tagCorrector.getResult();
           if (tagFix != null) {
             pushTuna.reset(); // A held position target belongs to the old pose.
@@ -247,12 +191,13 @@ public class TeleTourney extends LinearOpMode {
             tagMeasureAccepted++;
           }
           if (tagMeasuring) {
-            boolean enough = tagMeasureAccepted >= RobotConfig.TeleTourney.TAG_RELOCALIZE_MEASURE_FRAMES;
+            boolean enough = tagMeasureAccepted > 0; // The corrector already requires five distinct stable frames.
             boolean timedOut = nowSeconds - tagMeasureStartedSeconds
                 >= RobotConfig.TeleTourney.TAG_RELOCALIZE_MEASURE_TIMEOUT_SECONDS;
             boolean interrupted = command.isActive() || mechanisms.isTurretLeftRequested()
                 || mechanisms.isTurretRightRequested() || mechanisms.isGateEnabled()
-                || resetBusy || bumperNavActive;
+                || resetBusy || bumperNavActive || pushTuna.isRecovering() || !aprilTags.isConnected()
+                || pinpoint.getDeviceStatus() != GoBildaPinpointDriver.DeviceStatus.READY;
             if (enough || timedOut || interrupted) {
               pan.endFieldPoseMeasurement(); // Resumes automatic tag tracking.
               tagMeasuring = false;
@@ -262,6 +207,8 @@ public class TeleTourney extends LinearOpMode {
             }
           } else if (!resetBusy && !bumperNavActive && !command.isActive() && !mechanisms.isGateEnabled()
               && !mechanisms.isTurretLeftRequested() && !mechanisms.isTurretRightRequested()
+              && !pushTuna.isRecovering()
+              && pinpoint.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY
               && nowSeconds >= tagNextMeasureSeconds && aprilTags.isConnected()
               && !aprilTags.isRobotPoseReady() && !aprilTags.getAimTargets().isEmpty()) {
             // Poses are withheld while the turret tracks, so briefly center it to take a measurement.
@@ -285,7 +232,8 @@ public class TeleTourney extends LinearOpMode {
           telemetry.addData("Active Driver", "Gamepad %d", command.getGamepadNumber());
           telemetry.addData("Drive power limit", "%.0f%%", drivePowerLimit * 100);
           telemetry.addData("Position recovery", pushTuna.getState());
-          telemetry.addData("Bumper nav (L: 29,42 | R: 29,-42)", bumperNavStatus);
+          telemetry.addData("Bumper nav (L: 29,42 | R: 29,-42)", bumperNavigation.getStatus());
+          telemetry.addData("Field frame known", fieldFrameKnown);
           telemetry.addData("Tag relocalization", !tagRelocalize ? "OFF (local-origin OpMode)"
               : String.format("%s%s | tag vs odometry %s", tagMeasuring ? "MEASURING " : "",
                   tagCorrector.getResult(), Double.isFinite(tagCorrector.getErrorInches())

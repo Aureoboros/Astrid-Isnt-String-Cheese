@@ -62,3 +62,29 @@ Validation includes the Android debug build and all unit tests, plus new checks
 for alliance-specific handoff, invalid/consumed poses and recovery re-arming after
 an automatic move. Source review/tests do not establish physical gate encoder
 polarity or validate the new TeleOpTourney's straight drive-to-shoot path on the field.
+
+## November 28 pull: 74b1be4 → 83ebe6a
+
+The pull added bumper targets and navigation, plus periodic tag relocalization.
+The first build failed with 19 errors because `TagPoseCorrector` and its
+`TAG_RELOCALIZE_*` settings were missing. Both tournament entries also inherited
+a false field-frame flag, preventing the new tag correction from running.
+
+Completed the missing helper/settings and field-frame tracking. TeleOpTourney
+uses its selected field pose; TeleTourney becomes field-aware after a successful
+A reset. Kept the pulled bumper navigation at the operator's request. Navigation
+now requires a known field pose, cancels for driver input/A in the same loop, and
+checks finite pose/Pinpoint status before and after hardware updates.
+
+Periodic corrections require five distinct consistent mapped frames and are
+blocked during driving, navigation, A reset, manual turret panning, gate feeding,
+push recovery, timeout, or sensor disconnection/fault. This prevents stale-frame
+acceptance and pose updates that would reset drive/heading hold during motion.
+
+The pull left heading PID gains, intake 435 RPM START/HOLD, gate 40 RPM reverse
+START/HOLD and jam recovery, shooter 3200 RPM reverse, turret D-pad controls and
+servo limits intact. Red/Blue autonomous routes and their mechanism settings
+were unchanged. Current behavior is documented in [tournament controls](TOURNAMENT_CONTROLS.md).
+Validation uses Android assembly, the full unit suite, and new navigation/tag
+correction tests. Field obstacle clearance and actual Limelight map accuracy
+still require robot testing.
