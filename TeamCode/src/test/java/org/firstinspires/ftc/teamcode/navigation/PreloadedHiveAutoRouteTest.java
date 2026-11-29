@@ -146,15 +146,42 @@ public final class PreloadedHiveAutoRouteTest {
     }
   }
 
-  @Test public void gardenPickupIsEightInchesAndReturnBacksOutBeforeTurning() {
+  @Test public void gardenStopsThreeInchesShortWithFiveInchCreepAndReturnBacksOutBeforeTurning() {
     for (Alliance a : Alliance.values()) {
       PreloadedHiveAutoRoute r=new PreloadedHiveAutoRoute(a);
       Waypoint from=last(r.approach(Stage.GARDEN_PICKUP)), to=r.pickupTarget(Stage.GARDEN_PICKUP);
       double h=Math.toRadians(to.getHeadingDegrees());
-      assertEquals(8,(to.getX()-from.getX())*Math.cos(h)+(to.getY()-from.getY())*Math.sin(h),1e-9);
+      assertEquals(5,(to.getX()-from.getX())*Math.cos(h)+(to.getY()-from.getY())*Math.sin(h),1e-9);
+      Waypoint original = new HiveAutoRoute(a).pickupTarget(Stage.GARDEN_PICKUP);
+      assertEquals(3, (original.getX()-to.getX())*Math.cos(h)
+          + (original.getY()-to.getY())*Math.sin(h), 1e-9);
+      assertEquals(a == Alliance.RED ? -60 : 60, to.getX(), 1e-9);
+      assertEquals(a == Alliance.RED ? -57 : 57, to.getY(), 1e-9);
       Waypoint retreat=r.approach(Stage.FIRST_REFILL_SHOT).get(0);
       assertEquals(from.getX(),retreat.getX(),0); assertEquals(from.getY(),retreat.getY(),0);
       assertEquals(to.getHeadingDegrees(),retreat.getHeadingDegrees(),0);
+    }
+  }
+
+  @Test public void gardenTransitSeparatesHalfTurnsFromStrafingForBothAlliances() {
+    for (Alliance a : Alliance.values()) {
+      PreloadedHiveAutoRoute r = new PreloadedHiveAutoRoute(a);
+      Waypoint shot = last(r.approach(Stage.PRELOAD_SHOT));
+      List<Waypoint> approach = r.approach(Stage.GARDEN_PICKUP);
+      Waypoint strafe = approach.get(0), turn = approach.get(1);
+      assertEquals(shot.getHeadingDegrees(), strafe.getHeadingDegrees(), 0);
+      assertEquals(shot.getY(), strafe.getY(), 0);
+      assertEquals(31.25, Math.abs(strafe.getX() - shot.getX()), 1e-9);
+      assertEquals(strafe.getX(), turn.getX(), 0);
+      assertEquals(strafe.getY(), turn.getY(), 0);
+      assertEquals(180, Math.abs(turn.getHeadingDegrees() - strafe.getHeadingDegrees()), 0);
+      assertEquals(turn.getHeadingDegrees(), last(approach).getHeadingDegrees(), 0);
+
+      List<Waypoint> back = r.approach(Stage.FIRST_REFILL_SHOT);
+      assertEquals(back.get(0).getHeadingDegrees(), back.get(1).getHeadingDegrees(), 0);
+      assertEquals(back.get(1).getX(), back.get(2).getX(), 0);
+      assertEquals(back.get(1).getY(), back.get(2).getY(), 0);
+      assertEquals(180, Math.abs(back.get(2).getHeadingDegrees() - back.get(1).getHeadingDegrees()), 0);
     }
   }
 

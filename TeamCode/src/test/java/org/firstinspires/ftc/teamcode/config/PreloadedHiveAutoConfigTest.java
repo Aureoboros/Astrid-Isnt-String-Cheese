@@ -4,11 +4,12 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 public final class PreloadedHiveAutoConfigTest {
-  @Test public void operatorApprovedRedBlueRoutesUseLiveMechanismsWithoutEnablingLegacyAuto() {
+  @Test public void redBlueDryRunDisablesMechanismsAndRetainsUntimedTraversal() {
     assertTrue(PreloadedHiveAutoConfig.ROUTE_VERIFIED);
     assertTrue(PreloadedHiveAutoConfig.canRun());
     assertTrue(HiveAutoConfig.DRY_RUN);
-    assertTrue(PreloadedHiveAutoConfig.MECHANISMS_ENABLED);
+    assertTrue(PreloadedHiveAutoConfig.DRY_RUN);
+    assertFalse(PreloadedHiveAutoConfig.MECHANISMS_ENABLED);
     assertEquals(60, PreloadedHiveAutoConfig.GATE_RPM, 0);
     assertFalse(PreloadedHiveAutoConfig.GATE_REVERSED);
     assertEquals(Double.POSITIVE_INFINITY, PreloadedHiveAutoConfig.autoBudgetSeconds(), 0);

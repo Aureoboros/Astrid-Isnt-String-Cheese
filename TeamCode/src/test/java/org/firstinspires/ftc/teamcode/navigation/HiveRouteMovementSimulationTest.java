@@ -8,8 +8,7 @@ import org.junit.Test;
 
 /** Illustrative speed profiles, NOT measured robot velocities or a test of Pedro PID dynamics. */
 public final class HiveRouteMovementSimulationTest {
-  @Test public void currentLiveRedBlueRoutesCompleteAllBatchesAndParkAtNominalAndSlowSpeeds() {
-    assertTrue(PreloadedHiveAutoConfig.MECHANISMS_ENABLED);
+  @Test public void simulatedLiveRedBlueRoutesCompleteAllBatchesAndParkAtNominalAndSlowSpeeds() {
     for (double linear : new double[] {100, 20}) {
       HiveRouteMovementSimulator red = new HiveRouteMovementSimulator(Alliance.RED, linear, linear * 3.6, false,
           PreloadedHiveAutoConfig.autoBudgetSeconds(), PreloadedHiveAutoConfig.legTimeoutSeconds()).run();
@@ -17,7 +16,7 @@ public final class HiveRouteMovementSimulationTest {
           PreloadedHiveAutoConfig.autoBudgetSeconds(), PreloadedHiveAutoConfig.legTimeoutSeconds()).run();
       for (HiveRouteMovementSimulator s : new HiveRouteMovementSimulator[] {red, blue}) {
         Alliance a = s == red ? Alliance.RED : Alliance.BLUE;
-        System.out.println("CURRENT LIVE, assumed full-power " + linear + " in/s: " + s.summary(a));
+        System.out.println("SIMULATED LIVE, assumed full-power " + linear + " in/s: " + s.summary(a));
         for (String event : s.events) { System.out.println("  " + event); }
         assertEquals("FULL_ROUTE_PARKED", s.outcome);
         assertEquals(7, s.completedStages); assertEquals(16, s.inventory.getTotalFed());
@@ -84,6 +83,8 @@ public final class HiveRouteMovementSimulationTest {
   }
 
   @Test public void bothUnlimitedDrivingOnlyRoutesFinishAndParkUnderNominalAssumedSpeed() {
+    assertTrue(PreloadedHiveAutoConfig.DRY_RUN);
+    assertFalse(PreloadedHiveAutoConfig.MECHANISMS_ENABLED);
     HiveRouteMovementSimulator red = new HiveRouteMovementSimulator(Alliance.RED, 100, 360, true,
         PreloadedHiveAutoConfig.autoBudgetSeconds(), PreloadedHiveAutoConfig.legTimeoutSeconds()).run();
     HiveRouteMovementSimulator blue = new HiveRouteMovementSimulator(Alliance.BLUE, 100, 360, true,

@@ -3,9 +3,16 @@ package org.firstinspires.ftc.teamcode.config;
 /** Four-batch route settings; shared timing/vision settings remain in HiveAutoConfig. */
 public final class PreloadedHiveAutoConfig {
   private PreloadedHiveAutoConfig() {}
-  // Operator validated the mechanisms and enabled live Red/Blue operation.
+  // Drive the complete route without camera, intake, gate or shooter operation.
   public static final boolean ROUTE_VERIFIED = true;
-  public static final boolean MECHANISMS_ENABLED = true;
+  public static final boolean DRY_RUN = true;
+  public static final boolean MECHANISMS_ENABLED = !DRY_RUN;
+  // Attempt every stage even after a failed batch/pickup; STOP and positioning faults still abort.
+  public static final boolean CONTINUE_AFTER_STAGE_ERRORS = true;
+  // Frozen odometry is a positioning fault, even in untimed/continue-after-errors testing.
+  public static final double NO_POSITION_CHANGE_SECONDS = 2;
+  public static final double MIN_POSITION_CHANGE_INCHES = 0.1;
+  public static final double MIN_TRANSLATION_COMMAND = 0.08;
   public static final double GATE_RPM = 60;
   public static final boolean GATE_REVERSED = false;
   // Feedback fault guard, independent of the operator-disabled movement deadlines.
@@ -20,6 +27,7 @@ public final class PreloadedHiveAutoConfig {
   public static final double FLOWER_PICKUP_DEPTH_INCHES = 6;
   public static final double FLOWER_PICKUP_EXTRA_REACH_INCHES = 3;
   public static final double FLOWER_2_ADDITIONAL_REACH_INCHES = 4;
+  public static final double GARDEN_PICKUP_STANDOFF_INCHES = 3;
   public static final double PICKUP_POSITION_TOLERANCE_INCHES = 1;
   public static final double OPPOSITE_SHOT_BACKOFF_INCHES = 6;
   // Nearest inner corner of the existing nominal Red loading-zone rectangle.
@@ -45,6 +53,7 @@ public final class PreloadedHiveAutoConfig {
   }
 
   public static boolean canRun() {
+    if (DRY_RUN) { return ROUTE_VERIFIED && HiveAutoConfig.ROUTE_VERIFIED; }
     return ROUTE_VERIFIED && HiveAutoConfig.canRun()
         && Double.isFinite(SHOOT_RPM) && SHOOT_RPM > 0 && SHOOT_RPM <= 6000
         && Double.isFinite(GATE_RPM) && GATE_RPM >= RobotConfig.GateMotor.JAM_MIN_COMMAND_RPM

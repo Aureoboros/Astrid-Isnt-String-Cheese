@@ -63,7 +63,7 @@ final class HiveRouteMovementSimulator {
         if (!move(p, HiveAutoConfig.MAX_DRIVE_POWER, false)) { arrived = false; break; }
       }
       if (!arrived) { break; }
-      if (stage == Stage.PRELOAD_SHOT && HiveAutoConfig.RELOCALIZE_AT_HIVE) {
+      if (stage == Stage.PRELOAD_SHOT && !dryRun && HiveAutoConfig.RELOCALIZE_AT_HIVE) {
         // Default tag map is unmeasured: the fix is skipped; executor still re-holds this pose.
         if (!move(current, HiveAutoConfig.MAX_DRIVE_POWER, false)) { break; }
       }

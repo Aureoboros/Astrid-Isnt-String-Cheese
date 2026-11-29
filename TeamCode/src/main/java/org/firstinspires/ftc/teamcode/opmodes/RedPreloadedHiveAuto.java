@@ -17,6 +17,7 @@ public final class RedPreloadedHiveAuto extends BiobuzzHiveAuto {
   @Override protected boolean usesSingleShooter() { return true; }
   @Override protected boolean mechanismsEnabled() { return PreloadedHiveAutoConfig.MECHANISMS_ENABLED; }
   @Override protected boolean usesGateFeeder() { return true; }
+  @Override protected boolean continueAfterStageErrors() { return PreloadedHiveAutoConfig.CONTINUE_AFTER_STAGE_ERRORS; }
   @Override protected double autoBudgetSeconds() { return PreloadedHiveAutoConfig.autoBudgetSeconds(); }
   @Override protected double legTimeoutSeconds() { return PreloadedHiveAutoConfig.legTimeoutSeconds(); }
   @Override protected double positionToleranceInches() { return PreloadedHiveAutoConfig.positionToleranceInches(); }

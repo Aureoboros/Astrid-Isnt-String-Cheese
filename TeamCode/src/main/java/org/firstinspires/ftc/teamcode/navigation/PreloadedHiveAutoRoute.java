@@ -47,12 +47,15 @@ public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
     switch (stage) {
       case PRELOAD_SHOT: return firstApproach();
       case GARDEN_PICKUP:
-        // Retreat to the outer corridor before approaching the alliance garden.
-        return points(new Waypoint(-44, -40, 270), new Waypoint(-44, -52, 270),
+        // Strafe clear of the hive at the shooting heading, then turn in place in the corridor.
+        // Do not blend a 180-degree turn with the first 31.25-inch strafe.
+        return points(new Waypoint(-44, -40, 90), new Waypoint(-44, -40, 270),
+            new Waypoint(-44, -52, 270),
             new Waypoint(-60, -52, 270));
       case FIRST_REFILL_SHOT:
-        // Back eight inches out of the garden before turning; return to the SAME first side.
-        return points(new Waypoint(-60, -52, 270), new Waypoint(-44, -52, 90),
+        // Back out to the garden approach before turning; return to the SAME first side.
+        return points(new Waypoint(-60, -52, 270), new Waypoint(-44, -52, 270),
+            new Waypoint(-44, -52, 90),
             new Waypoint(-44, -40, 90), new Waypoint(-12.75, -40, 90));
       case FLOWER_1_PICKUP:
         // Keep the depth-adjusted approach; extra reach is added only to the final intake creep.
@@ -75,13 +78,13 @@ public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
   }
 
   @Override public Waypoint pickupTarget(Stage stage) {
-    if (stage == Stage.GARDEN_PICKUP) { return super.pickupTarget(stage); }
-    if (stage != Stage.FLOWER_1_PICKUP && stage != Stage.FLOWER_2_PICKUP) {
+    if (stage != Stage.GARDEN_PICKUP && stage != Stage.FLOWER_1_PICKUP && stage != Stage.FLOWER_2_PICKUP) {
       throw new IllegalArgumentException("Not a garden or flower pickup");
     }
     Waypoint previous = super.pickupTarget(stage);
     double h = Math.toRadians(previous.getHeadingDegrees());
-    double standoff = PreloadedHiveAutoConfig.FLOWER_PICKUP_DEPTH_INCHES
+    double standoff = stage == Stage.GARDEN_PICKUP ? PreloadedHiveAutoConfig.GARDEN_PICKUP_STANDOFF_INCHES
+        : PreloadedHiveAutoConfig.FLOWER_PICKUP_DEPTH_INCHES
         - PreloadedHiveAutoConfig.FLOWER_PICKUP_EXTRA_REACH_INCHES
         - (stage == Stage.FLOWER_2_PICKUP ? PreloadedHiveAutoConfig.FLOWER_2_ADDITIONAL_REACH_INCHES : 0);
     return new Waypoint(previous.getX() - standoff * Math.cos(h),

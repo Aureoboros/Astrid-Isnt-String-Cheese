@@ -17,6 +17,8 @@ import org.firstinspires.ftc.teamcode.config.RobotConfig;
 import org.firstinspires.ftc.teamcode.config.PreloadedHiveAutoConfig;
 import org.firstinspires.ftc.teamcode.config.CameraPanConfig;
 import org.firstinspires.ftc.teamcode.control.GateFeedProgress;
+import org.firstinspires.ftc.teamcode.control.AutoStageRecovery;
+import org.firstinspires.ftc.teamcode.control.OdometryMotionWatchdog;
 import org.firstinspires.ftc.teamcode.control.GateJamRecoveryController;
 import org.firstinspires.ftc.teamcode.localization.CameraMountPose;
 import org.firstinspires.ftc.teamcode.localization.PanPoseGate;
@@ -61,13 +63,16 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   private CameraMountPose centeredMount;
   private DcMotor intakeFeeder;
   private DcMotor pickupIntake;
+  private DcMotor[] driveMotors;
   private final ElapsedTime clock = new ElapsedTime();
   private String status = "INIT";
   private Waypoint target;
   private int confirmedTips;
   private boolean movementFault;
+  private AutoStageRecovery recovery;
   private final PollenBatchInventory inventory = new PollenBatchInventory();
   private Stage currentStage;
+  private int waypointIndex, waypointCount;
   private String fixStatus = HiveAutoConfig.RELOCALIZE_AT_HIVE ? "pending" : "disabled in HiveAutoConfig";
 
   protected Alliance initialAlliance() { return Alliance.RED; }
@@ -78,6 +83,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   protected boolean usesSingleShooter() { return false; }
   protected boolean mechanismsEnabled() { return !HiveAutoConfig.DRY_RUN; }
   protected boolean usesGateFeeder() { return false; }
+  protected boolean continueAfterStageErrors() { return false; }
   protected double autoBudgetSeconds() { return HiveAutoConfig.AUTO_BUDGET_SECONDS; }
   protected double legTimeoutSeconds() { return HiveAutoConfig.LEG_TIMEOUT_SECONDS; }
   protected double positionToleranceInches() { return 1.5; }
@@ -93,6 +99,8 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   }
 
   @Override public void runOpMode() {
+    recovery = new AutoStageRecovery(continueAfterStageErrors());
+    if (!mechanismsEnabled()) { fixStatus = "DISABLED: driving-only dry run, no Limelight"; }
     AutoPoseHandoff.clear(); // Even a cancelled INIT invalidates the preceding autonomous run.
     telemetry.setMsTransmissionInterval(50);
     telemetry.addLine("Commissioning draft. Keep robot still during Pinpoint calibration.");
@@ -105,6 +113,12 @@ public class BiobuzzHiveAuto extends LinearOpMode {
     boolean confirmed = false, oldA = false, routeStarted = false;
     try {
       follower = Constants.createFollower(hardwareMap);
+      driveMotors = new DcMotor[] {
+          hardwareMap.get(DcMotor.class, RobotConfig.Hardware.FRONT_LEFT),
+          hardwareMap.get(DcMotor.class, RobotConfig.Hardware.BACK_LEFT),
+          hardwareMap.get(DcMotor.class, RobotConfig.Hardware.FRONT_RIGHT),
+          hardwareMap.get(DcMotor.class, RobotConfig.Hardware.BACK_RIGHT)
+      };
       pinpoint = ((PinpointLocalizer) follower.getPoseTracker().getLocalizer()).getPinpoint();
       follower.setMaxPower(HiveAutoConfig.MAX_DRIVE_POWER);
       follower.setStartingPose(pose(field.startPose(route.start())));
@@ -127,11 +141,6 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         tags = new AprilTagTracker(hardwareMap);
         if (usesGateFeeder()) { initializeCenteredCamera(); }
         else { pan = new LimelightPanController(hardwareMap, tags); }
-        tags.start();
-      }
-      if (tags == null && HiveAutoConfig.RELOCALIZE_AT_HIVE && canRunRoute()) {
-        // Read-only camera use; allowed in DRY_RUN so the position fix can be commissioned first.
-        tags = new AprilTagTracker(hardwareMap);
         tags.start();
       }
       while (opModeInInit()) {
@@ -191,7 +200,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
       follower.setPose(pose(field.startPose(route.start())));
       follower.updatePose();
       routeStarted = true;
-      if (mechanismsEnabled() && tags != null && !tags.isConnected()) {
+      if (mechanismsEnabled() && tags != null && !tags.isConnected() && !continueAfterStageErrors()) {
         status = "NO MOVEMENT: Limelight is disconnected"; show(); return;
       }
       if (pan != null) { pan.start(); }
@@ -215,23 +224,26 @@ public class BiobuzzHiveAuto extends LinearOpMode {
           if (!stage.isPickup()) { pan.setTargetIdRange(route.tagMin(stage), route.tagMin(stage) + 3); }
         }
         if (clock.seconds() >= scoringDeadline()) { status = "Parking reserve reached"; break; }
-        if (stage.isPickup() && !inventory.canPickup()) {
+        if (stage.isPickup() && !inventory.canPickup() && !recovery.allowsUnknownInventory()) {
           status = "Pickup blocked: expected inventory not empty (G407)"; break;
         }
         if (!moveAll(route.approach(stage), false)) { break; }
-        if (stage == Stage.PRELOAD_SHOT && HiveAutoConfig.RELOCALIZE_AT_HIVE) {
+        if (stage == Stage.PRELOAD_SHOT && mechanismsEnabled() && HiveAutoConfig.RELOCALIZE_AT_HIVE) {
           // Stopped at the ASSUMED pose in front of the raised cell: fix X/Y from its tags, then
           // drive the (usually small) remaining error out so shooting starts from the true pose.
           relocalizeAtHive(alliance);
           List<Waypoint> approach = route.approach(stage);
           if (!move(approach.get(approach.size() - 1), false)) { break; }
         }
+        boolean completed;
         if (stage.isPickup()) {
-          if (!pickup(route.pickupTarget(stage))) { break; }
+          completed = pickup(route.pickupTarget(stage));
         } else {
           HiveTipDetector detector = route.tagMin(stage) == route.firstTagMin() ? firstCell : secondCell;
-          if (!shootBatch(route.tagMin(stage), route.requiresTip(stage), detector)) { break; }
+          completed = shootBatch(route.tagMin(stage), route.requiresTip(stage), detector);
         }
+        String failureReason = status;
+        if (!recovery.mayContinue(completed, !movementFault && healthy(), stage.name(), failureReason)) { break; }
       }
       stopMechanisms();
       if (!movementFault && healthy()) {
@@ -264,8 +276,15 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   }
 
   private boolean moveAll(List<Waypoint> points, boolean parking) {
+    waypointCount = points.size();
+    waypointIndex = 0;
+    Waypoint previous = null;
     for (Waypoint p : points) {
-      if (!move(p, parking)) { return false; }
+      waypointIndex++;
+      boolean turnInPlace = previous != null
+          && Math.hypot(p.getX() - previous.getX(), p.getY() - previous.getY()) < 1e-6;
+      if (!move(p, parking, positionToleranceInches(), turnInPlace)) { return false; }
+      previous = p;
     }
     return true;
   }
@@ -295,10 +314,14 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   }
 
   private boolean move(Waypoint p, boolean parking, double toleranceInches) {
+    return move(p, parking, toleranceInches, false);
+  }
+
+  private boolean move(Waypoint p, boolean parking, double toleranceInches, boolean turnInPlace) {
     target = p;
     if (!healthy()) { return false; }
     Pose from = follower.getPose();
-    if (Math.hypot(p.getX() - from.getX(), p.getY() - from.getY()) < 0.1) {
+    if (turnInPlace || Math.hypot(p.getX() - from.getX(), p.getY() - from.getY()) < 0.1) {
       follower.holdPoint(pose(p), false);
     } else {
       Path path = new Path(new BezierLine(from, pose(p)));
@@ -307,6 +330,10 @@ public class BiobuzzHiveAuto extends LinearOpMode {
       follower.followPath(path, true);
     }
     double started = clock.seconds(), settled = -1;
+    OdometryMotionWatchdog motion = new OdometryMotionWatchdog(
+        PreloadedHiveAutoConfig.NO_POSITION_CHANGE_SECONDS,
+        PreloadedHiveAutoConfig.MIN_POSITION_CHANGE_INCHES);
+    int encoderXAtStart = pinpoint.getEncoderX(), encoderYAtStart = pinpoint.getEncoderY();
     try {
       while (opModeIsActive()) {
         follower.update();
@@ -320,8 +347,28 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         double angle = Math.toRadians(p.getHeadingDegrees()) - current.getHeading();
         double positionError = Math.hypot(p.getX() - current.getX(), p.getY() - current.getY());
         double headingError = Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle)));
+        double translationPower = commandedTranslationPower();
+        boolean needsTranslation = !positionWithinTolerance(positionError, toleranceInches);
+        if (motion.update(now, current.getX(), current.getY(), needsTranslation
+            && translationPower >= PreloadedHiveAutoConfig.MIN_TRANSLATION_COMMAND)) {
+          movementFault = true;
+          status = String.format(java.util.Locale.US,
+              "ABORTED: no position change for %.1fs while driving; pod tick delta X/Y %d/%d; no blind recovery",
+              PreloadedHiveAutoConfig.NO_POSITION_CHANGE_SECONDS,
+              pinpoint.getEncoderX() - encoderXAtStart, pinpoint.getEncoderY() - encoderYAtStart);
+          follower.breakFollowing();
+          stopMechanisms();
+          show();
+          return false;
+        }
+        telemetry.addData("Move translation command", "%.2f", translationPower);
+        telemetry.addData("Move raw pod tick delta X / Y", "%d / %d",
+            pinpoint.getEncoderX() - encoderXAtStart, pinpoint.getEncoderY() - encoderYAtStart);
         telemetry.addData("Move position error / allowed", "%.2f / %.2f in", positionError, toleranceInches);
         telemetry.addData("Move heading error / allowed", "%.1f / 5 deg", Math.toDegrees(headingError));
+        telemetry.addData("Move signed field error X / Y", "%.2f / %.2f in",
+            p.getX() - current.getX(), p.getY() - current.getY());
+        telemetry.addData("Move control", turnInPlace ? "Hold XY and turn" : "Follow approach path");
         boolean atPose = positionWithinTolerance(positionError, toleranceInches)
             && headingError <= Math.toRadians(5);
         if (!atPose) { settled = -1; }
@@ -388,11 +435,12 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   }
 
   private boolean shootBatch(int minTag, boolean requireTip, HiveTipDetector detector) {
-    if (!inventory.isKnown() || inventory.getRemaining() != PollenBatchInventory.CAPACITY) {
+    if ((!inventory.isKnown() || inventory.getRemaining() != PollenBatchInventory.CAPACITY)
+        && !recovery.allowsUnknownInventory()) {
       status = "Shot blocked: four-pollen expected batch required"; return false;
     }
     if (!mechanismsEnabled()) {
-      inventory.recordFed(4);
+      recordCompletedFeed();
       status = "DRY RUN: simulated four-pollen batch at cluster " + minTag + "; no tip claimed";
       show(); return true;
     }
@@ -414,14 +462,14 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         double now = clock.seconds();
         if (gateMotor != null) {
           if (wasFeeding && now - feedStarted >= PreloadedHiveAutoConfig.FEED_PROGRESS_FAULT_SECONDS) {
-            status = "Gate feed made insufficient progress: abort batch and attempt parking";
+            status = "Gate feed made insufficient progress: " + actionFailureNextStep();
             return false;
           }
           // Keep the gate's recovery state machine running throughout an interrupted feed.
           gateMotor.setState(shot.feederOn(), PreloadedHiveAutoConfig.GATE_REVERSED,
               PreloadedHiveAutoConfig.GATE_RPM);
           if (gateMotor.getRecoveryState() == GateJamRecoveryController.State.FAULT) {
-            status = "Gate jam persists: abort batch, stop mechanisms and attempt parking";
+            status = "Gate jam persists: " + actionFailureNextStep();
             return false;
           }
           if (wasFeeding) {
@@ -472,15 +520,15 @@ public class BiobuzzHiveAuto extends LinearOpMode {
           if (shot.getState() == HiveShotController.State.COMPLETE && shot.getCompletedPulses() == 4
               && (!requireTip || shot.isTipConfirmed())) {
             // Only a fully completed four-pulse batch empties expected inventory.
-            inventory.recordFed(4);
+            recordCompletedFeed();
             accounted = true;
             // Early tipping invalidates a planned refill into this cell; do not shoot into a low cell.
             if (!requireTip && shot.isTipConfirmed()) {
-              status = "Unexpected partial-sequence tip: stop scoring and park"; return false;
+              status = "Unexpected partial-sequence tip: " + actionFailureNextStep(); return false;
             }
             return true;
           }
-          status = "Batch interrupted or tip unconfirmed: no further pickups; attempt parking"; return false;
+          status = "Batch interrupted or tip unconfirmed: " + actionFailureNextStep(); return false;
         }
         idle();
       }
@@ -493,7 +541,9 @@ public class BiobuzzHiveAuto extends LinearOpMode {
 
   /** Intake creep and bounded dwell; updates continue without sleeps. */
   private boolean pickup(Waypoint destination) {
-    if (!inventory.canPickup()) { status = "Pickup blocked by four-element limit"; return false; }
+    if (!inventory.canPickup() && !recovery.allowsUnknownInventory()) {
+      status = "Pickup blocked by four-element limit"; return false;
+    }
     boolean accounted = false;
     try {
       follower.setMaxPower(HiveAutoConfig.PICKUP_DRIVE_POWER);
@@ -506,21 +556,22 @@ public class BiobuzzHiveAuto extends LinearOpMode {
           follower.update();
           updateTags();
           if (!healthy() || clock.seconds() >= scoringDeadline()) {
-            status = "Pickup interrupted: no refill assumed; attempt parking"; return false;
+            status = "Pickup interrupted; no refill assumed: " + actionFailureNextStep(); return false;
           }
           Pose p = follower.getPose();
           double angle = Math.toRadians(destination.getHeadingDegrees()) - p.getHeading();
           if (!positionWithinTolerance(Math.hypot(destination.getX() - p.getX(), destination.getY() - p.getY()),
               pickupPositionToleranceInches())
               || Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle))) > Math.toRadians(5)) {
-            status = "Pickup pose drift: no refill assumed; attempt parking"; return false;
+            status = "Pickup pose drift; no refill assumed: " + actionFailureNextStep(); return false;
           }
           status = "Timed pickup: expected four pollen (not sensor counted)";
           show(); idle();
         }
       }
       if (!healthy() || clock.seconds() >= scoringDeadline()) { return false; }
-      inventory.recordPickup();
+      if (inventory.canPickup()) { inventory.recordPickup(); }
+      else { inventory.invalidate(); } // Continuing cannot reconstruct actual contents after an error.
       accounted = true;
       status = !mechanismsEnabled() ? "DRY RUN: simulated four-pollen refill" : "Calibrated timed refill complete";
       return true;
@@ -542,6 +593,24 @@ public class BiobuzzHiveAuto extends LinearOpMode {
       status = "ABORTED: STOP, time budget or Pinpoint fault";
     }
     return ready;
+  }
+
+  private void recordCompletedFeed() {
+    if (inventory.isKnown() && inventory.getRemaining() == PollenBatchInventory.CAPACITY) {
+      inventory.recordFed(4);
+    } else { inventory.invalidate(); }
+  }
+
+  private String actionFailureNextStep() {
+    return continueAfterStageErrors() ? "stop mechanisms, attempt next stage if drive healthy"
+        : "stop scoring, attempt parking if drive healthy";
+  }
+
+  private double commandedTranslationPower() {
+    // Motor order LF/LR/RF/RR: cancel the pure rotation component before testing translation.
+    double lf = driveMotors[0].getPower(), lr = driveMotors[1].getPower();
+    double rf = driveMotors[2].getPower(), rr = driveMotors[3].getPower();
+    return Math.hypot((lf + lr + rf + rr) / 4, (lf - lr - rf + rr) / 4);
   }
 
   private static boolean validate(BiobuzzFieldMap field, List<Waypoint> points) {
@@ -580,7 +649,12 @@ public class BiobuzzHiveAuto extends LinearOpMode {
 
   private void show() {
     telemetry.addData("Status", status);
+    telemetry.addData("Continue after stage errors", continueAfterStageErrors());
+    if (recovery != null) {
+      telemetry.addData("Failed actions / last failure", "%d / %s", recovery.getFailures(), recovery.getLastFailure());
+    }
     telemetry.addData("Stage", currentStage == null ? "INIT" : currentStage);
+    telemetry.addData("Approach waypoint", "%d / %d", waypointIndex, waypointCount);
     telemetry.addData("Expected Pollen / Limit", inventory.isKnown()
         ? inventory.getRemaining() + " / 4 (timing model, not sensor)" : "UNKNOWN: interrupted batch/pickup");
     telemetry.addData("Completed Batch Feed Estimate", inventory.getTotalFed());

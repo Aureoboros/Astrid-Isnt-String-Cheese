@@ -8,9 +8,9 @@ import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
 import org.junit.Test;
 
 public final class PreloadedHiveAutoStartTest {
-  @Test public void redAndBlueBothRunInstalledMechanismsAndLegacyAutoStaysDrivingOnly() {
+  @Test public void redAndBlueAndLegacyAutoAreDrivingOnlyForTraversalTesting() {
     for (BiobuzzHiveAuto auto : new BiobuzzHiveAuto[] {new BluePreloadedHiveAuto(), new RedPreloadedHiveAuto()}) {
-      assertTrue(auto.mechanismsEnabled());
+      assertFalse(auto.mechanismsEnabled());
       assertTrue(auto.usesGateFeeder());
       assertTrue(auto.usesSingleShooter());
       assertTrue(auto.canRunRoute());

@@ -6,6 +6,14 @@ at the displayed start; pressing **Play confirms placement and starts the route*
 No A-button confirmation is required, and A has no effect during INIT in these entries.
 There are no controller commands after Play; Driver Station STOP aborts.
 
+**Current setting: driving-only traversal test.**
+`PreloadedHiveAutoConfig.DRY_RUN = true` disables intake, gate, shooter and camera
+operation. Limelight is not initialized, tags are not detected, and vision position
+correction is skipped. Both routes still drive every approach, garden/flower pickup
+creep and parking segment using Pedro/Pinpoint. Shooting and inventory transitions
+are simulated, with no shooting wait or live pickup dwell. Set `DRY_RUN = false`
+to restore live mechanisms and tag checks; `MECHANISMS_ENABLED` derives from it.
+
 The current route supplies **eight nectars to each hive side**, in two batches
 of four. The robot starts with four preloads and collects three refills: first
 from the alliance garden, then from the two alliance flowers.
@@ -22,9 +30,45 @@ from the alliance garden, then from the two alliance flowers.
 
 The same side-1 detector is retained across batches 1/2 and the same side-2
 detector across batches 3/4. Expected inventory never exceeds four; the total
-feed estimate is **16**. An interrupted feed/pickup makes inventory unknown and
-blocks another pickup. No Shoot2 motor is needed. Nectar counts remain timed/
+feed estimate is **16** on an uninterrupted run. An interrupted feed/pickup makes
+inventory unknown. With `CONTINUE_AFTER_STAGE_ERRORS = true` (current setting),
+the remaining pickups and shooting batches are still attempted; inventory stays
+unknown and those actions are not added to the known feed estimate. No Shoot2 motor is needed. Nectar counts remain timed/
 encoder-based estimates without a counting sensor.
+
+## Continue after action errors
+
+Both Red and Blue currently attempt the next stage after shooting failure, lost
+tag/connection, unconfirmed or unexpected tip, gate feed/jam failure, or pickup
+dwell drift. Mechanisms stop between stages, and gate jam recovery is retained.
+A disconnected Limelight at Play no longer blocks driving: shooting can fail and
+the route continues. This attempts the full route; it does not guarantee delivery
+of nectar or tipping. `Failed actions / last failure` telemetry preserves errors.
+Set `PreloadedHiveAutoConfig.CONTINUE_AFTER_STAGE_ERRORS` to `false` to restore
+stopping scoring and attempting parking on the first action failure.
+
+Driver Station STOP, invalid/nonfinite pose, and Pinpoint not READY still stop
+driving. Missing hardware, invalid configuration, and out-of-field route footprints
+remain startup blockers. Movement arrival tolerances remain 3 inches / 5 degrees,
+or 1 inch / 5 degrees for pickup. Movement deadlines remain disabled: an unreachable
+waypoint can keep correcting indefinitely. Feed/batch fault deadlines still end
+the affected action before continuing to the next stage.
+
+Frozen-feedback exception: while commanding substantial translation outside arrival
+tolerance, less than 0.1 inch of reported XY motion for 2 seconds aborts driving
+and mechanisms with `ABORTED: no position change ...`; parking is not attempted.
+This detects unusable position feedback or a physically stuck robot, not a general
+leg deadline. Pure turns, arrivals and low/no translation commands are exempt.
+Thresholds are `NO_POSITION_CHANGE_SECONDS`, `MIN_POSITION_CHANGE_INCHES` and
+`MIN_TRANSLATION_COMMAND` in `PreloadedHiveAutoConfig`. Telemetry shows the
+translation command and raw pod tick deltas since each leg began.
+
+If a strafe freezes X/Y, run **Test: Odometry Wheels**, then move the robot by hand
+sideways or rotate the lateral pod manually. Check **Strafe Pod Ticks**, physical
+wheel contact/rotation and pod cable connections. If raw counts change but pose
+does not, investigate Pinpoint status/device data/configuration; if counts stay
+fixed, inspect the pod/encoder/cabling. Pedro's localizer already calls
+`pinpoint.update()` during every `follower.update()`, including dry run.
 
 ```mermaid
 flowchart LR
@@ -46,16 +90,28 @@ rotated 180 degrees. With an 18-inch starting length:
 | --- | --- | --- |
 | Start | (-36, -63, 90°), RED_B1_AUDIENCE | (36, 63, 270°), BLUE_E6_FAR |
 | Batches 1 and 2, side 1 | (-12.75, -40, 90°) | (12.75, 40, 270°) |
-| Garden pickup | (-60, -60, 270°) | (60, 60, 90°) |
+| Garden pickup | (-60, -57, 270°) | (60, 57, 90°) |
 | Flower 1 pickup | (-54, -24, 180°) | (54, 24, 0°) |
 | Batches 3 and 4, side 2 | (-12.75, 46, 270°) | (12.75, -46, 90°) |
 | Flower 2 pickup | (-24, 58, 90°) | (24, -58, 270°) |
 | Park center: nearest inner corner | (-61, 48, 180°) | (61, -48, 0°) |
 
 Garden approach ends at Red (−60, −52, 270°), mirrored for Blue. It uses an
-8-inch intake creep to the garden pickup and reverses back to the approach before
+5-inch intake creep to the garden pickup and reverses back to the approach before
 turning in the outer corridor. This new garden leg needs physical reach/clearance
 verification.
+
+Garden transit now separates the initial strafe from the 180° turn. Blue goes
+from the first shot `(12.75, 40, 270°)` to `(44, 40, 270°)`, turns in place to
+`(44, 40, 90°)`, then travels to `(44, 52, 90°)`, `(60, 52, 90°)` and the garden
+pickup `(60, 57, 90°)`. `GARDEN_PICKUP_STANDOFF_INCHES = 3` stops three inches
+short of the original pickup pose to account for stored nectar depth.
+Return travel also strafes to the corridor before turning
+in place. Red mirrors each pose by 180°. No pickup or shooting endpoint changed.
+`Approach waypoint` and `Move signed field error X / Y` telemetry identify which
+leg is active and whether the position error is decreasing. Configured Pinpoint
+pod offsets are still zero; measure real offsets to avoid false translation
+estimates during turns if the pods are mounted away from the robot center.
 
 Pickup poses are provisional robot-center positions, not flower centers. The last
 11 inches (flower 1) or 15 inches (flower 2) are an intake creep at reduced drive power.
@@ -90,18 +146,18 @@ on the taped corner.
 
 ## Live mechanism operation
 
-Both Driver Station entries now enable real intake pickups, Shoot1 and gateMotor.
-`PreloadedHiveAutoConfig.MECHANISMS_ENABLED = true` records the operator's
-validation. Shoot1 is set to **2900 RPM, reverse**; gateMotor uses **60 RPM, forward**.
+The following behavior applies when `PreloadedHiveAutoConfig.DRY_RUN = false`.
+Both Driver Station entries then enable real intake pickups, Shoot1 and gateMotor.
+Shoot1 is set to **2900 RPM, reverse**; gateMotor uses **60 RPM, forward**.
 TeleTourney and the older autonomous entries retain their existing defaults.
 
 The intake runs at the shared pickup power during each final garden/flower approach and
 the 1.5-second pickup dwell. At the hive, the gate and intake feed only during the
 four-pulse batch. The intake pauses while the gate is stopped, reversing, or below
 its movement threshold. Feeding resumes after jam recovery. A persistent gate fault
-aborts the batch, stops the mechanisms, invalidates expected inventory and attempts
-parking if the drivetrain is healthy. The robot does not attempt another pickup
-with unknown inventory.
+aborts the batch, stops the mechanisms and invalidates expected inventory. With
+continuation enabled, the robot attempts the next stage; in strict mode it attempts
+parking if the drivetrain is healthy and blocks further pickups with unknown inventory.
 
 Each 0.15-second feed pulse is credited from encoder travel at the selected gate
 speed, rather than elapsed wall time during a jam. Reverse travel must be regained
