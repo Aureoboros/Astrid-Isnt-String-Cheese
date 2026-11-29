@@ -52,8 +52,9 @@ inactive behavior.
 The pulled bumper waypoint navigation is retained. Left/right bumper follows
 the corresponding `HiveAutoRoute.leftHiveApproach()` / `rightHiveApproach()`.
 Blue's left/right endpoints are **(29, −42, 90°)** / **(29, 42, 270°)**; Red
-mirrors both by 180°. The current known field half selects the alliance each
-time a bumper is pressed. Navigation starts at measured odometry, never forces
+mirrors both by 180°. A saved/selected alliance is retained for navigation; if
+none was selected and A later establishes field pose, the current field half
+selects the alliance. Navigation starts at measured odometry, never forces
 the pose to a waypoint, and never overrides the selected autonomous handoff.
 From elsewhere, it first reaches the outer corridor and approach/park waypoint;
 from the correct park pose it skips that detour. Release sticks/triggers
@@ -66,8 +67,13 @@ The route uses straight segments and nominal corridor clearance; it does not
 detect obstacles or guarantee clearance from other robots.
 
 Navigation requires **Field frame known = true**. TeleOpTourney starts from its
-selected alliance/saved field pose. TeleTourney starts with a local origin and
-requires a successful mapped-tag A reset before using field targets. Left bumper
+selected alliance/saved field pose. TeleTourney now automatically takes the saved
+autonomous end pose and alliance, so bumpers work immediately after Red/Blue auto
+without an A reset. INIT reports `Starting pose source: Autonomous end pose` and
+the saved actual coordinates. Without a valid handoff, it starts at a local origin
+and requires a successful mapped-tag A reset before using field targets. Saved
+state is lost on Robot Controller restart/power cycle; it never substitutes a
+nominal parking pose when a handoff is absent. Left bumper
 now navigates instead of manually re-anchoring the relative tag comparison;
 comparison baselines are captured automatically and refreshed after pose corrections.
 
@@ -159,7 +165,7 @@ stationary tag corrections described below.
 | --- | --- | --- |
 | Intake at Play | HOLD | RUN (retains imported default) |
 | Drive/push recovery cap | 35% | 100% (retains imported manual cap) |
-| Initial pose | (0,0,0) | Saved autonomous end pose or selected Red/Blue start |
+| Initial pose | Saved auto end pose/alliance; otherwise local (0,0,0) | Saved autonomous end pose or selected Red/Blue start |
 
 TeleOpTourney INIT D-pad left/right selects Red/Blue, down uses the alliance
 start, and up restores a saved autonomous pose with its matching alliance.

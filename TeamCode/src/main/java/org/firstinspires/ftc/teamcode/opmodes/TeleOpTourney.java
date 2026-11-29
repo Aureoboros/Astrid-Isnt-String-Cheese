@@ -14,6 +14,8 @@ import org.firstinspires.ftc.teamcode.navigation.Waypoint;
 /** Shared tournament controls and vision reset, with alliance/auto-end pose selection in INIT. */
 @TeleOp(name = "TeleOpTourney", group = "Competition")
 public final class TeleOpTourney extends TeleTourney {
+  private Alliance selectedAlliance;
+  @Override protected Alliance getNavigationAlliance() { return selectedAlliance; }
   @Override protected boolean usesFieldFramePose() { return true; }
   @Override protected double getDrivePowerLimit() { return RobotConfig.TeleOpTourney.MAX_DRIVE_POWER; }
   @Override protected TeleTourneyMechanismControls createMechanismControls() { return new TeleOpTourneyControls(); }
@@ -42,6 +44,7 @@ public final class TeleOpTourney extends TeleTourney {
       idle();
     }
     Waypoint start = startPose(field, alliance, useAutoPose);
+    selectedAlliance = alliance;
     return new Pose(start.getX(), start.getY(), Math.toRadians(start.getHeadingDegrees()));
   }
 

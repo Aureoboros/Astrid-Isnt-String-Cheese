@@ -29,14 +29,48 @@ import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.SingleShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.GateMotorSubsystem;
 import org.firstinspires.ftc.teamcode.control.GateJamRecoveryController;
+import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
+import org.firstinspires.ftc.teamcode.navigation.Waypoint;
 /** Competition drive TeleOp with live two-wheel odometry and Limelight AprilTag telemetry. */
 @TeleOp(name = "TeleTourney", group = "Competition")
 public class TeleTourney extends LinearOpMode {
+  private boolean startingFieldFrameKnown;
+  private Alliance handoffAlliance;
   protected double getDrivePowerLimit() { return RobotConfig.TeleTourney.MAX_DRIVE_POWER; }
   protected TeleTourneyMechanismControls createMechanismControls() { return new TeleTourneyMechanismControls(); }
-  protected Pose awaitStartingPose() { waitForStart(); return new Pose(0, 0, 0); }
+  protected Pose awaitStartingPose() {
+    Pose start = selectDefaultStartingPose();
+    while (opModeInInit()) {
+      telemetry.addData("Starting pose source", startingFieldFrameKnown ? "Autonomous end pose" : "Local origin");
+      telemetry.addData("Starting alliance", handoffAlliance == null ? "unknown until A field reset" : handoffAlliance);
+      telemetry.addData("Starting pose", "X %.2f, Y %.2f in; heading %.1f deg",
+          start.getX(), start.getY(), Math.toDegrees(start.getHeading()));
+      telemetry.addLine(startingFieldFrameKnown
+          ? "Bumpers ready after Play: saved auto pose and alliance retained"
+          : "No saved auto pose: manual drive available; A mapped-tag reset enables bumpers");
+      telemetry.addData("Drive power limit", "%.0f%%", getDrivePowerLimit() * 100);
+      telemetry.update();
+      idle();
+    }
+    return start;
+  }
+
+  /** Snapshot the handoff before it is consumed; do not assume a nominal park when none exists. */
+  protected Pose selectDefaultStartingPose() {
+    Waypoint saved = AutoPoseHandoff.getPose();
+    Alliance alliance = AutoPoseHandoff.getAlliance();
+    startingFieldFrameKnown = saved != null && alliance != null
+        && Double.isFinite(saved.getX()) && Double.isFinite(saved.getY())
+        && Double.isFinite(saved.getHeadingDegrees())
+        && Math.abs(saved.getX()) <= 72 && Math.abs(saved.getY()) <= 72;
+    handoffAlliance = startingFieldFrameKnown ? alliance : null;
+    return startingFieldFrameKnown
+        ? new Pose(saved.getX(), saved.getY(), Math.toRadians(saved.getHeadingDegrees()))
+        : new Pose(0, 0, 0);
+  }
+  protected Alliance getNavigationAlliance() { return handoffAlliance; }
   /** True when odometry is in the field-center frame, so AprilTag field poses may correct it. */
-  protected boolean usesFieldFramePose() { return false; }
+  protected boolean usesFieldFramePose() { return startingFieldFrameKnown; }
 
   @Override
   public void runOpMode() {
@@ -110,7 +144,7 @@ public class TeleTourney extends LinearOpMode {
       long previousLoopNanos = System.nanoTime();
 
       BumperNavigation bumperNavigation =
-              new BumperNavigation(follower, pushTuna);
+              new BumperNavigation(follower, pushTuna, getNavigationAlliance());
 
       boolean fieldFrameKnown = usesFieldFramePose();
       TagPoseCorrector tagCorrector = new TagPoseCorrector(RobotConfig.TeleTourney.TAG_RELOCALIZE_GAIN,
