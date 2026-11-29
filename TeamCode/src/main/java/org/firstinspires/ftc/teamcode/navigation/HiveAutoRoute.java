@@ -44,6 +44,14 @@ public class HiveAutoRoute {
         new Waypoint(-12.75, 40, 270));
   }
 
+  public List<Waypoint> leftHiveApproach() {
+    return points(new Waypoint(61, -48, 0), new Waypoint(29, -42, 90));
+  }
+
+  public List<Waypoint> rightHiveApproach() {
+    return points(new Waypoint(61, -48, 0), new Waypoint(29, 42, 270));
+  }
+
   /** Retreat laterally before traversing the corridor; never draw a straight line through the hive. */
   public List<Waypoint> parkFrom(Waypoint current) {
     double corridorX = alliance == Alliance.RED ? -44 : 44;
