@@ -179,7 +179,7 @@ public final class RobotConfig {
 
   public static final class TeleTourney {
     /** Temporary drive power limit for testing (1.0 restores full power). */
-    public static final double MAX_DRIVE_POWER = 0.7;
+    public static final double MAX_DRIVE_POWER = 0.35;
     public static final double SHOOTER_INITIAL_RPM = 3200.0;
     public static final boolean SHOOTER_REVERSED = true;
     /** Fixed tournament gate feed speed; D-pad left/right now controls the turret. */
@@ -196,7 +196,7 @@ public final class RobotConfig {
     public static final double POSE_RESET_TIMEOUT_SECONDS = 4;
     public static final double POSE_RESET_SPREAD_INCHES = 2;
     public static final double POSE_RESET_HEADING_SPREAD_DEGREES = 5;
-    /** Bumper go-to-point targets, in the field-center frame (inches); heading is held as-is. */
+    /** Legacy direct-target presets; tournament waypoint targets now live in HiveAutoRoute. */
     public static final double LEFT_BUMPER_TARGET_X_INCHES = 29;
     public static final double LEFT_BUMPER_TARGET_Y_INCHES = 42;
     public static final double RIGHT_BUMPER_TARGET_X_INCHES = 29;

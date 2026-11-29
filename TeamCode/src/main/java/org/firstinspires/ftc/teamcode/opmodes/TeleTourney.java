@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
-import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap;
 import org.firstinspires.ftc.teamcode.pedroPathing.PushTunaFinal;
 import org.firstinspires.ftc.teamcode.pedroPathing.BumperNavigation;
 import org.firstinspires.ftc.teamcode.telemetry.OdometryTelemetry;
@@ -30,8 +29,6 @@ import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.SingleShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.GateMotorSubsystem;
 import org.firstinspires.ftc.teamcode.control.GateJamRecoveryController;
-import org.firstinspires.ftc.teamcode.navigation.HiveAutoRoute;
-import org.firstinspires.ftc.teamcode.navigation.Waypoint;
 /** Competition drive TeleOp with live two-wheel odometry and Limelight AprilTag telemetry. */
 @TeleOp(name = "TeleTourney", group = "Competition")
 public class TeleTourney extends LinearOpMode {
@@ -77,7 +74,8 @@ public class TeleTourney extends LinearOpMode {
       telemetry.addData("X: gateMotor START/HOLD", "%s | Either gamepad",
           mechanisms.isGateReversed() ? "REVERSE" : "FORWARD");
       telemetry.addLine("D-pad left/right: turret pan left/right | Release: automatic tag tracking");
-      telemetry.addLine("Left bumper: drive to (29, 42) | Right bumper: drive to (29, -42) | Any stick/trigger input cancels");
+      telemetry.addLine("Bumpers: hive waypoint navigation (Blue L: 29,-42; R: 29,42; Red mirrored)");
+      telemetry.addLine("Known field pose required | Any stick/trigger input cancels");
       telemetry.addLine("A reset requires a mapped tag and neutral drive");
       telemetry.addLine("Camera pan: horizontal image tracking; robot-space poses need calibration");
       telemetry.addData("Intake / Shoot1", "OFF / OFF");
@@ -88,23 +86,11 @@ public class TeleTourney extends LinearOpMode {
       CameraPanTelemetry.add(telemetry, pan, aprilTags);
       OdometryTelemetry.add(telemetry);
       telemetry.update();
-      BiobuzzFieldMap.Alliance alliance = BiobuzzFieldMap.Alliance.BLUE;
-      HiveAutoRoute hiveRoute = new HiveAutoRoute(alliance);
-
       Pose startingPose = awaitStartingPose();
 
       if (isStopRequested()) {
         return;
       }
-
-// Assume the robot is physically positioned at hive approach waypoint 1.
-      Waypoint startWaypoint = hiveRoute.leftHiveApproach().get(0);
-
-      startingPose = new Pose(
-              startWaypoint.getX(),
-              startWaypoint.getY(),
-              Math.toRadians(startWaypoint.getHeadingDegrees())
-      );
 
       AutoPoseHandoff.clear();
 
@@ -124,9 +110,9 @@ public class TeleTourney extends LinearOpMode {
       long previousLoopNanos = System.nanoTime();
 
       BumperNavigation bumperNavigation =
-              new BumperNavigation(follower, pushTuna, alliance);
+              new BumperNavigation(follower, pushTuna);
 
-      boolean fieldFrameKnown = true;
+      boolean fieldFrameKnown = usesFieldFramePose();
       TagPoseCorrector tagCorrector = new TagPoseCorrector(RobotConfig.TeleTourney.TAG_RELOCALIZE_GAIN,
           RobotConfig.TeleTourney.TAG_RELOCALIZE_HEADING_GAIN,
           RobotConfig.TeleTourney.TAG_RELOCALIZE_DEADBAND_INCHES,
@@ -257,7 +243,7 @@ public class TeleTourney extends LinearOpMode {
           telemetry.addData("Active Driver", "Gamepad %d", command.getGamepadNumber());
           telemetry.addData("Drive power limit", "%.0f%%", drivePowerLimit * 100);
           telemetry.addData("Position recovery", pushTuna.getState());
-          telemetry.addData("Bumper nav (L: 29,42 | R: 29,-42)", bumperNavigation.getStatus());
+          telemetry.addData("Bumper hive navigation", bumperNavigation.getStatus());
           telemetry.addData("Field frame known", fieldFrameKnown);
           telemetry.addData("Tag relocalization", !tagRelocalize ? "OFF (local-origin OpMode)"
               : String.format("%s%s | tag vs odometry %s", tagMeasuring ? "MEASURING " : "",

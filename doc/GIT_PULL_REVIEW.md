@@ -1,5 +1,37 @@
 # Git pull review (historical snapshot)
 
+## Latest review: November 28, merge 674476b against 6d4eca9
+
+The pull preserved the four-batch Red/Blue autonomous route: driving-only
+`DRY_RUN = true`, three-inch garden standoff (Blue 60,57; Red −60,−57), separated
+garden strafe/half-turn, untimed movement, action-error continuation and frozen
+odometry fault guard. Intake/gate HOLD and jam recovery, shooter 3200 RPM reverse
+and 50-RPM steps, turret limits/tracking, strafe heading hold and push resistance
+also survived.
+
+Confirmed and fixed regressions:
+
+- Restored TeleTourney's requested 35% drive cap from the pulled 70% setting.
+- Removed the forced starting-pose overwrite. TeleTourney retains its local origin
+  until a mapped A reset; TeleOpTourney retains its selected alliance/saved auto pose.
+- Restored field-frame gating so tag corrections/navigation cannot treat a local
+  origin as absolute field coordinates.
+- Corrected bumper route mirroring: Blue stays on +X and Red on −X. Retained the
+  pulled waypoint route and heading targets. It starts each leg from measured
+  odometry without resetting position to an assumed waypoint. Outer-corridor
+  waypoints avoid a direct diagonal across the nominal hive from elsewhere.
+- Restored the direct-target test adapter and its existing cancellation/fault
+  behavior. Added tests for both alliance waypoint routes, measured path starts,
+  park-waypoint skipping and heading completion.
+
+The two new files named `TagPoseCorrectorTest.java` and `PreloadedParkPoseTest.java`
+under production sources are empty placeholders and have no runtime effect.
+Actual tests remain under `src/test/java`.
+
+Validation: Android debug assembly and **392 unit tests passed**, including
+Red/Blue route simulations and mechanism/heading/vision/navigation checks.
+Offline tests do not verify physical PID behavior or obstacle clearance.
+
 **The button comparison below describes the pull at review time.** Subsequent
 requested changes unify both tournament button maps and add absolute Limelight
 pose reset. Use [current tournament controls](TOURNAMENT_CONTROLS.md) for operation.

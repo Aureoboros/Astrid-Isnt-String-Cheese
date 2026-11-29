@@ -1,4 +1,3 @@
-
 package org.firstinspires.ftc.teamcode.pedroPathing;
 
 import com.pedropathing.follower.Follower;
@@ -7,17 +6,16 @@ import com.pedropathing.geometry.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.ftc.localization.localizers.PinpointLocalizer;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
-
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
-
 import org.firstinspires.ftc.teamcode.config.RobotConfig;
 import org.firstinspires.ftc.teamcode.navigation.HiveAutoRoute;
 import org.firstinspires.ftc.teamcode.navigation.Waypoint;
 import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
 
+/** Bumper waypoint navigation from the measured field pose; driver/reset/fault cancels immediately. */
 public final class BumperNavigation {
-
   interface DriveIO {
     void updatePose();
     Pose getPose();
@@ -28,299 +26,157 @@ public final class BumperNavigation {
   }
 
   private final DriveIO io;
-
-  private final List<Waypoint> leftRoute;
-  private final List<Waypoint> rightRoute;
-
-  private final double leftX, leftY, rightX, rightY;
+  private final HiveAutoRoute fixedRoute;
+  private final List<Waypoint> directLeft, directRight;
   private final double tolerance, timeout;
-
+  private final boolean waypointHeadings;
   private boolean active, previousLeft, previousRight;
-
   private List<Waypoint> activeRoute;
   private int waypointIndex;
-
   private Pose target;
   private double started;
-
   private String status = "IDLE";
 
-  public BumperNavigation(
-          Follower follower,
-          PushTunaFinal manual,
-          Alliance alliance) {
-
-    this(new DriveIO() {
-
-           private final GoBildaPinpointDriver pinpoint =
-                   ((PinpointLocalizer) follower.getPoseTracker()
-                           .getLocalizer()).getPinpoint();
-
-           public void updatePose() {
-             follower.updatePose();
-           }
-
-           public Pose getPose() {
-             return follower.getPose();
-           }
-
-           public boolean ready() {
-             return pinpoint.getDeviceStatus()
-                     == GoBildaPinpointDriver.DeviceStatus.READY;
-           }
-
-           public void start(Pose from, Pose to) {
-             manual.reset();
-
-             // Force the robot's estimated position to waypoint 1.
-             follower.setPose(from);
-
-             Path path = new Path(new BezierLine(from, to));
-             path.setConstantHeadingInterpolation(to.getHeading());
-
-             follower.followPath(path, true);
-           }
-
-           public void update() {
-             follower.update();
-           }
-
-           public void cancel() {
-             manual.reset();
-           }
-
-         },
-            new HiveAutoRoute(alliance),
-            RobotConfig.TeleTourney.LEFT_BUMPER_TARGET_X_INCHES,
-            RobotConfig.TeleTourney.LEFT_BUMPER_TARGET_Y_INCHES,
-            RobotConfig.TeleTourney.RIGHT_BUMPER_TARGET_X_INCHES,
-            RobotConfig.TeleTourney.RIGHT_BUMPER_TARGET_Y_INCHES,
-            RobotConfig.TeleTourney.BUMPER_NAV_ARRIVE_INCHES,
-            RobotConfig.TeleTourney.BUMPER_NAV_TIMEOUT_SECONDS);
+  /** Infer alliance from the known current field half each time a bumper is pressed. */
+  public BumperNavigation(Follower follower, PushTunaFinal manual) {
+    this(follower, manual, null);
   }
 
-  BumperNavigation(
-          DriveIO io,
-          HiveAutoRoute route,
-          double leftX,
-          double leftY,
-          double rightX,
-          double rightY,
-          double tolerance,
-          double timeout) {
+  public BumperNavigation(Follower follower, PushTunaFinal manual, Alliance alliance) {
+    this(driveIO(follower, manual), alliance == null ? null : new HiveAutoRoute(alliance),
+        RobotConfig.TeleTourney.BUMPER_NAV_ARRIVE_INCHES,
+        RobotConfig.TeleTourney.BUMPER_NAV_TIMEOUT_SECONDS);
+  }
 
-    this.io = io;
-
-    this.leftX = leftX;
-    this.leftY = leftY;
-    this.rightX = rightX;
-    this.rightY = rightY;
-
-    this.tolerance = tolerance;
-    this.timeout = timeout;
-
-    this.leftRoute = route.leftHiveApproach();
-    this.rightRoute = route.rightHiveApproach();
-
-    for (double value : new double[] {
-            leftX, leftY, rightX, rightY}) {
-
-      if (!Double.isFinite(value) || Math.abs(value) > 72) {
-        throw new IllegalArgumentException(
-                "Bumper target outside field"
-        );
+  private static DriveIO driveIO(Follower follower, PushTunaFinal manual) {
+    return new DriveIO() {
+      private final GoBildaPinpointDriver pinpoint =
+          ((PinpointLocalizer) follower.getPoseTracker().getLocalizer()).getPinpoint();
+      public void updatePose() { follower.updatePose(); }
+      public Pose getPose() { return follower.getPose(); }
+      public boolean ready() { return pinpoint.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY; }
+      public void start(Pose from, Pose to) {
+        manual.reset();
+        // from is measured odometry, never an assumed waypoint or a forced pose reset.
+        if (Math.hypot(to.getX() - from.getX(), to.getY() - from.getY()) < 0.1) {
+          follower.holdPoint(to, false);
+        } else {
+          Path path = new Path(new BezierLine(from, to));
+          path.setLinearHeadingInterpolation(from.getHeading(), to.getHeading());
+          follower.followPath(path, true);
+        }
       }
+      public void update() { follower.update(); }
+      public void cancel() { manual.reset(); }
+    };
+  }
+
+  BumperNavigation(DriveIO io, HiveAutoRoute route, double tolerance, double timeout) {
+    this(io, route, null, null, tolerance, timeout, true);
+  }
+
+  /** Retain the direct-target adapter and its constant-heading behavior for existing callers. */
+  BumperNavigation(DriveIO io, double leftX, double leftY, double rightX, double rightY,
+      double tolerance, double timeout) {
+    this(io, null, Arrays.asList(new Waypoint(leftX, leftY, 0)),
+        Arrays.asList(new Waypoint(rightX, rightY, 0)), tolerance, timeout, false);
+  }
+
+  private BumperNavigation(DriveIO io, HiveAutoRoute route, List<Waypoint> left, List<Waypoint> right,
+      double tolerance, double timeout, boolean headings) {
+    if (!Double.isFinite(tolerance) || tolerance <= 0 || !Double.isFinite(timeout) || timeout <= 0) {
+      throw new IllegalArgumentException("Invalid navigation limits");
     }
+    if (left != null) { validate(left); validate(right); }
+    if (route != null) { validate(route.leftHiveApproach()); validate(route.rightHiveApproach()); }
+    this.io = io; fixedRoute = route; directLeft = left; directRight = right;
+    this.tolerance = tolerance; this.timeout = timeout; waypointHeadings = headings;
+  }
 
-    if (!Double.isFinite(tolerance) || tolerance <= 0
-            || !Double.isFinite(timeout) || timeout <= 0) {
-      throw new IllegalArgumentException(
-              "Invalid navigation limits"
-      );
+  private static void validate(List<Waypoint> points) {
+    if (points == null || points.isEmpty()) { throw new IllegalArgumentException("Empty bumper route"); }
+    for (Waypoint p : points) {
+      if (!finite(toPose(p))) { throw new IllegalArgumentException("Bumper target outside field"); }
     }
   }
 
-  private List<Waypoint> buildRoute(
-          List<Waypoint> approach,
-          double finalX,
-          double finalY) {
-
-    List<Waypoint> route = new ArrayList<>(approach);
-
-    Waypoint last = route.get(route.size() - 1);
-
-    route.add(new Waypoint(
-            finalX,
-            finalY,
-            last.getHeadingDegrees()
-    ));
-
-    return route;
-  }
-
-  private Pose toPose(Waypoint waypoint) {
-    return new Pose(
-            waypoint.getX(),
-            waypoint.getY(),
-            Math.toRadians(waypoint.getHeadingDegrees())
-    );
-  }
-
-  public void update(
-          boolean left,
-          boolean right,
-          boolean driverActive,
-          boolean resetBusy,
-          boolean fieldFrameKnown,
-          double now) {
-
-    boolean pressed =
-            (left && !previousLeft) || (right && !previousRight);
-
-    previousLeft = left;
-    previousRight = right;
-
+  public void update(boolean left, boolean right, boolean driverActive, boolean resetBusy,
+      boolean fieldFrameKnown, double now) {
+    boolean pressed = (left && !previousLeft) || (right && !previousRight);
+    previousLeft = left; previousRight = right;
     io.updatePose();
     Pose pose = io.getPose();
-
     if (active) {
-
-      if (driverActive) {
-        finish("CANCELLED: driver input");
-        return;
-      }
-
-      if (resetBusy) {
-        finish("CANCELLED: A pose reset");
-        return;
-      }
-
-      if (!fieldFrameKnown || !io.ready() || !finite(pose)) {
-        finish("ABORTED: invalid field pose / Pinpoint");
-        return;
-      }
-
-      if (!Double.isFinite(now) || now < started
-              || now - started >= timeout) {
-        finish("TIMED OUT");
-        return;
-      }
-
-      io.update();
-      pose = io.getPose();
-
-      if (!io.ready() || !finite(pose)) {
-        finish("ABORTED: invalid field pose / Pinpoint");
-        return;
-      }
-
-      double error = Math.hypot(
-              target.getX() - pose.getX(),
-              target.getY() - pose.getY()
-      );
-
-      if (error <= tolerance) {
-
-        if (waypointIndex + 1 < activeRoute.size()) {
-
-          waypointIndex++;
-
-          target = toPose(activeRoute.get(waypointIndex));
-
-          io.start(pose, target);
-
-          status = String.format(
-                  "Driving to waypoint %d/%d",
-                  waypointIndex + 1,
-                  activeRoute.size()
-          );
-
-        } else {
-          finish("ARRIVED");
-        }
-
+      if (driverActive) { finish("CANCELLED: driver input"); return; }
+      if (resetBusy) { finish("CANCELLED: A pose reset"); return; }
+      if (!fieldFrameKnown || !io.ready() || !finite(pose)) { finish("ABORTED: invalid field pose / Pinpoint"); return; }
+      if (!Double.isFinite(now) || now < started || now - started >= timeout) { finish("TIMED OUT"); return; }
+      io.update(); pose = io.getPose();
+      if (!io.ready() || !finite(pose)) { finish("ABORTED: invalid field pose / Pinpoint"); return; }
+      if (arrived(pose, target)) {
+        waypointIndex++;
+        startNext(pose, false);
       } else {
-        status = String.format(
-                "Driving to waypoint %d/%d, %.1f in away",
-                waypointIndex + 1,
-                activeRoute.size(),
-                error
-        );
+        status = String.format("Driving to waypoint %d/%d (%.0f, %.0f), %.1f in away",
+            waypointIndex + 1, activeRoute.size(), target.getX(), target.getY(),
+            Math.hypot(target.getX() - pose.getX(), target.getY() - pose.getY()));
       }
-
       return;
     }
+    if (!pressed) { return; }
+    if (left && right) { status = "NOT STARTED: both bumpers held"; return; }
+    if (!fieldFrameKnown) { status = "NOT STARTED: establish field pose with A or use TeleOpTourney"; return; }
+    if (resetBusy) { status = "NOT STARTED: A pose reset"; return; }
+    if (driverActive) { status = "NOT STARTED: release sticks/triggers"; return; }
+    if (!io.ready() || !finite(pose) || !Double.isFinite(now)) { status = "NOT STARTED: invalid field pose / Pinpoint"; return; }
 
-    if (!pressed) return;
-
-    if (left && right) {
-      status = "NOT STARTED: both bumpers held";
-      return;
+    HiveAutoRoute route = fixedRoute != null ? fixedRoute
+        : new HiveAutoRoute(pose.getX() < 0 ? Alliance.RED : Alliance.BLUE);
+    List<Waypoint> approach = directLeft != null ? (left ? directLeft : directRight)
+        : (left ? route.leftHiveApproach() : route.rightHiveApproach());
+    if (arrived(pose, targetPose(approach.get(approach.size() - 1), pose))) {
+      status = "ALREADY AT TARGET"; return;
     }
-
-    if (!fieldFrameKnown) {
-      status = "NOT STARTED: establish field pose with A or use TeleOpTourney";
-      return;
+    activeRoute = new ArrayList<>();
+    if (waypointHeadings && !arrived(pose, targetPose(approach.get(0), pose))) {
+      // Reach the outer corridor before heading toward park/approach; avoid cutting through the hive.
+      double corridorX = approach.get(0).getX() < 0 ? -44 : 44;
+      activeRoute.add(new Waypoint(corridorX, pose.getY(), Math.toDegrees(pose.getHeading())));
+      activeRoute.add(new Waypoint(corridorX, approach.get(0).getY(), Math.toDegrees(pose.getHeading())));
     }
-
-    if (resetBusy) {
-      status = "NOT STARTED: A pose reset";
-      return;
-    }
-
-    if (driverActive) {
-      status = "NOT STARTED: release sticks/triggers";
-      return;
-    }
-
-    if (!io.ready() || !finite(pose) || !Double.isFinite(now)) {
-      status = "NOT STARTED: invalid field pose / Pinpoint";
-      return;
-    }
-
-    // LEFT BUMPER ONLY calls leftHiveApproach().
-    // RIGHT BUMPER ONLY calls rightHiveApproach().
-    activeRoute = left ? leftRoute : rightRoute;
-
-// Assume the robot is already at waypoint 1.
-    waypointIndex = 1;
-
-    Pose startPose = toPose(activeRoute.get(0));
-    target = toPose(activeRoute.get(1));
-
-// Navigate directly from waypoint 1 to waypoint 2.
-    io.start(startPose, target);
-
-    active = true;
-    started = now;
-
-    status = String.format(
-            "Driving to waypoint 1/%d",
-            activeRoute.size()
-    );
+    activeRoute.addAll(approach);
+    waypointIndex = 0; started = now; active = true;
+    startNext(pose, true);
   }
 
-  private void finish(String reason) {
-    io.cancel();
-    active = false;
-    activeRoute = null;
-    status = reason;
+  private void startNext(Pose pose, boolean initial) {
+    while (waypointIndex < activeRoute.size()) {
+      target = targetPose(activeRoute.get(waypointIndex), pose);
+      if (!arrived(pose, target)) {
+        io.start(pose, target);
+        status = String.format("Driving to waypoint %d/%d", waypointIndex + 1, activeRoute.size());
+        return;
+      }
+      waypointIndex++;
+    }
+    finish(initial ? "ALREADY AT TARGET" : "ARRIVED");
   }
 
-  public boolean isActive() {
-    return active;
+  private Pose targetPose(Waypoint point, Pose from) {
+    return new Pose(point.getX(), point.getY(), waypointHeadings
+        ? Math.toRadians(point.getHeadingDegrees()) : from.getHeading());
   }
-
-  public String getStatus() {
-    return status;
+  private boolean arrived(Pose from, Pose to) {
+    double angle = to.getHeading() - from.getHeading();
+    return Math.hypot(to.getX() - from.getX(), to.getY() - from.getY()) <= tolerance
+        && (!waypointHeadings || Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle))) <= Math.toRadians(5));
   }
-
+  private static Pose toPose(Waypoint p) { return new Pose(p.getX(), p.getY(), Math.toRadians(p.getHeadingDegrees())); }
+  private void finish(String reason) { io.cancel(); active = false; activeRoute = null; status = reason; }
+  public boolean isActive() { return active; }
+  public String getStatus() { return status; }
   private static boolean finite(Pose p) {
-    return p != null
-            && Double.isFinite(p.getX())
-            && Double.isFinite(p.getY())
-            && Double.isFinite(p.getHeading())
-            && Math.abs(p.getX()) <= 72
-            && Math.abs(p.getY()) <= 72;
+    return p != null && Double.isFinite(p.getX()) && Double.isFinite(p.getY())
+        && Double.isFinite(p.getHeading()) && Math.abs(p.getX()) <= 72 && Math.abs(p.getY()) <= 72;
   }
 }

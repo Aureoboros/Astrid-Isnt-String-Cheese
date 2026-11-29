@@ -14,8 +14,8 @@ Buttons act once per press; overlapping presses on both controllers count once.
 | D-pad up / down | Shooter + / −50 RPM, bounded to 0–6000 |
 | D-pad left / right | Pan turret left / right while held; automatic tracking resumes on release |
 | A | One-shot absolute Limelight field position **and heading** reset |
-| Left bumper | Drive to field (29, 42), retaining current heading |
-| Right bumper | Drive to field (29, −42), retaining current heading |
+| Left bumper | Hive waypoint route: Blue (29, −42, 90°); Red (−29, 42, 270°) |
+| Right bumper | Hive waypoint route: Blue (29, 42, 270°); Red (−29, −42, 90°) |
 
 The gate starts in HOLD at Play with 40 RPM reverse selected. Its existing jam
 recovery remains active while feeding. Selected speeds survive mechanism toggles. Motors remain unpowered during INIT and stop on Driver Station STOP.
@@ -49,15 +49,21 @@ inactive behavior.
 
 ## Bumper navigation and periodic tag correction
 
-The pulled bumper navigation is retained. Left/right bumper starts a straight
-Pedro path to **(29, 42)** / **(29, −42)** inches, holding the current heading.
-These are fixed field coordinates for both alliances. Release sticks/triggers
+The pulled bumper waypoint navigation is retained. Left/right bumper follows
+the corresponding `HiveAutoRoute.leftHiveApproach()` / `rightHiveApproach()`.
+Blue's left/right endpoints are **(29, −42, 90°)** / **(29, 42, 270°)**; Red
+mirrors both by 180°. The current known field half selects the alliance each
+time a bumper is pressed. Navigation starts at measured odometry, never forces
+the pose to a waypoint, and never overrides the selected autonomous handoff.
+From elsewhere, it first reaches the outer corridor and approach/park waypoint;
+from the correct park pose it skips that detour. Release sticks/triggers
 before pressing a bumper. Holding a bumper does not restart the route; opposing
 bumper inputs are ignored. Any drive input or an A reset cancels the route and
-returns manual control in the same loop. Arrival tolerance is **1.5 inches**, with
+returns manual control in the same loop. Arrival tolerance is **1.5 inches / 5°**, with
 an **8-second timeout** specific to bumper navigation. This does not add timeouts
 to the Red/Blue autonomous routines. Invalid poses or Pinpoint faults stop navigation.
-The path is a direct line; it needs clear space and does not plan around obstacles.
+The route uses straight segments and nominal corridor clearance; it does not
+detect obstacles or guarantee clearance from other robots.
 
 Navigation requires **Field frame known = true**. TeleOpTourney starts from its
 selected alliance/saved field pose. TeleTourney starts with a local origin and
@@ -79,7 +85,7 @@ Each attempt lasts at most **2 seconds**, with **5 seconds** between successful
 or interrupted attempts and **10 seconds** after an unsuccessful timeout. Tracking
 resumes after the measurement; uncalibrated off-center poses remain withheld.
 
-Targets/timeouts and periodic settings are in `RobotConfig.TeleTourney.BUMPER_NAV_*`,
+Targets are in `HiveAutoRoute`; tolerance/timeouts are in `RobotConfig.TeleTourney.BUMPER_NAV_*`,
 `LEFT_BUMPER_TARGET_*`, `RIGHT_BUMPER_TARGET_*`, and `TAG_RELOCALIZE_*`.
 Implementation: `pedroPathing/BumperNavigation.java` and `localization/TagPoseCorrector.java`.
 
