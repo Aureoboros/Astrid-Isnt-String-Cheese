@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap;
 import org.firstinspires.ftc.teamcode.pedroPathing.PushTunaFinal;
 import org.firstinspires.ftc.teamcode.pedroPathing.BumperNavigation;
 import org.firstinspires.ftc.teamcode.telemetry.OdometryTelemetry;
@@ -29,6 +30,8 @@ import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.SingleShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.GateMotorSubsystem;
 import org.firstinspires.ftc.teamcode.control.GateJamRecoveryController;
+import org.firstinspires.ftc.teamcode.navigation.HiveAutoRoute;
+import org.firstinspires.ftc.teamcode.navigation.Waypoint;
 /** Competition drive TeleOp with live two-wheel odometry and Limelight AprilTag telemetry. */
 @TeleOp(name = "TeleTourney", group = "Competition")
 public class TeleTourney extends LinearOpMode {
@@ -85,23 +88,45 @@ public class TeleTourney extends LinearOpMode {
       CameraPanTelemetry.add(telemetry, pan, aprilTags);
       OdometryTelemetry.add(telemetry);
       telemetry.update();
+      BiobuzzFieldMap.Alliance alliance = BiobuzzFieldMap.Alliance.BLUE;
+      HiveAutoRoute hiveRoute = new HiveAutoRoute(alliance);
+
       Pose startingPose = awaitStartingPose();
+
       if (isStopRequested()) {
         return;
       }
-      AutoPoseHandoff.clear(); // Consume/invalidate the handoff before driving away from this starting pose.
+
+// Assume the robot is physically positioned at hive approach waypoint 1.
+      Waypoint startWaypoint = hiveRoute.leftHiveApproach().get(0);
+
+      startingPose = new Pose(
+              startWaypoint.getX(),
+              startWaypoint.getY(),
+              Math.toRadians(startWaypoint.getHeadingDegrees())
+      );
+
+      AutoPoseHandoff.clear();
+
       follower.setStartingPose(startingPose);
       follower.setPose(startingPose);
       follower.startTeleopDrive(true);
+
       aprilTags.start();
       pan.start();
-      shooter.setState(mechanisms.isShooterEnabled(), mechanisms.isShooterReversed(), mechanisms.getShooterRpm());
+
+      shooter.setState(mechanisms.isShooterEnabled(),
+              mechanisms.isShooterReversed(), mechanisms.getShooterRpm());
       intake.setState(mechanisms.isIntakeEnabled(), IntakeSubsystem.Direction.FORWARD);
       gateMotor.setState(false, mechanisms.isGateReversed(), mechanisms.getGateRpm());
+
       long lastTelemetryNanos = 0;
       long previousLoopNanos = System.nanoTime();
-      BumperNavigation bumperNavigation = new BumperNavigation(follower, pushTuna);
-      boolean fieldFrameKnown = usesFieldFramePose();
+
+      BumperNavigation bumperNavigation =
+              new BumperNavigation(follower, pushTuna, alliance);
+
+      boolean fieldFrameKnown = true;
       TagPoseCorrector tagCorrector = new TagPoseCorrector(RobotConfig.TeleTourney.TAG_RELOCALIZE_GAIN,
           RobotConfig.TeleTourney.TAG_RELOCALIZE_HEADING_GAIN,
           RobotConfig.TeleTourney.TAG_RELOCALIZE_DEADBAND_INCHES,
