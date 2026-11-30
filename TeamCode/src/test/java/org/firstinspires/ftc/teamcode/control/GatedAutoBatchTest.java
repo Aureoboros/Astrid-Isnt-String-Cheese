@@ -11,12 +11,14 @@ public final class GatedAutoBatchTest {
     HiveShotController shot;
     GateJamRecoveryController gate;
     double elapsed;
+    double position;
   }
   private Result run(boolean jamInitially, boolean permanentlyJammed, boolean rpmReady, boolean requireTip) {
     double ticksPerRev = RobotConfig.GateMotor.TICKS_PER_REVOLUTION;
     double rpm = PreloadedHiveAutoConfig.GATE_RPM;
+    double signedRpm = (PreloadedHiveAutoConfig.GATE_REVERSED ? -1 : 1) * rpm;
     GateJamRecoveryController gate = new GateJamRecoveryController(ticksPerRev,.4,.5,.2,.1,.15,.1,60,2,5,3);
-    GateFeedProgress progress = new GateFeedProgress(ticksPerRev,rpm);
+    GateFeedProgress progress = new GateFeedProgress(ticksPerRev,signedRpm);
     HiveShotController shot = new HiveShotController(0,.15,4,requireTip,
         PreloadedHiveAutoConfig.SHOOT_BATCH_TIMEOUT_SECONDS);
     double position = 0, virtual = 0, previousOutput = 0;
@@ -27,8 +29,9 @@ public final class GatedAutoBatchTest {
       boolean jammed = permanentlyJammed || (jamInitially && now < 1.8);
       double actualRpm = jammed ? 0 : previousOutput;
       position += actualRpm*ticksPerRev/60*.01;
+      result.position = position;
       int ticks = (int)Math.round(position);
-      gate.update(shot.feederOn()?rpm:0,actualRpm,ticks,now);
+      gate.update(shot.feederOn()?signedRpm:0,actualRpm,ticks,now);
       if (gate.getState() == GateJamRecoveryController.State.FAULT) {
         result.elapsed = now; return result;
       }
@@ -37,7 +40,7 @@ public final class GatedAutoBatchTest {
       boolean tipped = requireTip && shot.getCompletedPulses()==4
           && shot.getState()==HiveShotController.State.WAIT_TIP;
       shot.update(virtual,true,true,false,tipped,rpmReady,true);
-      previousOutput = gate.update(shot.feederOn()?rpm:0,actualRpm,ticks,now);
+      previousOutput = gate.update(shot.feederOn()?signedRpm:0,actualRpm,ticks,now);
       if (shot.feederOn() && !wasFeeding) { progress.start(ticks); }
       wasFeeding = shot.feederOn();
       if (shot.isDone()) { result.elapsed=now; return result; }
@@ -53,6 +56,7 @@ public final class GatedAutoBatchTest {
       assertEquals(requireTip,result.shot.isTipConfirmed());
       feeds+=result.shot.getCompletedPulses();
       assertEquals(0,result.gate.getOutputRpm(),0);
+      assertTrue("Configured reverse feeds must produce negative encoder travel", result.position < 0);
     }
     assertEquals(16,feeds);
   }

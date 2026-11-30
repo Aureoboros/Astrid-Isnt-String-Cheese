@@ -12,7 +12,7 @@ There are no controller commands after Play; Driver Station STOP aborts.
 **Current setting: live autonomous at 70% route drive power.**
 `PreloadedHiveAutoConfig.DRY_RUN = false` enables intake, gate, Shoot1 and Limelight;
 `MECHANISMS_ENABLED` derives from it. Shoot1 runs at **2900 RPM reverse**, with
-**60 RPM forward** gate feeding. Primary shooting retains high-tag and tip checks.
+**40 RPM reverse** gate feeding. Primary shooting retains high-tag and tip checks.
 Both routes use `HiveAutoConfig.MAX_DRIVE_POWER = 0.70`; final pickup creep retains
 its separate **0.15** limit. Movement budgets remain unlimited and existing
 positioning, jam recovery and action-failure handling remain active.
@@ -155,7 +155,7 @@ on the taped corner.
 
 The following behavior applies when `PreloadedHiveAutoConfig.DRY_RUN = false`.
 Both Driver Station entries then enable real intake pickups, Shoot1 and gateMotor.
-Shoot1 is set to **2900 RPM, reverse**; gateMotor uses **60 RPM, forward**.
+Shoot1 is set to **2900 RPM, reverse**; gateMotor uses **40 RPM, reverse**.
 TeleTourney and the older autonomous entries retain their existing defaults.
 
 The intake runs at the shared pickup power during each final garden/flower approach and
@@ -230,7 +230,7 @@ uses the shared 435-RPM motor profile and forward target.
 
 When a shooting batch enters shooter spin-up, intake starts forward with Shoot1.
 The gate stays in position HOLD until the existing RPM/pose/tag checks permit
-each feed pulse, then runs at 60 RPM. During a feed pulse, intake holds if gate
+each feed pulse, then runs at 40 RPM in reverse. During a feed pulse, intake holds if gate
 feedback is too slow or jam recovery is stopping/reversing/restarting; it resumes
 when gate motion is healthy. Between pulses, and after the batch, intake and gate
 hold again. Gate progress counting and recovery remain active.
@@ -240,3 +240,9 @@ Hold captures the encoder target once per transition; repeated commands do not
 follow an external push. Intake telemetry shows RUN/HOLD, commanded/measured RPM
 and hold target/error. STOP, positioning faults and final OpMode cleanup release
 holding torque and stop all mechanisms. Dry run still initializes no mechanisms.
+
+Gate speed and direction follow the validated TeleTourney settings through
+`RobotConfig.TeleTourney.GATE_RPM` (40) and `RobotConfig.GateMotor.START_REVERSED`
+(true). Auto feed-progress counting treats negative encoder travel as feeding;
+jam recovery travels in the opposite direction and must regain that travel
+before crediting feed progress.

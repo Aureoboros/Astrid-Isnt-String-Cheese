@@ -33,7 +33,7 @@ tolerances, unlimited movement budget, action-error continuation and
 frozen-position/STOP checks as the primary autos.
 
 Backup shots use fixed four-feed batches at the
-existing **2900-RPM reverse Shoot1 / 60-RPM forward gate** settings. They wait
+existing **2900-RPM reverse Shoot1 / 40-RPM reverse gate** settings. They wait
 for shooter RPM and robot pose, retain gate jam/feed fault checks, and credit
 feed pulses from gate encoder movement. They do not require a visible high tag
 or end a batch on a high-to-low tip. This lets the third batch be attempted even
@@ -66,7 +66,7 @@ uses the shared 435-RPM motor profile and forward target.
 
 When a shooting batch enters shooter spin-up, intake starts forward with Shoot1.
 The gate stays in position HOLD until the existing RPM/pose/tag checks permit
-each feed pulse, then runs at 60 RPM. During a feed pulse, intake holds if gate
+each feed pulse, then runs at 40 RPM in reverse. During a feed pulse, intake holds if gate
 feedback is too slow or jam recovery is stopping/reversing/restarting; it resumes
 when gate motion is healthy. Between pulses, and after the batch, intake and gate
 hold again. Gate progress counting and recovery remain active.
@@ -76,3 +76,9 @@ Hold captures the encoder target once per transition; repeated commands do not
 follow an external push. Intake telemetry shows RUN/HOLD, commanded/measured RPM
 and hold target/error. STOP, positioning faults and final OpMode cleanup release
 holding torque and stop all mechanisms. Dry run still initializes no mechanisms.
+
+Gate speed and direction follow the validated TeleTourney settings through
+`RobotConfig.TeleTourney.GATE_RPM` (40) and `RobotConfig.GateMotor.START_REVERSED`
+(true). Auto feed-progress counting treats negative encoder travel as feeding;
+jam recovery travels in the opposite direction and must regain that travel
+before crediting feed progress.

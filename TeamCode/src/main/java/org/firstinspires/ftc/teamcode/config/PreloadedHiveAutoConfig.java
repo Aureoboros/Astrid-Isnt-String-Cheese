@@ -13,8 +13,9 @@ public final class PreloadedHiveAutoConfig {
   public static final double NO_POSITION_CHANGE_SECONDS = 2;
   public static final double MIN_POSITION_CHANGE_INCHES = 0.1;
   public static final double MIN_TRANSLATION_COMMAND = 0.08;
-  public static final double GATE_RPM = 60;
-  public static final boolean GATE_REVERSED = false;
+  // Share the operator-validated tournament gate speed/direction across primary and backup autos.
+  public static final double GATE_RPM = RobotConfig.TeleTourney.GATE_RPM;
+  public static final boolean GATE_REVERSED = RobotConfig.GateMotor.START_REVERSED;
   // Feedback fault guard, independent of the operator-disabled movement deadlines.
   public static final double FEED_PROGRESS_FAULT_SECONDS = 10;
   public static final double SHOOT_BATCH_TIMEOUT_SECONDS = 20;
