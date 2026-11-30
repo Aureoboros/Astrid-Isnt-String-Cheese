@@ -94,4 +94,8 @@ public final class HiveShotController {
   public boolean isDone() { return state == State.COMPLETE || state == State.FAILED; }
   public boolean shooterOn() { return state == State.SPIN_UP || state == State.FEED; }
   public boolean feederOn() { return state == State.FEED; }
+  /** Run with shooter spin-up; during a feed, hold while gate motion is unavailable/recovering. */
+  public boolean intakeOn(boolean gateAdvancing) {
+    return shooterOn() && (!feederOn() || gateAdvancing);
+  }
 }

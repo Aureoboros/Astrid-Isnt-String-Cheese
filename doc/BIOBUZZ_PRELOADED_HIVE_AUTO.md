@@ -220,3 +220,23 @@ override a Driver Station stop. Use timed operation for matches.
 Build and deploy the app to run these changes. The offline movement simulation
 checks mirrored geometry and illustrative timing; controller unit tests check
 gated batches and jam behavior. These do not reproduce physical nectar flow.
+
+## Intake and gate coordination
+
+Primary Red/Blue and backup autos initialize the intake encoder controller without
+running it during INIT. At Play, intake and gate capture their current positions
+and HOLD; they keep holding through route travel and between batches. Intake
+uses the shared 435-RPM motor profile and forward target.
+
+When a shooting batch enters shooter spin-up, intake starts forward with Shoot1.
+The gate stays in position HOLD until the existing RPM/pose/tag checks permit
+each feed pulse, then runs at 60 RPM. During a feed pulse, intake holds if gate
+feedback is too slow or jam recovery is stopping/reversing/restarting; it resumes
+when gate motion is healthy. Between pulses, and after the batch, intake and gate
+hold again. Gate progress counting and recovery remain active.
+
+Pickups run the same intake subsystem forward at 435 RPM, then return it to HOLD.
+Hold captures the encoder target once per transition; repeated commands do not
+follow an external push. Intake telemetry shows RUN/HOLD, commanded/measured RPM
+and hold target/error. STOP, positioning faults and final OpMode cleanup release
+holding torque and stop all mechanisms. Dry run still initializes no mechanisms.

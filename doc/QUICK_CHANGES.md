@@ -87,3 +87,11 @@ After source edits, rebuild and deploy. Source edits alone do not update the hub
 active hardware configuration. Test drive directions with wheels raised and servo
 travel slowly before full-power operation. Detailed setup: [Pinpoint](PINPOINT_SETUP.md),
 [Limelight pipeline](LIMELIGHT_PIPELINE_SETUP.md), [camera pan](LIMELIGHT_PAN_SETUP.md).
+
+Autonomous intake HOLD / shooting coordination: `BiobuzzHiveAuto` uses
+`IntakeSubsystem(hardwareMap, true)` for the installed gate-fed primary and
+backup routes. `HiveShotController.intakeOn(...)` starts intake with shooter
+spin-up and pauses intake during blocked/recovering gate feeds. Intake uses
+`RobotConfig.Mechanisms.INTAKE_TARGET_RPM` (435) for shooting and pickups.
+`holdMechanisms()` retains position between actions; `stopMechanisms()` releases
+torque on STOP/fault/final cleanup.

@@ -40,6 +40,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.SingleShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.GateMotorSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.telemetry.FieldLocationTelemetry;
 import org.firstinspires.ftc.teamcode.telemetry.OdometryTelemetry;
 
@@ -63,6 +64,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   private CameraMountPose centeredMount;
   private DcMotor intakeFeeder;
   private DcMotor pickupIntake;
+  private IntakeSubsystem autoIntake;
   private DcMotor[] driveMotors;
   private final ElapsedTime clock = new ElapsedTime();
   private String status = "INIT";
@@ -131,13 +133,17 @@ public class BiobuzzHiveAuto extends LinearOpMode {
           shooter = new ShooterSubsystem(hardwareMap);
           shooter.setTargetRpms(HiveAutoConfig.SHOOT_RPM_1, HiveAutoConfig.SHOOT_RPM_2);
         }
-        pickupIntake = hardwareMap.get(DcMotor.class, RobotConfig.Hardware.INTAKE);
-        pickupIntake.setPower(0);
-        if (usesGateFeeder()) { gateMotor = new GateMotorSubsystem(hardwareMap); }
-        if (usesGateFeeder() || HiveAutoConfig.FEEDER == HiveAutoConfig.Feeder.INTAKE) {
+        if (usesGateFeeder()) {
+          autoIntake = new IntakeSubsystem(hardwareMap, true); // Configure only; HOLD begins at Play.
+          gateMotor = new GateMotorSubsystem(hardwareMap);
+        } else {
+          pickupIntake = hardwareMap.get(DcMotor.class, RobotConfig.Hardware.INTAKE);
+          pickupIntake.setPower(0);
+        }
+        if (!usesGateFeeder() && HiveAutoConfig.FEEDER == HiveAutoConfig.Feeder.INTAKE) {
           intakeFeeder = pickupIntake;
         }
-        setFeed(false);
+        if (!usesGateFeeder()) { setFeed(false); }
         tags = new AprilTagTracker(hardwareMap);
         if (usesGateFeeder()) { initializeCenteredCamera(); }
         else { pan = new LimelightPanController(hardwareMap, tags); }
@@ -197,6 +203,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         status = "NO MOVEMENT: confirm placement and verify route/mechanism config first";
         show(); return;
       }
+      holdMechanisms(); // Capture intake/gate positions once before autonomous movement.
       follower.setPose(pose(field.startPose(route.start())));
       follower.updatePose();
       routeStarted = true;
@@ -246,7 +253,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         String failureReason = status;
         if (!recovery.mayContinue(completed, !movementFault && healthy(), stage.name(), failureReason)) { break; }
       }
-      stopMechanisms();
+      finishActionMechanisms();
       if (!movementFault && healthy()) {
         List<Waypoint> parking = route.parkFrom(waypoint(follower.getPose()));
         if (validate(field, parking) && moveAll(parking, true)) {
@@ -499,7 +506,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
             detector.isLowCandidate(), detector.isTipped(), rpmReady, poseReady);
         if (singleShooter != null) { singleShooter.setActive(shot.shooterOn()); }
         else { shooter.setActive(shot.shooterOn()); }
-        setFeed(shot.feederOn());
+        setFeed(shot.feederOn(), shot);
         if (feedProgress != null && shot.feederOn() && !wasFeeding) {
           feedProgress.start(gateMotor.getPositionTicks());
           feedStarted = now;
@@ -538,7 +545,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
       status = "Parking reserve reached: stop shooting"; return false;
     } finally {
       if (!accounted) { inventory.invalidate(); }
-      stopMechanisms(); follower.breakFollowing();
+      finishActionMechanisms(); follower.breakFollowing();
     }
   }
 
@@ -550,6 +557,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
     boolean accounted = false;
     try {
       follower.setMaxPower(HiveAutoConfig.PICKUP_DRIVE_POWER);
+      if (autoIntake != null) { autoIntake.setState(true, IntakeSubsystem.Direction.FORWARD); }
       if (pickupIntake != null) { pickupIntake.setPower(HiveAutoConfig.PICKUP_INTAKE_POWER); }
       if (!move(destination, false, pickupPositionToleranceInches())) { return false; }
       if (mechanismsEnabled()) {
@@ -580,7 +588,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
       return true;
     } finally {
       if (!accounted) { inventory.invalidate(); }
-      stopMechanisms();
+      finishActionMechanisms();
       follower.breakFollowing();
       follower.setMaxPower(HiveAutoConfig.MAX_DRIVE_POWER);
     }
@@ -626,13 +634,23 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   }
 
   private void setFeed(boolean on) {
+    setFeed(on, null);
+  }
+
+  private void setFeed(boolean on, HiveShotController shot) {
     double power = on ? HiveAutoConfig.FEED_POWER : 0;
+    boolean advancing = true;
     if (gateMotor != null) {
       gateMotor.setState(on, PreloadedHiveAutoConfig.GATE_REVERSED, PreloadedHiveAutoConfig.GATE_RPM);
       // Intake pauses while the gate clears the obstruction; keep nectar away from the shooter.
-      if (gateMotor.getRecoveryState() != GateJamRecoveryController.State.RUNNING
-          || Math.abs(gateMotor.getActualRpm()) < PreloadedHiveAutoConfig.GATE_RPM
-              * RobotConfig.GateMotor.JAM_MIN_SPEED_FRACTION) { power = 0; }
+      advancing = gateMotor.getRecoveryState() == GateJamRecoveryController.State.RUNNING
+          && Double.isFinite(gateMotor.getActualRpm())
+          && Math.abs(gateMotor.getActualRpm()) >= PreloadedHiveAutoConfig.GATE_RPM
+              * RobotConfig.GateMotor.JAM_MIN_SPEED_FRACTION;
+      if (!advancing) { power = 0; }
+    }
+    if (autoIntake != null) {
+      autoIntake.setState(shot != null && shot.intakeOn(advancing), IntakeSubsystem.Direction.FORWARD);
     }
     if (intakeFeeder != null) { intakeFeeder.setPower(power); }
   }
@@ -642,9 +660,27 @@ public class BiobuzzHiveAuto extends LinearOpMode {
     if (pan != null) { pan.update(); }
   }
 
+  private void holdMechanisms() {
+    if (autoIntake != null) { autoIntake.setState(false, IntakeSubsystem.Direction.FORWARD); }
+    if (gateMotor != null) {
+      gateMotor.setState(false, PreloadedHiveAutoConfig.GATE_REVERSED, PreloadedHiveAutoConfig.GATE_RPM);
+    }
+    if (intakeFeeder != null) { intakeFeeder.setPower(0); }
+    if (pickupIntake != null) { pickupIntake.setPower(0); }
+    if (shooter != null) { shooter.stop(); }
+    if (singleShooter != null) { singleShooter.stop(); }
+  }
+
+  private void finishActionMechanisms() {
+    if (opModeIsActive() && !movementFault) { holdMechanisms(); }
+    else { stopMechanisms(); }
+  }
+
   private void stopMechanisms() {
-    setFeed(false);
+    // STOP/fault/final cleanup releases torque; never capture a new holding target here.
+    if (autoIntake != null) { autoIntake.stop(); }
     if (gateMotor != null) { gateMotor.stop(); }
+    if (intakeFeeder != null) { intakeFeeder.setPower(0); }
     if (pickupIntake != null) { pickupIntake.setPower(0); }
     if (shooter != null) { shooter.stop(); }
     if (singleShooter != null) { singleShooter.stop(); }
@@ -661,6 +697,13 @@ public class BiobuzzHiveAuto extends LinearOpMode {
     telemetry.addData("Expected Pollen / Limit", inventory.isKnown()
         ? inventory.getRemaining() + " / 4 (timing model, not sensor)" : "UNKNOWN: interrupted batch/pickup");
     telemetry.addData("Completed Batch Feed Estimate", inventory.getTotalFed());
+    if (autoIntake != null) {
+      telemetry.addData("Auto intake", autoIntake.isHolding() ? "HOLD POSITION" : autoIntake.isEnabled() ? "RUN FORWARD" : "OFF");
+      telemetry.addData("Intake target / actual RPM", "%.0f / %.0f", autoIntake.getCommandedRpm(), autoIntake.getActualRpm());
+      if (autoIntake.isHolding()) {
+        telemetry.addData("Intake hold target / error", "%d / %d ticks", autoIntake.getHoldPositionTicks(), autoIntake.getHoldErrorTicks());
+      }
+    }
     if (gateMotor != null) {
       telemetry.addData("Gate recovery / retries", "%s / %d", gateMotor.getRecoveryState(), gateMotor.getRecoveryAttempts());
       telemetry.addData("Gate output / actual RPM", "%.0f / %.0f", gateMotor.getOutputRpm(), gateMotor.getActualRpm());
