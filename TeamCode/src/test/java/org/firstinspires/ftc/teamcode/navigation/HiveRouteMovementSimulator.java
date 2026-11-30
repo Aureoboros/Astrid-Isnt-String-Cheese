@@ -21,7 +21,7 @@ final class HiveRouteMovementSimulator {
   final List<Waypoint> samples = new ArrayList<>();
   final List<String> events = new ArrayList<>();
   final PollenBatchInventory inventory = new PollenBatchInventory();
-  final PreloadedHiveAutoRoute route;
+  final HiveAutoRoute route;
   final BiobuzzFieldMap field = new BiobuzzFieldMap(
       RobotConfig.Autonomous.START_LENGTH_INCHES, RobotConfig.Autonomous.START_WIDTH_INCHES);
   final double fullPowerInchesPerSecond, fullPowerDegreesPerSecond;
@@ -41,11 +41,16 @@ final class HiveRouteMovementSimulator {
 
   HiveRouteMovementSimulator(Alliance alliance, double linearSpeed, double angularSpeed, boolean dryRun,
       double budgetSeconds, double legTimeoutSeconds) {
+    this(new PreloadedHiveAutoRoute(alliance), linearSpeed, angularSpeed, dryRun, budgetSeconds, legTimeoutSeconds);
+  }
+
+  HiveRouteMovementSimulator(HiveAutoRoute route, double linearSpeed, double angularSpeed, boolean dryRun,
+      double budgetSeconds, double legTimeoutSeconds) {
     if (!Double.isFinite(linearSpeed) || linearSpeed < 0
         || !Double.isFinite(angularSpeed) || angularSpeed <= 0) {
       throw new IllegalArgumentException("Finite nonnegative speed and positive turn rate required");
     }
-    route = new PreloadedHiveAutoRoute(alliance);
+    this.route = route;
     fullPowerInchesPerSecond = linearSpeed;
     fullPowerDegreesPerSecond = angularSpeed;
     this.dryRun = dryRun;
@@ -137,7 +142,8 @@ final class HiveRouteMovementSimulator {
   private boolean shoot(Stage stage) {
     double started = time, fourthPulseAt = -1;
     HiveShotController shot = new HiveShotController(started, HiveAutoConfig.FEED_PULSE_SECONDS,
-        4, route.requiresTip(stage), PreloadedHiveAutoConfig.SHOOT_BATCH_TIMEOUT_SECONDS);
+        4, route.requiresTip(stage), PreloadedHiveAutoConfig.SHOOT_BATCH_TIMEOUT_SECONDS,
+        route.requiresHighTagForShot(stage));
     while (time < scoringDeadline()) {
       time += DT;
       // Synthetic vision: stable high after .3s; required tip .4s after pulse 4 completes.

@@ -1,5 +1,8 @@
 # Blue and Red: preloaded hive autonomous
 
+For the three-batch route that shoots only at hive 1, select **AutoBBackup** or
+**AutoRBackup**; see [backup autos](BIOBUZZ_BACKUP_AUTO.md).
+
 Select **BIOBUZZ: Blue 4 Batches + Park** or **BIOBUZZ: Red 4 Batches + Park** on
 the Driver Station. Their alliance is locked by the selected OpMode. Place the robot
 at the displayed start; pressing **Play confirms placement and starts the route**.

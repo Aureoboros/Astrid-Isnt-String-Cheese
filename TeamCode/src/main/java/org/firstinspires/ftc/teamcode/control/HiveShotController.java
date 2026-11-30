@@ -10,6 +10,7 @@ public final class HiveShotController {
   private int completedPulses;
   private final int pulseLimit;
   private final boolean requireTip;
+  private final boolean requireHighTag;
   private final double timeoutSeconds;
   private boolean tipConfirmed;
   public HiveShotController(double now, double pulseSeconds) {
@@ -22,6 +23,11 @@ public final class HiveShotController {
 
   public HiveShotController(double now, double pulseSeconds, int pulseLimit, boolean requireTip,
       double timeoutSeconds) {
+    this(now, pulseSeconds, pulseLimit, requireTip, timeoutSeconds, true);
+  }
+
+  public HiveShotController(double now, double pulseSeconds, int pulseLimit, boolean requireTip,
+      double timeoutSeconds, boolean requireHighTag) {
     if (!Double.isFinite(now) || !Double.isFinite(pulseSeconds)
         || pulseSeconds <= 0 || pulseSeconds > 0.5 || pulseLimit < 1 || pulseLimit > 4
         || !Double.isFinite(timeoutSeconds) || timeoutSeconds <= 0) {
@@ -31,12 +37,18 @@ public final class HiveShotController {
     this.pulseSeconds = pulseSeconds;
     this.pulseLimit = pulseLimit;
     this.requireTip = requireTip;
+    if (requireTip && !requireHighTag) { throw new IllegalArgumentException("Tip confirmation requires tag evidence"); }
+    this.requireHighTag = requireHighTag;
     this.timeoutSeconds = timeoutSeconds;
   }
 
   public void update(double now, boolean connected, boolean highConfirmed,
       boolean lowCandidate, boolean tipped, boolean rpmsReady, boolean poseReady) {
     if (isDone()) { return; }
+    if (!requireHighTag) {
+      // Fixed backup batches still wait for RPM and pose, but do not end on a previously latched tip.
+      connected = true; highConfirmed = true; lowCandidate = false; tipped = false;
+    }
     if (!Double.isFinite(now) || now < since || !connected || !poseReady || now - started >= timeoutSeconds) {
       transition(State.FAILED, now); return;
     }

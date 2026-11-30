@@ -1,0 +1,58 @@
+# AutoBBackup and AutoRBackup
+
+Select **AutoBBackup** (Blue) or **AutoRBackup** (Red) on the Driver Station.
+The alliance is locked. Place the robot at the displayed start; Play confirms
+placement and starts the route.
+
+1. Shoot four preloads at hive 1.
+2. Pick up four from the alliance garden.
+3. Shoot those four at the same hive-1 position.
+4. Pick up four from flower 1.
+5. Shoot those four at the same hive-1 position, then park.
+
+This is **three batches / 12 estimated nectars at hive 1**, with two pickups.
+It does not visit flower 2 or shoot at hive 2.
+
+| Robot-center pose | Blue (X, Y, heading) | Red (X, Y, heading) |
+| --- | --- | --- |
+| Start | (36, 63, 270°) | (−36, −63, 90°) |
+| Hive 1, all three batches | (12.75, 40, 270°) | (−12.75, −40, 90°) |
+| Garden pickup, 3-inch standoff | (60, 57, 90°) | (−60, −57, 270°) |
+| Flower 1 pickup | (54, 24, 0°) | (−54, −24, 180°) |
+| Park | (61, −48, 0°) | (−61, 48, 180°) |
+
+Coordinates are inches from field center; headings follow the existing field
+map. Approaches use the existing outer corridor, separated garden strafe/turn,
+five-inch garden creep, flower-1 depth adjustment and corner parking. The final
+flower return backs out, turns in the corridor and returns to hive 1.
+
+**Current mode is driving-only:** `PreloadedHiveAutoConfig.DRY_RUN = true`.
+The route drives all segments but simulates shooting/pickups. Intake, gate,
+shooter and camera do not operate. Both backup entries use the same auto drive
+power (35%), PID/localizer tuning, tolerances, unlimited movement budget,
+action-error continuation and frozen-position/STOP checks as the primary autos.
+
+When live mode is enabled, backup shots use fixed four-feed batches at the
+existing **2900-RPM reverse Shoot1 / 60-RPM forward gate** settings. They wait
+for shooter RPM and robot pose, retain gate jam/feed fault checks, and credit
+feed pulses from gate encoder movement. They do not require a visible high tag
+or end a batch on a high-to-low tip. This lets the third batch be attempted even
+if the first two tipped the hive; it does not claim a tip or guarantee nectar
+delivery from that unchanged shooting pose. The primary four-batch autos retain
+their high-tag and tip-confirmation behavior.
+
+The existing autonomous end-pose/alliance handoff is retained, so TeleTourney or
+TeleOpTourney can continue bumper navigation from the actual parked pose.
+
+Quick edits:
+
+- `opmodes/AutoBBackup.java`, `AutoRBackup.java`: Driver Station names/alliance.
+- `opmodes/BackupHiveAutoBase.java`: shared backup runtime settings.
+- `navigation/BackupHiveAutoRoute.java`: sequence and flower-to-hive-1 return.
+- `navigation/PreloadedHiveAutoRoute.java`: shared garden/flower/park geometry.
+- `config/PreloadedHiveAutoConfig.java`: dry run, motor RPM, offsets and tolerances.
+
+Validation covers registration, exact stage order, all three shots at hive 1,
+12-feed inventory accounting, mirrored route/field clearance simulations in
+dry and synthetic-live modes, and fixed-batch RPM/pose guards. These are offline
+checks; real pickup/feeding behavior and field clearance still need robot testing.

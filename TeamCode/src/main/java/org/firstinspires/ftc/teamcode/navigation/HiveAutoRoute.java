@@ -15,7 +15,8 @@ public class HiveAutoRoute {
   public enum Stage {
     PRELOAD_SHOT(false, false), FLOWER_1_PICKUP(true, false), FIRST_REFILL_SHOT(false, true),
     FLOWER_2_PICKUP(true, false), SECOND_INITIAL_SHOT(false, false),
-    GARDEN_PICKUP(true, false), SECOND_REFILL_SHOT(false, true);
+    GARDEN_PICKUP(true, false), SECOND_REFILL_SHOT(false, true),
+    FIRST_FLOWER_REFILL_SHOT(false, false);
     private final boolean pickup, requireTip;
     Stage(boolean pickup, boolean requireTip) { this.pickup = pickup; this.requireTip = requireTip; }
     public boolean isPickup() { return pickup; }
@@ -24,8 +25,14 @@ public class HiveAutoRoute {
   private final Alliance alliance;
   public HiveAutoRoute(Alliance alliance) { this.alliance = alliance; }
 
-  public List<Stage> stages() { return Collections.unmodifiableList(Arrays.asList(Stage.values())); }
+  public List<Stage> stages() {
+    // Keep the legacy route stable when another route adds its own stage.
+    return Collections.unmodifiableList(Arrays.asList(Stage.PRELOAD_SHOT, Stage.FLOWER_1_PICKUP,
+        Stage.FIRST_REFILL_SHOT, Stage.FLOWER_2_PICKUP, Stage.SECOND_INITIAL_SHOT,
+        Stage.GARDEN_PICKUP, Stage.SECOND_REFILL_SHOT));
+  }
   public boolean requiresTip(Stage stage) { return stage.requiresTip(); }
+  public boolean requiresHighTagForShot(Stage stage) { return true; }
   public String description() {
     return "4 preloads -> flower 1 -> first tip -> flower 2 -> garden -> second tip -> park";
   }

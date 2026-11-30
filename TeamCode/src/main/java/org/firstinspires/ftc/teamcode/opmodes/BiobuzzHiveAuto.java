@@ -240,7 +240,8 @@ public class BiobuzzHiveAuto extends LinearOpMode {
           completed = pickup(route.pickupTarget(stage));
         } else {
           HiveTipDetector detector = route.tagMin(stage) == route.firstTagMin() ? firstCell : secondCell;
-          completed = shootBatch(route.tagMin(stage), route.requiresTip(stage), detector);
+          completed = shootBatch(route.tagMin(stage), route.requiresTip(stage), detector,
+              route.requiresHighTagForShot(stage));
         }
         String failureReason = status;
         if (!recovery.mayContinue(completed, !movementFault && healthy(), stage.name(), failureReason)) { break; }
@@ -434,7 +435,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         offset[0], offset[1], fix.getUsedTagIds(), fix.getFrameCount(), fix.getSpreadInches());
   }
 
-  private boolean shootBatch(int minTag, boolean requireTip, HiveTipDetector detector) {
+  private boolean shootBatch(int minTag, boolean requireTip, HiveTipDetector detector, boolean requireHighTag) {
     if ((!inventory.isKnown() || inventory.getRemaining() != PollenBatchInventory.CAPACITY)
         && !recovery.allowsUnknownInventory()) {
       status = "Shot blocked: four-pollen expected batch required"; return false;
@@ -445,7 +446,8 @@ public class BiobuzzHiveAuto extends LinearOpMode {
       show(); return true;
     }
     HiveShotController shot = new HiveShotController(clock.seconds(), HiveAutoConfig.FEED_PULSE_SECONDS,
-        4, requireTip, gateMotor == null ? 6 : PreloadedHiveAutoConfig.SHOOT_BATCH_TIMEOUT_SECONDS);
+        4, requireTip, gateMotor == null ? 6 : PreloadedHiveAutoConfig.SHOOT_BATCH_TIMEOUT_SECONDS,
+        requireHighTag);
     double shotTime = clock.seconds(), lastRealTime = shotTime, feedStarted = shotTime;
     boolean wasFeeding = false;
     GateFeedProgress feedProgress = gateMotor == null ? null : new GateFeedProgress(
@@ -507,6 +509,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         telemetry.addData("Shot State / Commanded Pulses", "%s / %d", shot.getState(), shot.getPulses());
         telemetry.addData("Completed Feed Pulses (estimated pollen)", "%d / 4", shot.getCompletedPulses());
         telemetry.addData("Tip Required After This Batch", requireTip);
+        telemetry.addData("Shot tag-height gate", requireHighTag ? "HIGH tag required" : "Fixed four-feed backup batch");
         if (singleShooter != null) {
           telemetry.addData("Shoot1 target / actual RPM", "%.0f / %.0f",
               (singleShooter.isReversed() ? -1 : 1) * singleShooter.getTargetRpm(), singleShooter.getActualRpm());

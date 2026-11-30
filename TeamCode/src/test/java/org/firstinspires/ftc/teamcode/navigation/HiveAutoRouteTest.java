@@ -70,7 +70,7 @@ public final class HiveAutoRouteTest {
   }
 
   @Test public void newPlanHasFourShotBatchesTwoFlowersThenOwnGarden() {
-    HiveAutoRoute.Stage[] stages = HiveAutoRoute.Stage.values();
+    HiveAutoRoute.Stage[] stages = new HiveAutoRoute(Alliance.RED).stages().toArray(new HiveAutoRoute.Stage[0]);
     assertEquals(7, stages.length);
     assertEquals(HiveAutoRoute.Stage.PRELOAD_SHOT, stages[0]);
     assertEquals(HiveAutoRoute.Stage.FLOWER_1_PICKUP, stages[1]);
@@ -85,7 +85,7 @@ public final class HiveAutoRouteTest {
 
   @Test public void pickupPosesMirrorAndEachCreepIsEightInchesForward() {
     HiveAutoRoute red = new HiveAutoRoute(Alliance.RED), blue = new HiveAutoRoute(Alliance.BLUE);
-    for (HiveAutoRoute.Stage stage : HiveAutoRoute.Stage.values()) {
+    for (HiveAutoRoute.Stage stage : red.stages()) {
       compare(red.approach(stage), blue.approach(stage));
       if (!stage.isPickup()) { continue; }
       Waypoint p = red.pickupTarget(stage), b = blue.pickupTarget(stage);
@@ -104,7 +104,7 @@ public final class HiveAutoRouteTest {
       HiveAutoRoute r = new HiveAutoRoute(a);
       Waypoint previous = field.startPose(r.start());
       java.util.ArrayList<Waypoint> points = new java.util.ArrayList<>();
-      for (HiveAutoRoute.Stage stage : HiveAutoRoute.Stage.values()) {
+      for (HiveAutoRoute.Stage stage : r.stages()) {
         points.addAll(r.approach(stage));
         if (stage.isPickup()) { points.add(r.pickupTarget(stage)); }
       }
