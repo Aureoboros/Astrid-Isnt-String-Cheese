@@ -4,6 +4,13 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 public final class HiveShotControllerTest {
+  @Test public void continuousAutoShooterWaitsForTagWithoutOpeningGateAndStopsOnFault() {
+    HiveShotController shot = new HiveShotController(0, .15, 4, true, 20);
+    shot.update(0, true, false, false, false, true, true);
+    assertTrue(shot.continuousShooterOn()); assertFalse(shot.feederOn());
+    shot.update(.1, false, false, false, false, true, true);
+    assertTrue(shot.isDone()); assertFalse(shot.continuousShooterOn()); assertFalse(shot.feederOn());
+  }
   @Test public void liveGatedBatchesAllowLongerSpinupWithoutChangingLegacyTimeout() {
     HiveShotController live = new HiveShotController(0,.15,4,false,20);
     live.update(7,true,true,false,false,false,true);

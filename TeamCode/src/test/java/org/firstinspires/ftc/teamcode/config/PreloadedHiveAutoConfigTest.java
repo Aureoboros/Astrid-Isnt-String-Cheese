@@ -21,8 +21,9 @@ public final class PreloadedHiveAutoConfigTest {
     assertEquals(Double.POSITIVE_INFINITY, PreloadedHiveAutoConfig.legTimeoutSeconds(), 0);
   }
 
-  @Test public void usesRequested2900RpmAndExistingShootOneDirection() {
-    assertEquals(2900, PreloadedHiveAutoConfig.SHOOT_RPM, 0);
+  @Test public void sharesTournament3200RpmAndShootOneDirection() {
+    assertEquals(3200, PreloadedHiveAutoConfig.SHOOT_RPM, 0);
+    assertEquals(RobotConfig.TeleTourney.SHOOTER_INITIAL_RPM, PreloadedHiveAutoConfig.SHOOT_RPM, 0);
     assertEquals(3200, RobotConfig.TeleTourney.SHOOTER_INITIAL_RPM, 0);
     assertTrue(PreloadedHiveAutoConfig.SHOOT_REVERSED);
   }

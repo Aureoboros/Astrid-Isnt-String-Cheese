@@ -234,6 +234,11 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         if (stage.isPickup() && !inventory.canPickup() && !recovery.allowsUnknownInventory()) {
           status = "Pickup blocked: expected inventory not empty (G407)"; break;
         }
+        if (!stage.isPickup() && singleShooter != null) {
+          holdMechanisms(); // Gate remains locked throughout the approach and any vision pose correction.
+          singleShooter.setState(true, PreloadedHiveAutoConfig.SHOOT_REVERSED, PreloadedHiveAutoConfig.SHOOT_RPM);
+          if (autoIntake != null) { autoIntake.setState(true, IntakeSubsystem.Direction.FORWARD); }
+        }
         if (!moveAll(route.approach(stage), false)) { break; }
         if (stage == Stage.PRELOAD_SHOT && mechanismsEnabled() && HiveAutoConfig.RELOCALIZE_AT_HIVE) {
           // Stopped at the ASSUMED pose in front of the raised cell: fix X/Y from its tags, then
@@ -504,7 +509,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
             && Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle))) <= Math.toRadians(5);
         shot.update(shotTime, tags.isConnected(), detector.isHighConfirmed() && detector.isHighVisible(),
             detector.isLowCandidate(), detector.isTipped(), rpmReady, poseReady);
-        if (singleShooter != null) { singleShooter.setActive(shot.shooterOn()); }
+        if (singleShooter != null) { singleShooter.setActive(shot.continuousShooterOn()); }
         else { shooter.setActive(shot.shooterOn()); }
         setFeed(shot.feederOn(), shot);
         if (feedProgress != null && shot.feederOn() && !wasFeeding) {
@@ -697,6 +702,10 @@ public class BiobuzzHiveAuto extends LinearOpMode {
     telemetry.addData("Expected Pollen / Limit", inventory.isKnown()
         ? inventory.getRemaining() + " / 4 (timing model, not sensor)" : "UNKNOWN: interrupted batch/pickup");
     telemetry.addData("Completed Batch Feed Estimate", inventory.getTotalFed());
+    if (singleShooter != null) {
+      telemetry.addData("Auto Shoot1", singleShooter.isActive() ? "SPINNING" : "OFF");
+      telemetry.addData("Auto Shoot1 target / actual RPM", "%.0f / %.0f", singleShooter.getCommandedRpm(), singleShooter.getActualRpm());
+    }
     if (autoIntake != null) {
       telemetry.addData("Auto intake", autoIntake.isHolding() ? "HOLD POSITION" : autoIntake.isEnabled() ? "RUN FORWARD" : "OFF");
       telemetry.addData("Intake target / actual RPM", "%.0f / %.0f", autoIntake.getCommandedRpm(), autoIntake.getActualRpm());

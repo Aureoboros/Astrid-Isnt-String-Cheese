@@ -209,6 +209,27 @@ public final class SingleShooterSubsystemTest {
     assertEquals(28, shooter.getEncoderTicksPerRevolution(), EPSILON);
   }
 
+  /** Exercises measured RPM readiness and continuous auto flywheel commands together. */
+  @Test public void autoPrespin3200WaitsForMeasuredRpmAndKeepsFlywheelOnBetweenPulses() {
+    FakeMotor motor = new FakeMotor();
+    SingleShooterSubsystem shooter = new SingleShooterSubsystem(motor.device);
+    shooter.setState(true, org.firstinspires.ftc.teamcode.config.PreloadedHiveAutoConfig.SHOOT_REVERSED,
+        org.firstinspires.ftc.teamcode.config.PreloadedHiveAutoConfig.SHOOT_RPM);
+    assertEquals(-19200, motor.commandedVelocity, EPSILON); // Approach spin-up command.
+    org.firstinspires.ftc.teamcode.control.HiveShotController shot =
+        new org.firstinspires.ftc.teamcode.control.HiveShotController(0, .15, 1, false, 20, false);
+    for (double time : new double[] {0, .1, .2, .46, .62, 1.4}) {
+      motor.measuredVelocity = time == 0 ? 0 : time == .1 ? -2900 * 6 : -3200 * 6;
+      boolean ready = Math.abs(shooter.getActualRpm() + shooter.getTargetRpm()) <= 150;
+      shot.update(time, false, false, false, false, ready, true);
+      shooter.setActive(shot.continuousShooterOn());
+      assertEquals("Gate only feeds after stable measured 3200 RPM", time == .46, shot.feederOn());
+      if (time < 1.4) { assertEquals(-19200, motor.commandedVelocity, EPSILON); }
+      else { assertEquals(0, motor.commandedVelocity, EPSILON); }
+    }
+    assertEquals(1, shot.getCompletedPulses()); assertTrue(shot.isDone());
+  }
+
   /** Simulates SDK degree/tick conversion and the hub's 32767 ticks/s velocity limit. */
   private static final class FakeMotor {
     DcMotor.RunMode mode;

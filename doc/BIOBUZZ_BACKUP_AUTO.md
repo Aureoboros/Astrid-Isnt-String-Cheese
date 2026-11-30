@@ -33,7 +33,7 @@ tolerances, unlimited movement budget, action-error continuation and
 frozen-position/STOP checks as the primary autos.
 
 Backup shots use fixed four-feed batches at the
-existing **2900-RPM reverse Shoot1 / 40-RPM reverse gate** settings. They wait
+existing **3200-RPM reverse Shoot1 / 40-RPM reverse gate** settings. They wait
 for shooter RPM and robot pose, retain gate jam/feed fault checks, and credit
 feed pulses from gate encoder movement. They do not require a visible high tag
 or end a batch on a high-to-low tip. This lets the third batch be attempted even
@@ -64,12 +64,14 @@ running it during INIT. At Play, intake and gate capture their current positions
 and HOLD; they keep holding through route travel and between batches. Intake
 uses the shared 435-RPM motor profile and forward target.
 
-When a shooting batch enters shooter spin-up, intake starts forward with Shoot1.
+Before driving toward each shooting position, Shoot1 starts at 3200 RPM reverse
+and intake starts forward while the gate holds. Shoot1 stays spinning throughout
+the shooting batch, including tag waits and gaps between feed pulses.
 The gate stays in position HOLD until the existing RPM/pose/tag checks permit
 each feed pulse, then runs at 40 RPM in reverse. During a feed pulse, intake holds if gate
 feedback is too slow or jam recovery is stopping/reversing/restarting; it resumes
-when gate motion is healthy. Between pulses, and after the batch, intake and gate
-hold again. Gate progress counting and recovery remain active.
+when gate motion is healthy. Between pulses, intake and gate hold while Shoot1 keeps spinning. After the
+batch, Shoot1 stops and intake/gate hold again. Gate progress counting and recovery remain active.
 
 Pickups run the same intake subsystem forward at 435 RPM, then return it to HOLD.
 Hold captures the encoder target once per transition; repeated commands do not
@@ -82,3 +84,9 @@ Gate speed and direction follow the validated TeleTourney settings through
 (true). Auto feed-progress counting treats negative encoder travel as feeding;
 jam recovery travels in the opposite direction and must regain that travel
 before crediting feed progress.
+
+Gate feeding starts only at the shooting pose, after measured Shoot1 RPM is
+within 150 RPM of the signed 3200-RPM target for 0.25 seconds and applicable tag
+checks pass. Spin-up starts on every shooting approach, including refills and
+backup batches. Pickups and parking keep Shoot1 off. Movement, gate recovery
+and telemetry updates remain nonblocking during spin-up.

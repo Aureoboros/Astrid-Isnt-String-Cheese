@@ -93,6 +93,8 @@ public final class HiveShotController {
   public boolean isTipConfirmed() { return tipConfirmed; }
   public boolean isDone() { return state == State.COMPLETE || state == State.FAILED; }
   public boolean shooterOn() { return state == State.SPIN_UP || state == State.FEED; }
+  /** Auto pre-spins on approach and retains flywheel speed throughout this batch's pulse gaps. */
+  public boolean continuousShooterOn() { return !isDone(); }
   public boolean feederOn() { return state == State.FEED; }
   /** Run with shooter spin-up; during a feed, hold while gate motion is unavailable/recovering. */
   public boolean intakeOn(boolean gateAdvancing) {

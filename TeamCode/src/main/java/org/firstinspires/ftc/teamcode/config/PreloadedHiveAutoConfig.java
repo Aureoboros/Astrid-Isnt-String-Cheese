@@ -34,7 +34,7 @@ public final class PreloadedHiveAutoConfig {
   // Nearest inner corner of the existing nominal Red loading-zone rectangle.
   public static final double RED_PARK_CORNER_X = -61;
   public static final double RED_PARK_CORNER_Y = 48;
-  public static final double SHOOT_RPM = 2900;
+  public static final double SHOOT_RPM = RobotConfig.TeleTourney.SHOOTER_INITIAL_RPM;
   public static final boolean SHOOT_REVERSED = RobotConfig.TeleTourney.SHOOTER_REVERSED;
 
   public static boolean unlimitedDrivingTest() {

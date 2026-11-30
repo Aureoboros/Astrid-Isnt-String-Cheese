@@ -74,7 +74,7 @@ public final class GatedAutoBatchTest {
     assertEquals(0,result.shot.getCompletedPulses());
     assertEquals(0,result.gate.getOutputRpm(),0);
   }
-  @Test public void shooterBelow2900ReadinessNeverStartsGate() {
+  @Test public void shooterBelow3200ReadinessNeverStartsGate() {
     Result result=run(false,false,false,false);
     assertEquals(HiveShotController.State.FAILED,result.shot.getState());
     assertEquals(0,result.shot.getCompletedPulses());
