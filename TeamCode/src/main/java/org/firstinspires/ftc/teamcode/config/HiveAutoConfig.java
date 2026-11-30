@@ -33,7 +33,7 @@ public final class HiveAutoConfig {
   public static final double AUTO_BUDGET_SECONDS = 28;
   public static final double PARK_RESERVE_SECONDS = 7;
 
-  // ---- Limelight position fix in front of own (initially raised) hive cell ----
+  // ---- Limel`ight position fix in front of own (initially raised) hive cell ----
   // After the first approach the robot stops at the first shooting pose, reads the hive tags,
   // corrects its X/Y, then re-drives to the exact shooting pose. Heading stays on the Pinpoint IMU.
   public static final boolean RELOCALIZE_AT_HIVE = true;

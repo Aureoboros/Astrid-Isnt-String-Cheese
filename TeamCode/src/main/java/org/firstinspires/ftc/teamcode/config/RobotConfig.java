@@ -23,6 +23,7 @@ public final class RobotConfig {
     public static final String SHOOTER_1 = "Shoot1";
     public static final String SHOOTER_2 = "Shoot2";
     public static final String SERVO_MOTOR = "servoMotor";
+    public static final String FLOWER_SERVO = "flowerServo";
 
     private Hardware() {}
   }

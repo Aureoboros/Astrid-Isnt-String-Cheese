@@ -53,6 +53,7 @@ public final class RobotHardwareXmlTest {
   @Test public void servoPinpointImuAndCameraMatchCurrentConfiguration() throws Exception {
     Document xml = read();
     port(xml, RobotConfig.Hardware.SERVO_MOTOR, "Control Hub", "ServoFullRange", 0);
+    port(xml, RobotConfig.Hardware.FLOWER_SERVO, "Control Hub", "ServoFullRange", 1);
     port(xml, RobotConfig.Hardware.PINPOINT, "Control Hub", "goBILDAPinpoint", 0);
     assertEquals("goBILDAPinpoint", com.qualcomm.hardware.gobilda.GoBildaPinpointDriver.class
         .getAnnotation(com.qualcomm.robotcore.hardware.configuration.annotations.DeviceProperties.class).xmlTag());
@@ -78,7 +79,7 @@ public final class RobotHardwareXmlTest {
     }
     assertEquals(new HashSet<>(java.util.Arrays.asList("frontRightMotor", "backRightMotor",
         "frontLeftMotor", "backLeftMotor", "intake", "gateMotor", "Shoot1",
-        "servoMotor", "imu", "pinpoint", "limelight")), actual);
+        "servoMotor", "flowerServo", "imu", "pinpoint", "limelight")), actual);
     Element portal = device(xml, "Control Hub Portal");
     assertEquals("(embedded)", portal.getAttribute("serialNumber"));
     assertEquals("173", portal.getAttribute("parentModuleAddress"));
