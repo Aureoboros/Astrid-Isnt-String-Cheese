@@ -83,8 +83,7 @@ public final class HiveRouteMovementSimulationTest {
   }
 
   @Test public void bothUnlimitedDrivingOnlyRoutesFinishAndParkUnderNominalAssumedSpeed() {
-    assertTrue(PreloadedHiveAutoConfig.DRY_RUN);
-    assertFalse(PreloadedHiveAutoConfig.MECHANISMS_ENABLED);
+    // Explicit simulator dry mode remains available independently of deployed live settings.
     HiveRouteMovementSimulator red = new HiveRouteMovementSimulator(Alliance.RED, 100, 360, true,
         PreloadedHiveAutoConfig.autoBudgetSeconds(), PreloadedHiveAutoConfig.legTimeoutSeconds()).run();
     HiveRouteMovementSimulator blue = new HiveRouteMovementSimulator(Alliance.BLUE, 100, 360, true,

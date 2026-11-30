@@ -18,8 +18,8 @@ public final class HiveAutoConfigTest {
     assertFalse(HiveAutoConfig.TIMED_POLLEN_COUNTING_VERIFIED);
   }
 
-  @Test public void conservativeDriveLimitsAndParkingReserveRemainEnabled() {
-    assertEquals(0.35, HiveAutoConfig.MAX_DRIVE_POWER, 0);
+  @Test public void requestedDriveLimitAndLegacyParkingReserveRemainEnabled() {
+    assertEquals(0.70, HiveAutoConfig.MAX_DRIVE_POWER, 0);
     assertEquals(5, HiveAutoConfig.LEG_TIMEOUT_SECONDS, 0);
     assertTrue(HiveAutoConfig.AUTO_BUDGET_SECONDS <= 30);
     assertTrue(HiveAutoConfig.PARK_RESERVE_SECONDS > 0);

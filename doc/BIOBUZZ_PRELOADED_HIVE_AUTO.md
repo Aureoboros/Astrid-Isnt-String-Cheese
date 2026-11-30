@@ -9,13 +9,17 @@ at the displayed start; pressing **Play confirms placement and starts the route*
 No A-button confirmation is required, and A has no effect during INIT in these entries.
 There are no controller commands after Play; Driver Station STOP aborts.
 
-**Current setting: driving-only traversal test.**
-`PreloadedHiveAutoConfig.DRY_RUN = true` disables intake, gate, shooter and camera
-operation. Limelight is not initialized, tags are not detected, and vision position
-correction is skipped. Both routes still drive every approach, garden/flower pickup
-creep and parking segment using Pedro/Pinpoint. Shooting and inventory transitions
-are simulated, with no shooting wait or live pickup dwell. Set `DRY_RUN = false`
-to restore live mechanisms and tag checks; `MECHANISMS_ENABLED` derives from it.
+**Current setting: live autonomous at 70% route drive power.**
+`PreloadedHiveAutoConfig.DRY_RUN = false` enables intake, gate, Shoot1 and Limelight;
+`MECHANISMS_ENABLED` derives from it. Shoot1 runs at **2900 RPM reverse**, with
+**60 RPM forward** gate feeding. Primary shooting retains high-tag and tip checks.
+Both routes use `HiveAutoConfig.MAX_DRIVE_POWER = 0.70`; final pickup creep retains
+its separate **0.15** limit. Movement budgets remain unlimited and existing
+positioning, jam recovery and action-failure handling remain active.
+Set `PreloadedHiveAutoConfig.DRY_RUN = true` to return these modes and the backup
+modes to simulated mechanisms. `HiveAutoConfig.DRY_RUN` applies only to the older
+dual-shooter modes, which remain driving-only. The installed single-shooter/gate
+route checks its own settings independently of legacy commissioning flags.
 
 The current route supplies **eight nectars to each hive side**, in two batches
 of four. The robot starts with four preloads and collects three refills: first

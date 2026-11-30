@@ -3,9 +3,9 @@ package org.firstinspires.ftc.teamcode.config;
 /** Four-batch route settings; shared timing/vision settings remain in HiveAutoConfig. */
 public final class PreloadedHiveAutoConfig {
   private PreloadedHiveAutoConfig() {}
-  // Drive the complete route without camera, intake, gate or shooter operation.
+  // Operator enabled live camera, intake, gate and Shoot1 for primary/backup Red and Blue routes.
   public static final boolean ROUTE_VERIFIED = true;
-  public static final boolean DRY_RUN = true;
+  public static final boolean DRY_RUN = false;
   public static final boolean MECHANISMS_ENABLED = !DRY_RUN;
   // Attempt every stage even after a failed batch/pickup; STOP and positioning faults still abort.
   public static final boolean CONTINUE_AFTER_STAGE_ERRORS = true;
@@ -54,7 +54,18 @@ public final class PreloadedHiveAutoConfig {
 
   public static boolean canRun() {
     if (DRY_RUN) { return ROUTE_VERIFIED && HiveAutoConfig.ROUTE_VERIFIED; }
-    return ROUTE_VERIFIED && HiveAutoConfig.canRun()
+    // This installed single-shooter/gate route does not depend on legacy dual-shooter commissioning.
+    return ROUTE_VERIFIED && HiveAutoConfig.ROUTE_VERIFIED
+        && Double.isFinite(HiveAutoConfig.MAX_DRIVE_POWER) && HiveAutoConfig.MAX_DRIVE_POWER > 0
+        && HiveAutoConfig.MAX_DRIVE_POWER <= 1
+        && Double.isFinite(HiveAutoConfig.PICKUP_DRIVE_POWER) && HiveAutoConfig.PICKUP_DRIVE_POWER > 0
+        && HiveAutoConfig.PICKUP_DRIVE_POWER <= HiveAutoConfig.MAX_DRIVE_POWER
+        && Double.isFinite(HiveAutoConfig.ROBOT_ORIGIN_HEIGHT_INCHES)
+        && Double.isFinite(HiveAutoConfig.LOW_MIN_INCHES) && Double.isFinite(HiveAutoConfig.LOW_MAX_INCHES)
+        && Double.isFinite(HiveAutoConfig.HIGH_MIN_INCHES) && Double.isFinite(HiveAutoConfig.HIGH_MAX_INCHES)
+        && HiveAutoConfig.LOW_MIN_INCHES < HiveAutoConfig.LOW_MAX_INCHES
+        && HiveAutoConfig.LOW_MAX_INCHES < HiveAutoConfig.HIGH_MIN_INCHES
+        && HiveAutoConfig.HIGH_MIN_INCHES < HiveAutoConfig.HIGH_MAX_INCHES
         && Double.isFinite(SHOOT_RPM) && SHOOT_RPM > 0 && SHOOT_RPM <= 6000
         && Double.isFinite(GATE_RPM) && GATE_RPM >= RobotConfig.GateMotor.JAM_MIN_COMMAND_RPM
         && GATE_RPM <= RobotConfig.GateMotor.MAX_RPM

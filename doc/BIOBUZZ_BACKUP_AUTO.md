@@ -26,13 +26,13 @@ map. Approaches use the existing outer corridor, separated garden strafe/turn,
 five-inch garden creep, flower-1 depth adjustment and corner parking. The final
 flower return backs out, turns in the corridor and returns to hive 1.
 
-**Current mode is driving-only:** `PreloadedHiveAutoConfig.DRY_RUN = true`.
-The route drives all segments but simulates shooting/pickups. Intake, gate,
-shooter and camera do not operate. Both backup entries use the same auto drive
-power (35%), PID/localizer tuning, tolerances, unlimited movement budget,
-action-error continuation and frozen-position/STOP checks as the primary autos.
+**Current mode is live:** `PreloadedHiveAutoConfig.DRY_RUN = false`.
+Intake, gate, Shoot1 and camera operate. Both backup entries use the same auto
+route drive power (**70%**), final pickup creep (**15%**), PID/localizer tuning,
+tolerances, unlimited movement budget, action-error continuation and
+frozen-position/STOP checks as the primary autos.
 
-When live mode is enabled, backup shots use fixed four-feed batches at the
+Backup shots use fixed four-feed batches at the
 existing **2900-RPM reverse Shoot1 / 60-RPM forward gate** settings. They wait
 for shooter RPM and robot pose, retain gate jam/feed fault checks, and credit
 feed pulses from gate encoder movement. They do not require a visible high tag

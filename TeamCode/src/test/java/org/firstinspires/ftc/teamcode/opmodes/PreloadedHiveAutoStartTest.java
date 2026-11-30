@@ -8,7 +8,7 @@ import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
 import org.junit.Test;
 
 public final class PreloadedHiveAutoStartTest {
-  @Test public void backupEntriesKeepLockedAlliancesAndSharedDryRunMovementSettings() {
+  @Test public void backupEntriesKeepLockedAlliancesAndSharedLiveMovementSettings() {
     BackupHiveAutoBase blue = new AutoBBackup(), red = new AutoRBackup();
     assertEquals(Alliance.BLUE,blue.initialAlliance());
     assertEquals(Alliance.RED,red.initialAlliance());
@@ -16,7 +16,7 @@ public final class PreloadedHiveAutoStartTest {
       assertFalse(backup.allowAllianceSelection());
       assertFalse(backup.requiresPlacementConfirmation());
       assertTrue(backup.canRunRoute());
-      assertFalse(backup.mechanismsEnabled());
+      assertTrue(backup.mechanismsEnabled());
       assertTrue(backup.usesSingleShooter()); assertTrue(backup.usesGateFeeder());
       assertTrue(backup.continueAfterStageErrors());
       assertEquals(Double.POSITIVE_INFINITY,backup.autoBudgetSeconds(),0);
@@ -26,9 +26,9 @@ public final class PreloadedHiveAutoStartTest {
       assertEquals(5,backup.createRoute(backup.initialAlliance()).stages().size());
     }
   }
-  @Test public void redAndBlueAndLegacyAutoAreDrivingOnlyForTraversalTesting() {
+  @Test public void redAndBlueEnableLiveSingleShooterAndGateWhileLegacyRemainsDrivingOnly() {
     for (BiobuzzHiveAuto auto : new BiobuzzHiveAuto[] {new BluePreloadedHiveAuto(), new RedPreloadedHiveAuto()}) {
-      assertFalse(auto.mechanismsEnabled());
+      assertTrue(auto.mechanismsEnabled());
       assertTrue(auto.usesGateFeeder());
       assertTrue(auto.usesSingleShooter());
       assertTrue(auto.canRunRoute());

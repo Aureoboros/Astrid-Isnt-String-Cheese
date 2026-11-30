@@ -11,7 +11,7 @@ public final class HiveAutoConfig {
   public static final boolean PICKUPS_VERIFIED = false;
   // No counting sensor is configured. Only enable after verifying ONE pollen per pulse and FOUR per pickup.
   public static final boolean TIMED_POLLEN_COUNTING_VERIFIED = false;
-  // Real drivetrain movement; only shooting/pickups are simulated. Keep true for driving only.
+  // Legacy dual-shooter modes only; Red/Blue primary and backup modes use PreloadedHiveAutoConfig.DRY_RUN.
   public static final boolean DRY_RUN = true;
   public static final Feeder FEEDER = Feeder.NONE;
   public static final double FEED_POWER = 0.5;
@@ -28,7 +28,7 @@ public final class HiveAutoConfig {
   public static final double LOW_MAX_INCHES = 39;
   public static final double HIGH_MIN_INCHES = 45;
   public static final double HIGH_MAX_INCHES = 55;
-  public static final double MAX_DRIVE_POWER = 0.35;
+  public static final double MAX_DRIVE_POWER = 0.70;
   public static final double LEG_TIMEOUT_SECONDS = 5;
   public static final double AUTO_BUDGET_SECONDS = 28;
   public static final double PARK_RESERVE_SECONDS = 7;
