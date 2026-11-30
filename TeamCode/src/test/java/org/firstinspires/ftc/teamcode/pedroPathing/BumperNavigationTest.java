@@ -117,4 +117,68 @@ public final class BumperNavigationTest {
       }
     }
   }
+
+  @Test public void savedAllianceRoutesStartFromVariousCurrentLocationsAndHeadings() {
+    for (Alliance alliance : Alliance.values()) {
+      double sign = alliance == Alliance.BLUE ? 1 : -1;
+      for (double[] location : new double[][] {
+          {61,-48,0}, {60,57,90}, {54,24,0}, {24,-58,270},
+          {12.75,40,270}, {29,-42,90}, {29,42,270}, {44,0,180}}) {
+        for (boolean left : new boolean[] {true,false}) {
+          FakeDrive drive = new FakeDrive();
+          drive.pose = new Pose(location[0]*sign,location[1]*sign,
+              Math.toRadians((location[2]+(alliance==Alliance.RED?180:0))%360));
+          Pose initial = drive.pose;
+          BumperNavigation waypointNav = new BumperNavigation(drive,new HiveAutoRoute(alliance),1.5,8);
+          waypointNav.update(left,!left,false,false,true,0);
+          if (waypointNav.isActive()) { assertSame(initial,drive.lastFrom); }
+          double time = 0;
+          while (waypointNav.isActive() && time < 2) {
+            drive.pose=drive.target;
+            waypointNav.update(false,false,false,false,true,time+=.1);
+            if (waypointNav.isActive()) { assertSame(drive.pose,drive.lastFrom); }
+          }
+          assertFalse(waypointNav.isActive());
+          assertEquals(29*sign,drive.pose.getX(),1e-9);
+          assertEquals((left?-42:42)*sign,drive.pose.getY(),1e-9);
+        }
+      }
+    }
+  }
+
+  @Test public void repeatedBumperMovesAfterManualDrivingUseNewPoseAndNewTimeout() {
+    for (Alliance alliance : Alliance.values()) {
+      double sign = alliance==Alliance.BLUE?1:-1;
+      FakeDrive drive = new FakeDrive();
+      BumperNavigation waypointNav = new BumperNavigation(drive,new HiveAutoRoute(alliance),1.5,8);
+      double now=0;
+      for (int move=0;move<4;move++) {
+        drive.pose=new Pose(54*sign,(move%2==0?24:-24)*sign,.3);
+        Pose actual=drive.pose;
+        boolean left=move%2==0;
+        waypointNav.update(false,false,true,false,true,now+=10); // Manual movement between requests.
+        waypointNav.update(left,!left,false,false,true,now+=.1);
+        assertTrue(waypointNav.isActive());
+        assertSame(actual,drive.lastFrom);
+        for (int leg=0;waypointNav.isActive()&&leg<10;leg++) {
+          drive.pose=drive.target;
+          waypointNav.update(false,false,false,false,true,now+=.1);
+        }
+        assertFalse(waypointNav.isActive());
+        assertEquals("ARRIVED",waypointNav.getStatus());
+        assertEquals((left?-42:42)*sign,drive.pose.getY(),1e-9);
+      }
+    }
+  }
+
+  @Test public void aRouteCanRestartFromCurrentPoseAfterTimeout() {
+    io.pose=new Pose(60,57,Math.PI/2);
+    BumperNavigation waypointNav=new BumperNavigation(io,new HiveAutoRoute(Alliance.BLUE),1.5,8);
+    waypointNav.update(true,false,false,false,true,0);
+    waypointNav.update(false,false,false,false,true,8);
+    assertFalse(waypointNav.isActive()); assertEquals("TIMED OUT",waypointNav.getStatus());
+    io.pose=new Pose(54,24,.7);
+    waypointNav.update(false,true,false,false,true,20);
+    assertTrue(waypointNav.isActive()); assertSame(io.pose,io.lastFrom);
+  }
 }

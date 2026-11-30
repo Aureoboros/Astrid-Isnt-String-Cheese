@@ -66,6 +66,20 @@ to the Red/Blue autonomous routines. Invalid poses or Pinpoint faults stop navig
 The route uses straight segments and nominal corridor clearance; it does not
 detect obstacles or guarantee clearance from other robots.
 
+Bumpers can be reused after manual driving, a completed move, or a cancelled/
+timed-out move. Each new press captures current Pinpoint pose and starts a fresh
+route and timeout; neither mode requires returning physically to parking first.
+However, the current planned route visits the park approach when starting elsewhere,
+and the total eight-second limit can interrupt a long route, especially at the
+70% TeleTourney cap. Release the bumper before pressing again and release the
+sticks/triggers to start. A different bumper pressed while a route is active does
+not retarget it; cancel with manual input, release, then press the desired bumper.
+
+Controller tests cover both alliance routes from parking, garden, flowers, hive
+shooting positions and the outer corridor, plus repeated requests after manual
+driving and timeout recovery. These tests use ideal pose feedback rather than
+physical movement. Both tournament entries share this implementation.
+
 Navigation requires **Field frame known = true**. TeleOpTourney starts from its
 selected alliance/saved field pose. TeleTourney now automatically takes the saved
 autonomous end pose and alliance, so bumpers work immediately after Red/Blue auto
@@ -112,7 +126,7 @@ reset and a Pinpoint fault also clear the heading target.
 
 Telemetry shows **Strafe heading hold**, **Heading target / error**, and **Heading
 correction**. Correction is normalized Pedro CCW turn before the entry's overall
-drive power cap. At TeleTourney's 35% cap, a 0.30 heading correction is limited
+drive power cap. At TeleTourney's 70% cap, a 0.30 heading correction is limited
 along with the rest of the drive command.
 
 Tune `RobotConfig.TeleTourney.STRAFE_HEADING_*`: enabled=true, P=0.03, I=0.001,
@@ -164,7 +178,7 @@ stationary tag corrections described below.
 | Setting | TeleTourney | TeleOpTourney |
 | --- | --- | --- |
 | Intake at Play | HOLD | RUN (retains imported default) |
-| Drive/push recovery cap | 35% | 100% (retains imported manual cap) |
+| Drive/push recovery cap | 70% | 100% (retains imported manual cap) |
 | Initial pose | Saved auto end pose/alliance; otherwise local (0,0,0) | Saved autonomous end pose or selected Red/Blue start |
 
 TeleOpTourney INIT D-pad left/right selects Red/Blue, down uses the alliance

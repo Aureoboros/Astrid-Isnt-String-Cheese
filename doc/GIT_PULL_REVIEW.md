@@ -1,5 +1,23 @@
 # Git pull review (historical snapshot)
 
+## Latest review: November 29, e907512 against efb2008
+
+Only the TeleTourney drive/navigation loop changed. Manual drive and push
+recovery now update before a new bumper path starts; manual updates remain
+disabled while bumper navigation is active. When navigation ends or cancels,
+manual control resumes in that same loop. Navigation still updates Pinpoint,
+uses the measured pose, and checks driver/A cancellation and positioning faults.
+No functional regression was found in this change; no source fix was needed.
+
+Saved auto pose/alliance handoff, 35% TeleTourney drive cap, bumper targets,
+heading hold/push recovery, turret tracking/limits, mechanism controls/HOLD/jam
+recovery, and Red/Blue dry-run routes are unchanged from before the pull.
+The garden remains three inches short: Blue (60,57), Red (−60,−57).
+
+Validation: Android debug assembly and **396 unit tests passed**, including
+auto route simulations, handoff selection, bumper navigation/cancellation,
+heading hold and mechanism tests. Hardware behavior was not exercised.
+
 ## Latest review: November 28, merge 674476b against 6d4eca9
 
 The pull preserved the four-batch Red/Blue autonomous route: driving-only
