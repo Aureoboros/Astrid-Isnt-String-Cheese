@@ -97,6 +97,17 @@ public final class ImagePanTracker {
     status = "HOLD: centered; tracking OFF";
   }
 
+  /** Absolute manual preset, held until tracking is explicitly resumed. */
+  public void holdPosition(double requested, double now, double timestamp) {
+    if (!started || !Double.isFinite(requested)) { return; }
+    tracking = false;
+    resetStability();
+    selector.clear();
+    targetTx = Double.NaN;
+    move(requested, now, timestamp);
+    status = "HOLD: manual preset; tracking OFF";
+  }
+
   /** Small manual direction-check steps are allowed only with tracking OFF. */
   public void nudge(double step, double now, double timestamp) {
     if (!started || tracking || !Double.isFinite(step)) { return; }

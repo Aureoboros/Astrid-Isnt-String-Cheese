@@ -109,6 +109,7 @@ public class TeleTourney extends LinearOpMode {
           mechanisms.isGateReversed() ? "REVERSE" : "FORWARD");
       telemetry.addLine("D-pad left/right: turret pan left/right | Release: automatic tag tracking");
       telemetry.addLine("Bumpers: hive waypoint navigation (Blue L: 29,-42; R: 29,42; Red mirrored)");
+      telemetry.addLine("Turret presets: left bumper 0.24 | right bumper 0.16 | D-pad clears preset");
       telemetry.addLine("Known field pose required | Any stick/trigger input cancels");
       telemetry.addLine("A reset requires a mapped tag and neutral drive");
       telemetry.addLine("Camera pan: horizontal image tracking; robot-space poses need calibration");
@@ -164,6 +165,7 @@ public class TeleTourney extends LinearOpMode {
         previousLoopNanos = loopNanos;
         DriveCommand command = DualGamepadDriveControls.read(gamepad1, gamepad2);
         mechanisms.update(gamepad1, gamepad2);
+        pan.requestPreset(mechanisms.getTurretPresetRequested());
        
 boolean wasBumperNavActive = bumperNavigation.isActive();
 
@@ -246,6 +248,7 @@ boolean bumperNavActive = bumperNavigation.isActive();
                   && nowSeconds - tagMeasureStartedSeconds < RobotConfig.TeleTourney.TAG_RELOCALIZE_MEASURE_TIMEOUT_SECONDS
                   && aprilTags.isConnected()
                   && !command.isActive() && !mechanisms.isGateEnabled() && !pushTuna.isRecovering()
+                  && !pan.isPresetHolding()
                   && !mechanisms.isTurretLeftRequested() && !mechanisms.isTurretRightRequested()
                   && pinpoint.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY);
           TagPoseCorrector.Result tagResult = tagCorrector.getResult();
@@ -266,6 +269,7 @@ boolean bumperNavActive = bumperNavigation.isActive();
             boolean interrupted = command.isActive() || mechanisms.isTurretLeftRequested()
                 || mechanisms.isTurretRightRequested() || mechanisms.isGateEnabled()
                 || resetBusy || bumperNavActive || pushTuna.isRecovering() || !aprilTags.isConnected()
+                || pan.isPresetHolding()
                 || pinpoint.getDeviceStatus() != GoBildaPinpointDriver.DeviceStatus.READY;
             if (enough || timedOut || interrupted) {
               pan.endFieldPoseMeasurement(); // Resumes automatic tag tracking.
@@ -275,6 +279,7 @@ boolean bumperNavActive = bumperNavigation.isActive();
                   : RobotConfig.TeleTourney.TAG_RELOCALIZE_INTERVAL_SECONDS);
             }
           } else if (!resetBusy && !bumperNavActive && !command.isActive() && !mechanisms.isGateEnabled()
+              && !pan.isPresetHolding()
               && !mechanisms.isTurretLeftRequested() && !mechanisms.isTurretRightRequested()
               && !pushTuna.isRecovering()
               && pinpoint.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY
@@ -314,7 +319,8 @@ boolean bumperNavActive = bumperNavigation.isActive();
             telemetry.addData("Heading correction", "%.3f (Pedro CCW, before drive power cap)",
                 pushTuna.getStrafeHeadingCorrection());
           }
-          telemetry.addData("Camera control", pan.isManualPan() ? "MANUAL: D-pad pan"
+          telemetry.addData("Camera control", pan.isPresetHolding() ? "HOLD: bumper preset"
+              : pan.isManualPan() ? "MANUAL: D-pad pan"
               : pan.isTracking() ? "AUTO: tag tracking" : "HOLD");
           telemetry.addData("Intake", "%s / %s", intake.isEnabled() ? "RUN" : "HOLD", intake.getDirection());
           telemetry.addData("Intake target / actual RPM", "%.0f / %.0f (signed)",

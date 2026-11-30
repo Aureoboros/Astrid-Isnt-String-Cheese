@@ -26,6 +26,8 @@ public final class LimelightPanController implements AutoCloseable {
   private Future<?> pending;
   private boolean started, tracking = true, waitingForFrame, fault, centerRequested;
   private boolean manualPan;
+  private double presetPosition = Double.NaN;
+  private boolean presetPending;
   private boolean measuringFieldPose, restoreTracking, measurementFailed;
   private double position = CameraPanConfig.START_POSITION;
   private double lastMove = Double.NEGATIVE_INFINITY;
@@ -154,6 +156,7 @@ public final class LimelightPanController implements AutoCloseable {
       tags.attachPanGate(gate);
     }
     setTrackingEnabled(restoreTracking);
+    if (isPresetHolding()) { presetPending = true; }
   }
 
   public void toggleTracking() { setTrackingEnabled(!tracking); }
@@ -167,7 +170,20 @@ public final class LimelightPanController implements AutoCloseable {
     if (selector != null) { selector.setIdRange(minId, maxId); }
     if (imageAim != null) { imageAim.setTargetIdRange(minId, maxId); }
   }
-  public void requestCenter() { if (!fault) { centerRequested = true; } }
+  public void requestCenter() {
+    if (!fault) { presetPosition = Double.NaN; presetPending = false; centerRequested = true; }
+  }
+
+  /** Queue a bounded preset for the control loop; field measurement temporarily takes priority. */
+  public void requestPreset(double requested) {
+    if (!started || fault || !Double.isFinite(requested)) { return; }
+    presetPosition = Math.max(CameraPanConfig.MIN_POSITION, Math.min(CameraPanConfig.MAX_POSITION, requested));
+    presetPending = true;
+    centerRequested = measuringFieldPose && imageAim == null;
+    setTrackingEnabled(false);
+    if (measuringFieldPose) { restoreTracking = false; }
+  }
+  public boolean isPresetHolding() { return Double.isFinite(presetPosition); }
 
   /** Nonblocking: hardware commands occur only here/start; network calls occur only on worker. */
   public void update() {
@@ -178,6 +194,10 @@ public final class LimelightPanController implements AutoCloseable {
   public void update(boolean manualLeft, boolean manualRight) {
     if (!started || fault) { return; }
     manualPan = manualLeft || manualRight;
+    if (manualPan && !measuringFieldPose && isPresetHolding()) {
+      presetPosition = Double.NaN; presetPending = false;
+      setTrackingEnabled(true);
+    }
     if (imageAim != null) {
       if (measuringFieldPose) {
         if (pending != null) {
@@ -197,7 +217,10 @@ public final class LimelightPanController implements AutoCloseable {
         return;
       }
       double before = imageAim.getPosition();
-      if (centerRequested) {
+      if (presetPending) {
+        imageAim.holdPosition(presetPosition, now(), tags.getAimFrameTimestamp());
+        presetPending = false;
+      } else if (centerRequested) {
         centerRequested = false;
         imageAim.center(now(), tags.getAimFrameTimestamp());
         // Preserve existing center semantics: tracking resumes unless explicitly disabled.
@@ -230,6 +253,11 @@ public final class LimelightPanController implements AutoCloseable {
       centerRequested = false;
       selector.clear();
       move(CameraPanConfig.CENTER_POSITION);
+      return;
+    }
+    if (!measuringFieldPose && presetPending) {
+      presetPending = false;
+      move(presetPosition);
       return;
     }
     if (manualPan) {
@@ -281,6 +309,9 @@ public final class LimelightPanController implements AutoCloseable {
   }
 
   public String getStatus() {
+    if (started && !fault && !measuringFieldPose && isPresetHolding()) {
+      return String.format("HOLD: bumper preset %.2f%s", presetPosition, presetPending ? " (queued)" : "");
+    }
     return started && imageAim != null && !measuringFieldPose
         ? "IMAGE ONLY: " + imageAim.getStatus() + "; robot poses WITHHELD" : status;
   }

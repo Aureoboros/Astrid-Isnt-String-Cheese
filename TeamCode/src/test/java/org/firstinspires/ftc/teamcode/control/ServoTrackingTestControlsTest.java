@@ -105,4 +105,22 @@ public final class ServoTrackingTestControlsTest {
     for (int i = 0; i < 70; i++) { manual(false, true, 16 + i * 0.2); }
     assertEquals(0.05, aim.getPosition(), 0);
   }
+  @Test public void absolutePresetHoldsAgainstTagErrorsUntilTrackingResumes() {
+    start();
+    aim.holdPosition(.24, .1, 2);
+    auto(30, 1); auto(30, 2);
+    assertEquals(.24, aim.getPosition(), 0); assertFalse(aim.isTracking());
+    aim.holdPosition(.16, 2.1, 4);
+    auto(-30, 3); assertEquals(.16, aim.getPosition(), 0);
+    aim.toggleTracking(); auto(-30, 4); auto(-30, 5);
+    assertTrue(aim.getPosition() > .16);
+  }
+  @Test public void presetsRequirePlayAndRespectConfiguredTravel() {
+    aim.holdPosition(.24, 0, 1);
+    assertTrue(Double.isNaN(aim.getPosition()));
+    start();
+    aim.holdPosition(1, 1, 2); assertEquals(.35, aim.getPosition(), 0);
+    aim.holdPosition(-1, 2, 3); assertEquals(.05, aim.getPosition(), 0);
+    aim.holdPosition(Double.NaN, 3, 4); assertEquals(.05, aim.getPosition(), 0);
+  }
 }

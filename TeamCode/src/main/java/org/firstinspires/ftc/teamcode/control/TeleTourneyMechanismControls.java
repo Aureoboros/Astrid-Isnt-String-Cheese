@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.control;
 
 import com.qualcomm.robotcore.hardware.Gamepad;
 import org.firstinspires.ftc.teamcode.config.RobotConfig;
+import org.firstinspires.ftc.teamcode.config.CameraPanConfig;
 
 /** Shared tournament map: Y intake, X gate, B reverse intake, A pose reset, Back shooter. */
 public class TeleTourneyMechanismControls {
@@ -11,6 +12,8 @@ public class TeleTourneyMechanismControls {
   private boolean previousY, previousX, previousB, previousA, previousBack;
   private boolean previousUp, previousDown;
   private boolean turretLeft, turretRight;
+  private boolean previousLeftBumper, previousRightBumper;
+  private double turretPresetRequested = Double.NaN;
   private final double gateRpm = clamp(RobotConfig.TeleTourney.GATE_RPM, RobotConfig.GateMotor.MAX_RPM);
   private double shooterRpm = clamp(RobotConfig.TeleTourney.SHOOTER_INITIAL_RPM, 6000);
 
@@ -24,6 +27,15 @@ public class TeleTourneyMechanismControls {
     boolean up = first.dpad_up || second.dpad_up, down = first.dpad_down || second.dpad_down;
     turretLeft = first.dpad_left || second.dpad_left;
     turretRight = first.dpad_right || second.dpad_right;
+    boolean leftBumper = first.left_bumper || second.left_bumper;
+    boolean rightBumper = first.right_bumper || second.right_bumper;
+    turretPresetRequested = Double.NaN;
+    if (leftBumper && !rightBumper && !previousLeftBumper) {
+      turretPresetRequested = CameraPanConfig.LEFT_BUMPER_POSITION;
+    } else if (rightBumper && !leftBumper && !previousRightBumper) {
+      turretPresetRequested = CameraPanConfig.RIGHT_BUMPER_POSITION;
+    }
+    previousLeftBumper = leftBumper; previousRightBumper = rightBumper;
     if (y && !previousY) { intakeEnabled = !intakeEnabled; }
     if (x && !previousX) { gateEnabled = !gateEnabled; }
     if (b && !previousB) { intakeReversed = !intakeReversed; }
@@ -46,5 +58,6 @@ public class TeleTourneyMechanismControls {
   public double getGateRpm() { return gateRpm; }
   public boolean isTurretLeftRequested() { return turretLeft; }
   public boolean isTurretRightRequested() { return turretRight; }
+  public double getTurretPresetRequested() { return turretPresetRequested; }
   private static double clamp(double rpm, double max) { return Math.max(0, Math.min(max, rpm)); }
 }

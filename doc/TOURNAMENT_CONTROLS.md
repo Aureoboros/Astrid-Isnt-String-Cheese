@@ -196,3 +196,17 @@ The shared runtime implementation is `opmodes/TeleTourney.java`;
 
 Rebuild and install the APK to use these source changes on the robot. Hardware
 motion, tag-map accuracy and the center mounting measurement need on-robot checking.
+
+## Bumper turret presets
+
+In both TeleTourney and TeleOpTourney, a fresh left bumper press selects turret
+position **0.24**, and a fresh right bumper press selects **0.16**. Either gamepad
+works. Existing hive navigation also receives the bumper inputs. Opposing bumpers
+do not select a preset; release and press again. The turret holds the selected
+position after release, with automatic tracking paused. D-pad panning clears the
+preset; releasing the D-pad resumes tracking. A absolute field pose reset centers
+the camera temporarily, then restores the selected preset. Periodic idle pose
+measurements do not interrupt preset holding. Presets remain bounded to 0.10–0.30.
+
+Edit `CameraPanConfig.LEFT_BUMPER_POSITION` and `RIGHT_BUMPER_POSITION` to change
+these positions.
