@@ -164,14 +164,38 @@ public class TeleTourney extends LinearOpMode {
         previousLoopNanos = loopNanos;
         DriveCommand command = DualGamepadDriveControls.read(gamepad1, gamepad2);
         mechanisms.update(gamepad1, gamepad2);
-        bumperNavigation.update(gamepad1.left_bumper || gamepad2.left_bumper,
-            gamepad1.right_bumper || gamepad2.right_bumper, command.isActive(),
-            poseReset.isActive() || mechanisms.isOdometryResetRequested(), fieldFrameKnown, loopNanos / 1e9);
-        boolean bumperNavActive = bumperNavigation.isActive();
-        if (!bumperNavActive) {
-          // Includes the cancellation loop: driver input immediately replaces autonomous motion.
-          pushTuna.update(command.getDrive(), -command.getStrafe(), -command.getRotate());
-        }
+       
+boolean wasBumperNavActive = bumperNavigation.isActive();
+
+// Update manual driving and odometry BEFORE starting a new navigation path.
+if (!wasBumperNavActive) {
+    pushTuna.update(
+        command.getDrive(),
+        -command.getStrafe(),
+        -command.getRotate()
+    );
+}
+
+// Now navigation reads the latest available Pinpoint position.
+bumperNavigation.update(
+    gamepad1.left_bumper || gamepad2.left_bumper,
+    gamepad1.right_bumper || gamepad2.right_bumper,
+    command.isActive(),
+    poseReset.isActive() || mechanisms.isOdometryResetRequested(),
+    fieldFrameKnown,
+    loopNanos / 1e9
+);
+
+// If navigation was cancelled by driver input, immediately return control.
+if (wasBumperNavActive && !bumperNavigation.isActive()) {
+    pushTuna.update(
+        command.getDrive(),
+        -command.getStrafe(),
+        -command.getRotate()
+    );
+}
+
+boolean bumperNavActive = bumperNavigation.isActive();
 
         aprilTags.update();
         intake.setState(mechanisms.isIntakeEnabled(), mechanisms.isIntakeReversed()
