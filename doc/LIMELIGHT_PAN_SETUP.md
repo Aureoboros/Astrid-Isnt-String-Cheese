@@ -8,8 +8,8 @@ field position/heading from mapped Limelight data at the known centered mount.
 Horizontal image-only tracking is enabled in `config/CameraPanConfig.java` with
 `IMAGE_ONLY_ENABLED = true`. The operator confirmed increasing servo position
 turns the camera **left**, so `TX_TO_POSITION_SIGN = -1`: a tag to the right
-(positive image `tx`) decreases servo position. MIN is **0.05**, CENTER/START
-**0.2**, and MAX **0.35**, with verified travel. Tracking starts after Play in
+(positive image `tx`) decreases servo position. MIN is **0.10**, CENTER/START
+**0.2**, and MAX **0.30**, with verified travel. Tracking starts after Play in
 TeleTourney and Test: Limelight. TeleTourney updates driving and camera tracking
 on every control-loop iteration, including while sticks/triggers are held.
 Telemetry formatting and extra hardware reads run at 10 Hz to reduce control-loop
@@ -74,7 +74,7 @@ checks do not measure the physical servo speed or camera latency.
    `TRAVEL_VERIFIED = true` only after verifying them; leave `ENABLED = false`.
 2. Run **Test: Servo Motor**. The first B press enables manual positioning at **0.2**;
    press Play first; there is no movement during INIT. D-pad left/right decreases/
-   increases position by **0.005** per fresh press, clamped to **0.05–0.35**. A
+   increases position by **0.005** per fresh press, clamped to **0.10–0.30**. A
    requests center (**0.2**), and B again disables further movement while holding position.
    Re-enabling holds the last position; it does not reset to 0.2 each time.
    These are increasing/decreasing servo positions, not guaranteed physical left/right.

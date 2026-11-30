@@ -21,7 +21,7 @@ The gate starts in HOLD at Play with 40 RPM reverse selected. Its existing jam
 recovery remains active while feeding. Selected speeds survive mechanism toggles. Motors remain unpowered during INIT and stop on Driver Station STOP.
 Automatic camera tracking runs alongside driving and mechanism controls. Manual
 D-pad panning takes priority while held; opposing left/right inputs hold position.
-Travel stays within 0.05–0.35, with 0.005 steps every 0.1 seconds. Tournament
+Travel stays within 0.10–0.30, with 0.005 steps every 0.1 seconds. Tournament
 gate feeding is fixed at 40 RPM (`RobotConfig.TeleTourney.GATE_RPM`).
 
 Intake running speed defaults to **435 RPM** in both tournament entries and

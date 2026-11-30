@@ -11,9 +11,9 @@ public final class CameraPanConfig {
   public static final boolean TRAVEL_VERIFIED = true;
   public static final boolean GEOMETRY_VERIFIED = false;
   // Operator-specified travel limits for the isolated manual servo test.
-  public static final double MIN_POSITION = 0.05;
+  public static final double MIN_POSITION = 0.1;
   public static final double CENTER_POSITION = 0.2;
-  public static final double MAX_POSITION = 0.35;
+  public static final double MAX_POSITION = 0.3;
   public static final double START_POSITION = 0.2;
   // Enter yaw values measured/calibrated in the Limelight UI at these three positions.
   public static final double YAW_AT_MIN_DEGREES = Double.NaN;

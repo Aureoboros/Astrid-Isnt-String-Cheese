@@ -26,9 +26,9 @@ public final class ServoMotorSubsystemTest {
           return null;
         });
     assertTrue(CameraPanConfig.travelReady());
-    assertEquals(0.05, CameraPanConfig.MIN_POSITION, 0.0);
+    assertEquals(0.1, CameraPanConfig.MIN_POSITION, 0.0);
     assertEquals(0.2, CameraPanConfig.CENTER_POSITION, 0.0);
-    assertEquals(0.35, CameraPanConfig.MAX_POSITION, 0.0);
+    assertEquals(0.3, CameraPanConfig.MAX_POSITION, 0.0);
     assertEquals(0.2, CameraPanConfig.START_POSITION, 0.0);
     ServoMotorSubsystem servo = new ServoMotorSubsystem(device, CameraPanConfig.travelReady(),
         CameraPanConfig.MIN_POSITION, CameraPanConfig.CENTER_POSITION, CameraPanConfig.MAX_POSITION,
@@ -37,11 +37,11 @@ public final class ServoMotorSubsystemTest {
     assertTrue(Double.isNaN(servo.getPosition()));
     servo.toggleEnabled();
     servo.nudge(10); servo.nudge(-10); servo.center(); servo.stop(); servo.nudge(10);
-    assertEquals(java.util.Arrays.asList(0.2, 0.35, 0.05, 0.2), commands);
+    assertEquals(java.util.Arrays.asList(0.2, 0.3, 0.1, 0.2), commands);
     assertFalse(servo.isEnabled());
     servo.toggleEnabled();
     assertEquals(0.2, servo.getPosition(), 0);
-    assertEquals(java.util.Arrays.asList(0.2, 0.35, 0.05, 0.2, 0.2), commands);
+    assertEquals(java.util.Arrays.asList(0.2, 0.3, 0.1, 0.2, 0.2), commands);
   }
 
   @Test public void invalidStartPositionBlocksAllServoMovement() {
