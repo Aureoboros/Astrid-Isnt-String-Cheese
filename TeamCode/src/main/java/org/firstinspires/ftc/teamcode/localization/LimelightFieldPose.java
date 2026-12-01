@@ -7,6 +7,33 @@ import com.google.gson.JsonArray;
 public final class LimelightFieldPose {
   private LimelightFieldPose() {}
 
+  /** Explain rejection separately from visible aiming tags; never invent an absolute field pose. */
+  public static String describeFrame(JsonObject frame) {
+    try {
+      if (!frame.has("botpose_tagcount")) { return "Missing botpose_tagcount"; }
+      int count = frame.get("botpose_tagcount").getAsInt();
+      if (count < 1) { return "No mapped tags: check uploaded field map and detected IDs"; }
+      JsonArray pose = frame.getAsJsonArray("botpose");
+      if (pose == null || pose.size() != 6) { return "Missing/malformed botpose (requires 6 values)"; }
+      double[] p = new double[6];
+      for (int i=0; i<6; i++) {
+        p[i] = pose.get(i).getAsDouble();
+        if (!Double.isFinite(p[i])) { return "Nonfinite botpose value"; }
+      }
+      if (Math.abs(p[2]) > .1524) {
+        return String.format(java.util.Locale.US, "Robot Z %.1f in exceeds 6 in: check field map/camera mount", p[2]/.0254);
+      }
+      if (Math.abs(p[3]) > 15 || Math.abs(p[4]) > 15) {
+        return String.format(java.util.Locale.US, "Robot roll/pitch %.1f/%.1f deg exceeds 15 deg: check map/mount", p[3], p[4]);
+      }
+      if (Math.abs(p[0]/.0254) > 72 || Math.abs(p[1]/.0254) > 72) {
+        return String.format(java.util.Locale.US, "Field X/Y %.1f/%.1f in outside +/-72: check map origin/axes", p[0]/.0254, p[1]/.0254);
+      }
+      return String.format(java.util.Locale.US, "Valid raw field pose: X %.1f Y %.1f in, heading %.1f deg, %d mapped tags",
+          p[0]/.0254, p[1]/.0254, p[5], count);
+    } catch (RuntimeException malformed) { return "Malformed field pose JSON"; }
+  }
+
   /** Reject missing/malformed arrays rather than accepting SDK fallback zeros as the origin. */
   public static PoseEstimate fromFrame(JsonObject frame) {
     try {

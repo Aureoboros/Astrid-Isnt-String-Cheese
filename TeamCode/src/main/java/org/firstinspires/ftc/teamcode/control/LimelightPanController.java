@@ -33,6 +33,7 @@ public final class LimelightPanController implements AutoCloseable {
   private double lastMove = Double.NEGATIVE_INFINITY;
   private double lastAimTimestamp = Double.NaN;
   private String status;
+  private String lastFieldMeasurementStatus = "Not requested";
 
   public LimelightPanController(HardwareMap hardwareMap, AprilTagTracker tags) {
     this.tags = tags;
@@ -135,8 +136,8 @@ public final class LimelightPanController implements AutoCloseable {
       });
       return true;
     } catch (IllegalArgumentException invalid) {
-      endFieldPoseMeasurement();
       status = "No field pose: " + invalid.getMessage();
+      endFieldPoseMeasurement();
       return false;
     }
   }
@@ -148,6 +149,7 @@ public final class LimelightPanController implements AutoCloseable {
 
   public void endFieldPoseMeasurement() {
     if (!measuringFieldPose) { return; }
+    lastFieldMeasurementStatus = status;
     measuringFieldPose = false;
     if (imageAim != null) {
       if (pending != null) { pending.cancel(true); pending = null; }
@@ -184,6 +186,9 @@ public final class LimelightPanController implements AutoCloseable {
     if (measuringFieldPose) { restoreTracking = false; }
   }
   public boolean isPresetHolding() { return Double.isFinite(presetPosition); }
+  public String getFieldPoseMeasurementStatus() {
+    return measuringFieldPose ? status : lastFieldMeasurementStatus;
+  }
 
   /** Nonblocking: hardware commands occur only here/start; network calls occur only on worker. */
   public void update() {

@@ -24,6 +24,7 @@ public final class AprilTagTracker {
   private double resultTimestamp = Double.NaN;
   private PoseEstimate fieldPose;
   private int mappedTagCount;
+  private String fieldPoseStatus = "No Limelight frame yet";
   private final boolean pipelineSwitchSucceeded;
   private final String idFilterStatus;
 
@@ -56,6 +57,7 @@ public final class AprilTagTracker {
     frameMount = null;
     resultTimestamp = Double.NaN;
     fieldPose = null; mappedTagCount = 0;
+    fieldPoseStatus = "Limelight stopped";
   }
 
   public void update() {
@@ -68,6 +70,7 @@ public final class AprilTagTracker {
       frameMount = null;
       resultTimestamp = Double.NaN;
       fieldPose = null; mappedTagCount = 0;
+      fieldPoseStatus = "No valid fresh Limelight frame";
       return;
     }
 
@@ -78,7 +81,10 @@ public final class AprilTagTracker {
       JsonObject frame = new JsonParser().parse(result.toString()).getAsJsonObject();
       frameMount = CameraMountPose.fromFrame(frame);
       fieldPose = LimelightFieldPose.fromFrame(frame);
-    } catch (RuntimeException malformed) { frameMount = null; }
+      fieldPoseStatus = LimelightFieldPose.describeFrame(frame);
+    } catch (RuntimeException malformed) {
+      frameMount = null; fieldPoseStatus = "Malformed Limelight frame JSON";
+    }
     for (LLResultTypes.FiducialResult fiducial : result.getFiducialResults()) {
       if (Double.isFinite(fiducial.getTargetXDegrees())) {
         currentAimTargets.add(new AprilTagAim(fiducial.getFiducialId(), fiducial.getTargetXDegrees()));
@@ -110,6 +116,7 @@ public final class AprilTagTracker {
   public double getAimFrameTimestamp() { return resultTimestamp; }
   public List<AprilTagAim> getAimTargets() { return aimTargets; }
   public int getMappedTagCount() { return mappedTagCount; }
+  public String getFieldPoseStatus() { return fieldPoseStatus; }
   public PoseEstimate getFieldPose() { return isRobotPoseReady() ? fieldPose : null; }
   public void attachPanGate(PanPoseGate gate) { panGate = gate; }
   public boolean isRobotPoseReady() {

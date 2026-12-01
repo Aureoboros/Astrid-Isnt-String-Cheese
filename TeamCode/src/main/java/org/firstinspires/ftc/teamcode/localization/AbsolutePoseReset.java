@@ -34,7 +34,7 @@ public final class AbsolutePoseReset {
       double timestamp, PoseEstimate odometry, PoseEstimate fieldPose) {
     if (!active) { return; }
     if (!Double.isFinite(now) || now - startedAt >= timeout) {
-      active = false; status = "No reset: fresh, stable mapped pose unavailable"; return;
+      active = false; status = "No reset: timed out; last condition: " + status; return;
     }
     if (!connected) { status = "Waiting: Limelight disconnected"; return; }
     if (driverActive) { offsets.clear(); status = "Release drive controls to reset pose"; return; }

@@ -210,3 +210,23 @@ measurements do not interrupt preset holding. Presets remain bounded to 0.10–0
 
 Edit `CameraPanConfig.LEFT_BUMPER_POSITION` and `RIGHT_BUMPER_POSITION` to change
 these positions.
+
+## A reset sees tags but field frame remains unknown
+
+Aiming detections are independent of absolute field localization. Check the
+following telemetry after pressing A with neutral drive controls:
+
+- **Mapped tags for field pose**: if zero, check the uploaded Limelight field map
+  and confirm the visible IDs exist at the correct field locations.
+- **Limelight field pose data**: explains missing/malformed map output, rejected
+  robot height/tilt, or field coordinates outside +/-72 inches. A valid raw pose
+  still must pass the centered-camera gate and stable-frame reset checks.
+- **Camera field measurement**: preserves mount configuration failure or the
+  centering/settling condition even after the reset ends.
+- **A reset frames**: needs five distinct consistent frames; repeating one frame
+  does not count. **A: absolute pose reset** preserves the last wait condition
+  when the four-second deadline expires.
+
+Field frame becomes known only after the absolute correction is applied. Seeing
+three tags does not substitute for valid field coordinates. The diagnostics do
+not relax map, camera, position or stability checks.

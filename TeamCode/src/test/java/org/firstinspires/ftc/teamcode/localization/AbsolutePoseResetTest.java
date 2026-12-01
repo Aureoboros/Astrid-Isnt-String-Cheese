@@ -64,4 +64,12 @@ public final class AbsolutePoseResetTest {
     reset.begin(0); for(int i=1;i<=5;i++) sample(i,pose(0,0,0),pose(20,0,0));
     reset.unavailable("disconnected"); assertNull(reset.takeCorrection()); assertFalse(reset.isActive());
   }
+  @Test public void timeoutPreservesLastBlockerInsteadOfHidingMissingMappedPose() {
+    reset.begin(0);
+    reset.update(.1, true, true, false, 1, pose(0,0,0), null);
+    reset.update(4, true, true, false, 2, pose(0,0,0), null);
+    assertFalse(reset.isActive()); assertNull(reset.takeCorrection());
+    assertTrue(reset.getStatus().contains("timed out"));
+    assertTrue(reset.getStatus().contains("valid mapped field pose"));
+  }
 }

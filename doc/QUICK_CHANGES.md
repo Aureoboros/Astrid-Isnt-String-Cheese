@@ -63,6 +63,19 @@ the custom XML profile keeps Expansion motor port 2. See [Shooter setup](SHOOTER
 
 ## Servo and Limelight geometry
 
+Supplied BIOBUZZ hive-flat map:
+[BIOBUZZ_HiveFlat_Combined.fmap](../config/limelight/BIOBUZZ_HiveFlat_Combined.fmap)
+merges Red IDs 30–37 and Blue IDs 38–45, preserving all source tag transforms and
+correcting field dimensions to 12 × 12 feet. Rebuild with
+`python3 tools/field_map/combine_fmaps.py --overwrite`; confirm the source coordinate
+frame and physical hive state before using A to reset position.
+
+Custom Limelight AprilTag map: enter verified tag-center positions/orientations in
+[biobuzz_tag_measurements.csv](../config/limelight/biobuzz_tag_measurements.csv), then run
+`python3 tools/field_map/build_fmap.py`. It generates `config/limelight/BIOBUZZ_CUSTOM.fmap`
+only after all retained measurements are valid; upload it manually in pipeline 0.
+See [custom map setup and hive-state limits](LIMELIGHT_CUSTOM_FIELD_MAP.md).
+
 | Change | File and setting |
 | --- | --- |
 | Flower servo min / center / max / start | [FlowerServoConfig.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/config/FlowerServoConfig.java): provisional min/center/max = 0.45/0.50/0.55, start = 0.50. Independent of the turret; measure mounted travel in **Test: Flower Servo**, then copy candidate values into this file. |
