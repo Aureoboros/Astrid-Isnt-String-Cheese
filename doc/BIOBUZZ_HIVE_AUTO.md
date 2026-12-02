@@ -171,7 +171,7 @@ In `config/HiveAutoConfig.java`:
 - The lens is currently 14.8 inches above the floor. Configure its measured translation AND mounting
   pitch in Limelight. `ROBOT_ORIGIN_HEIGHT_INCHES` is the field height of the configured robot-space
   origin, NOT necessarily lens height. Calibrate the provisional LOW/HIGH height bands in both states.
-- Configure Limelight pipeline 0 for 36h11 tags of 3.25 inches. Confirm robot-space ranges, full-tag
+- Configure Limelight pipeline 0 for 36h11 tags of 82.5 mm (approximately 3.25 inches), matching the uploaded map. Confirm robot-space ranges, full-tag
   visibility and same-tag transition detection at BOTH shooting poses. Low-face occlusion can prevent
   confirmation; do not replace lost visibility with assumed success.
 - Four pollen are preloaded per robot (page 84). Each own-side flower starts with four pollen

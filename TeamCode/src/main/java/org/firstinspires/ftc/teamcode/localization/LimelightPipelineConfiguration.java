@@ -13,7 +13,7 @@ import java.nio.charset.StandardCharsets;
 public final class LimelightPipelineConfiguration {
   private LimelightPipelineConfiguration() {}
 
-  /** Returns a copy, changing only tag size and, optionally, the accepted AprilTag ID list. */
+  /** Returns a copy, changing only tag size and, optionally, detection/localization ID lists. */
   static JsonObject configure(JsonObject original, boolean allowAllIds, double tagSizeMm) {
     if (!Double.isFinite(tagSizeMm) || tagSizeMm <= 0) {
       throw new IllegalArgumentException("Tag size must be finite and positive (mm)");
@@ -27,12 +27,17 @@ public final class LimelightPipelineConfiguration {
     JsonObject updated = new JsonParser().parse(original.toString()).getAsJsonObject();
     if (allowAllIds) {
       updated.addProperty("fiducial_idfilters", "");
+      // Detection and MegaTag localization have separate filters. Visible tags alone
+      // do not imply that the camera permits those IDs to contribute to botpose.
+      if (original.has("fiducial_locfilters")) {
+        updated.addProperty("fiducial_locfilters", "");
+      }
     }
     updated.addProperty("fiducial_size", tagSizeMm);
     return updated;
   }
 
-  /** Updates the active pipeline's size/filter without requesting a persistent flash write. */
+  /** Updates the active pipeline's size/ID filters without requesting a persistent flash write. */
   public static String apply(
       String host, int pipelineIndex, boolean allowAllIds, double tagSizeMm) {
     String base = "http://" + host + ":5807";
@@ -45,7 +50,8 @@ public final class LimelightPipelineConfiguration {
       JsonObject original = read(base + "/pipeline-atindex?index=" + pipelineIndex);
       JsonObject updated = configure(original, allowAllIds, tagSizeMm);
       String description = (allowAllIds ? "ALL IDs" : "Camera ID filter")
-          + ", size " + tagSizeMm + " mm";
+          + ", size " + tagSizeMm + " mm"
+          + (allowAllIds && updated.has("fiducial_locfilters") ? ", localization ALL IDs" : "");
       if (matches(original, updated)) {
         return description + " (already configured)";
       }
@@ -69,7 +75,7 @@ public final class LimelightPipelineConfiguration {
       JsonObject verified = read(base + "/pipeline-atindex?index=" + pipelineIndex);
       return matches(verified, updated)
           ? description + " (verified)"
-          : "FAILED: ID filter/tag size update not verified";
+          : "FAILED: detection/localization filters or tag size update not verified";
     } catch (IOException | RuntimeException failure) {
       return "FAILED: " + failure.getMessage();
     }
@@ -79,7 +85,10 @@ public final class LimelightPipelineConfiguration {
     return actual.has("fiducial_idfilters") && actual.has("fiducial_size")
         && actual.get("fiducial_idfilters").equals(expected.get("fiducial_idfilters"))
         && Math.abs(actual.get("fiducial_size").getAsDouble()
-            - expected.get("fiducial_size").getAsDouble()) < 0.000001;
+            - expected.get("fiducial_size").getAsDouble()) < 0.000001
+        && (!expected.has("fiducial_locfilters")
+            || (actual.has("fiducial_locfilters")
+                && actual.get("fiducial_locfilters").equals(expected.get("fiducial_locfilters"))));
   }
 
   /** Live read/modify/verify of mount fields only; callers must run this off the OpMode loop. */

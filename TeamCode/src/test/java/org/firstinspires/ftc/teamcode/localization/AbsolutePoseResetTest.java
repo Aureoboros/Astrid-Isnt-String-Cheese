@@ -1,11 +1,30 @@
 package org.firstinspires.ftc.teamcode.localization;
 import static org.junit.Assert.*;
+import com.google.gson.JsonParser;
 import org.junit.Test;
 public final class AbsolutePoseResetTest {
   private final AbsolutePoseReset reset = new AbsolutePoseReset(5, 4, 2, 5, 72);
   private PoseEstimate pose(double x, double y, double h) { return new PoseEstimate(x,y,h); }
   private void sample(int frame, PoseEstimate odo, PoseEstimate vision) {
     reset.update(frame*.1, true, true, false, frame, odo, vision);
+  }
+  @Test public void eachMappedBiobuzzTagCanSupplyResetWithoutTag40OrAnEarlierAnchor() {
+    // Synthetic frames exercise the JSON-to-reset path, not camera detection hardware.
+    for (int tagId=30;tagId<=45;tagId++) {
+      PoseEstimate field = LimelightFieldPose.fromFrame(new JsonParser().parse(
+          "{\"Fiducial\":[{\"fID\":" + tagId + "}],\"botpose_tagcount\":1,"
+          + "\"botpose\":[0.635,-0.381,0,0,0,90]}").getAsJsonObject());
+      AbsolutePoseReset attempt = new AbsolutePoseReset(5,4,2,5,72);
+      attempt.begin(0);
+      for(int i=1;i<=5;i++) {
+        attempt.update(i*.1,true,true,false,i,pose(0,0,0),field);
+      }
+      PoseEstimate corrected = attempt.takeCorrection();
+      assertNotNull("Tag " + tagId, corrected);
+      assertEquals(25,corrected.getX(),1e-9);
+      assertEquals(-15,corrected.getY(),1e-9);
+      assertEquals(90,corrected.getHeadingDegrees(),1e-9);
+    }
   }
   @Test public void resetsToAbsoluteMapPositionAndHeadingOnce() {
     reset.begin(0);

@@ -5,32 +5,35 @@ That filter excludes tag 35 even when the browser's detection overlay identifies
 The pipeline name itself is not a filter.
 
 `AprilTagTracker` now switches to pipeline 0 during INIT, reads its current
-configuration, clears `fiducial_idfilters` to an empty string (all IDs), sets
-`fiducial_size` to 82.55 mm (3.25 inches), and
+configuration, clears `fiducial_idfilters` and `fiducial_locfilters` (when exposed)
+to empty strings (all IDs for detection and localization), sets
+`fiducial_size` to 82.5 mm (approximately 3.25 inches), and
 checks the configuration again. This applies to every OpMode using the tracker.
 The update preserves all other settings and does not request `flush=1` (persistent
 storage). Do not edit/switch pipelines in the browser concurrently with INIT.
-Other camera-side rejection filters are intentionally unchanged.
+Other camera-side rejection filters are preserved. The localization ID filter is
+separate from the detection filter: a tag can be visible but excluded from `botpose`.
 
 `RobotConfig.Localization.LIMELIGHT_API_HOST` must match the camera/server address
 in the Control Hub's Limelight hardware configuration. It defaults to `172.29.2.1`,
 not the Mac/Hub DHCP client address. If the camera is unreachable, uses an unknown
 schema, or has the wrong active pipeline, the update reports failure and existing
-tag polling continues. Set `ALLOW_ALL_APRILTAG_IDS` to false to leave camera ID filters
+tag polling continues. Set `ALLOW_ALL_APRILTAG_IDS` to false to leave both camera ID filters
 alone; tag size is still set from `RobotConfig.Localization.APRILTAG_SIZE_MM`.
 
 Run **Test: Limelight** after deploying. Its INIT and running telemetry show
-`Pipeline switch` and `AprilTag pipeline config`; expect `ALL IDs, size 82.55 mm
+`Pipeline switch` and `AprilTag pipeline config`; expect `ALL IDs, size 82.5 mm
 (verified)` or the same settings marked `(already configured)`. The status describes the INIT configuration check,
 not continuous monitoring of later browser changes. Keep the display LIVE.
 With tag 35 visible, `/results` should contain that ID in `Fiducial` and `v:1`.
 
-For a persistent camera-only fix, clear the AprilTag ID filter in the browser,
-set tag size to 82.55 mm, and save the pipeline. No robot software deployment is
+For a persistent camera-only fix, clear both the AprilTag detection ID filter and
+localization ID filter in the browser,
+set tag size to 82.5 mm, and save the pipeline. No robot software deployment is
 required for that manual fix.
 
 The supplied pipeline's `fiducial_size` was 165.1 mm (6.5 inches); INIT now corrects
-it to 82.55 mm for the manual's 3.25-inch BIOBUZZ tags. Confirm the physical
+it to 82.5 mm to match the uploaded BIOBUZZ hive-flat field map. Confirm the physical
 black-square size matches this value. A size mismatch affects pose/distance scale.
 Without calibrated pan enabled, the code preserves camera mount/extrinsics.
 Calibrated camera pan updates yaw and lens offsets as described in
@@ -67,3 +70,27 @@ After deploying, run **Test: Limelight** in LIVE mode with a known tag position.
 A centered tag 25 inches ahead and 15 inches above a floor-level robot origin
 should report approximately forward 25, left 0, height 15, range 29.2 inches.
 Any odometry consistency baseline must be captured again after deploying this fix.
+
+## Resetting without tag 40
+
+A does not select a base tag or require a previous anchor. A stable mapped pose
+from any tag in the uploaded map can initialize field position and heading. The
+combined hive-flat map contains IDs 30–45. A tag outside that map can still be
+detected for aiming, but cannot establish an absolute position by itself.
+
+INIT now clears the separate `fiducial_locfilters` field as well as the detection
+ID filter when `ALLOW_ALL_APRILTAG_IDS` is true. This removes a localization-only
+restriction such as `40` without changing the uploaded map, mount, or other
+pipeline settings. A pipeline that does not expose this optional field keeps its
+existing schema. With the field exposed, INIT telemetry includes
+`localization ALL IDs`; verification checks both filters. These updates are not
+persistent flash writes, so save the corresponding browser settings if needed.
+
+If another mapped tag is visible but A still cannot reset, check `/results` with
+tag 40 out of view: `botpose_tagcount` must be positive and `botpose` valid. The
+`Limelight field pose data`, `A reset`, and `Camera field measurement` telemetry
+separate missing mapped poses, rejected geometry, camera readiness, and unstable
+samples. Clear both filters, verify the combined map is loaded in active pipeline
+0, and ensure physical hive state matches the map. The five-frame stability and
+known-camera-mount requirements still apply. Unit tests cover synthetic resets
+from each ID 30–45; actual camera output is needed to confirm the hardware cause.

@@ -9,12 +9,12 @@ public final class CameraMountPoseTest {
   @Test public void changesMountFieldsOnlyAndPreservesPipelineAndOriginal() {
     JsonObject original = new JsonParser().parse("{\"pipeline_type\":\"pipe_fiducial\","
         + "\"rsf\":0,\"rss\":0,\"rsu\":0,\"rsroll\":0,\"rspitch\":0,\"rsyaw\":0,"
-        + "\"exposure\":1000,\"fiducial_size\":82.55,\"fiducial_idfilters\":\"\"}").getAsJsonObject();
+        + "\"exposure\":1000,\"fiducial_size\":82.5,\"fiducial_idfilters\":\"\"}").getAsJsonObject();
     CameraMountPose pose = new CameraMountPose(0.0254, -0.09525, 0.4318, 0, 45, 30);
     JsonObject updated = pose.updatePipeline(original);
     assertTrue(pose.matchesPipeline(updated));
     assertEquals(1000, updated.get("exposure").getAsInt());
-    assertEquals(82.55, updated.get("fiducial_size").getAsDouble(), 1e-9);
+    assertEquals(82.5, updated.get("fiducial_size").getAsDouble(), 1e-9);
     assertEquals("", updated.get("fiducial_idfilters").getAsString());
     assertEquals(0, original.get("rsyaw").getAsInt());
   }

@@ -137,7 +137,8 @@ including telemetry, odometry consistency checks, and hive height detection.
 Range is unchanged by this axis conversion; horizontal distance uses forward/left only.
 
 During INIT, the tracker clears pipeline 0's AprilTag ID filter to allow all IDs,
-sets tag size to 82.55 mm (3.25 inches), and preserves the other pipeline settings.
+sets tag size to 82.5 mm (approximately 3.25 inches), clears the localization ID filter
+when exposed and allow-all is enabled, and preserves the other pipeline settings.
 `Test: Limelight` displays the update status.
 See [Limelight pipeline setup](../doc/LIMELIGHT_PIPELINE_SETUP.md) for the camera IP,
 failure behavior, persistent browser configuration, and tag-size calibration.

@@ -30,8 +30,8 @@ Confirm this is the appropriate **HiveFlat** state for the physical hive; after
 it tips, affected tag transforms will no longer describe that hive.
 
 Upload the **combined** file using pipeline 0's Field Map File control. Its 82.5 mm
-size differs from the existing code's 82.55 mm setting by 0.05 mm (~0.06%); neither
-should be replaced with the old 165.1 mm setting. Check known robot placements
+size exactly matches `RobotConfig.Localization.APRILTAG_SIZE_MM` (82.5 mm).
+Keep the pipeline slider at 82.5 mm; do not use the old 165.1 mm setting. Check known robot placements
 before pressing A and enabling bumper navigation. The source maps are not embedded
 into the Android app or uploaded to the camera automatically.
 
@@ -50,8 +50,8 @@ placements before using the A reset for navigation.
 starts with **42 and 45**, the IDs actually detected on your camera. Position and
 orientation columns are blank because no independent physical measurements have
 been supplied for this CSV. The archived maps above are a separate source.
-The included 3.25-inch size comes from the project's BIOBUZZ setting; verify your
-physical black square. The generator does not infer tag coordinates from robot
+The included size is 82.5 mm expressed in inches (~3.24803), matching the uploaded
+map and robot setting; verify your physical black square. The generator does not infer tag coordinates from robot
 waypoints or from relative camera ranges when the robot's absolute pose is unknown.
 
 Fill each retained row with measured values, then set `verified` to `true`.

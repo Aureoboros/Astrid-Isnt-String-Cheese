@@ -50,9 +50,10 @@ public final class RobotConfig {
     // Camera/server address, NOT the DHCP client address assigned to the Hub or Mac.
     // Must match the Limelight IP configured in the Robot Controller hardware configuration.
     public static final String LIMELIGHT_API_HOST = "172.29.2.1";
+    /** Clear both camera detection and localization ID filters when exposed by the pipeline. */
     public static final boolean ALLOW_ALL_APRILTAG_IDS = true;
-    /** BIOBUZZ AprilTag black-square edge length: 3.25 inches, in Limelight's millimeters. */
-    public static final double APRILTAG_SIZE_MM = 82.55;
+    /** BIOBUZZ black-square edge length in mm; matches the uploaded hive-flat field map. */
+    public static final double APRILTAG_SIZE_MM = 82.5;
     public static final int POLL_RATE_HZ = 100;
     public static final long APRILTAG_RESULT_STALE_MS = 250;
 
