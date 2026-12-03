@@ -1,0 +1,76 @@
+package org.firstinspires.ftc.teamcode.opmodes;
+
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.Servo;
+import org.firstinspires.ftc.teamcode.config.FlowerServoConfig;
+
+/**
+ * Finds the flower servo's stowed and deployed positions. D-pad steps the servo and the telemetry
+ * shows the commanded position. A marks the current position as STOWED, B as DEPLOYED; copy those
+ * values into FlowerServoConfig. Nothing is commanded until the first D-pad press.
+ */
+@TeleOp(name = "Test: Flower Servo", group = "Diagnostics")
+public final class FlowerServoTestTeleOp extends LinearOpMode {
+  @Override
+  public void runOpMode() {
+    Servo servo = hardwareMap.get(Servo.class, FlowerServoConfig.FLOWER_SERVO);
+    servo.setDirection(FlowerServoConfig.REVERSED ? Servo.Direction.REVERSE : Servo.Direction.FORWARD);
+
+    double position = Double.NaN; // nothing commanded yet
+    double stowedMark = Double.NaN;
+    double deployedMark = Double.NaN;
+    boolean previousUp = false, previousDown = false, previousLeft = false, previousRight = false;
+    boolean previousA = false, previousB = false;
+
+    telemetry.addLine("D-pad up/down: +/- " + FlowerServoConfig.TEST_STEP
+        + " | D-pad right/left: +/- " + FlowerServoConfig.TEST_FINE_STEP + " (fine)");
+    telemetry.addLine("A: mark STOWED | B: mark DEPLOYED");
+    telemetry.addData("First D-pad press moves to", "%.3f", FlowerServoConfig.TEST_START_POSITION);
+    telemetry.addLine("Keep the mechanism clear: the first press jumps from wherever the servo is.");
+    telemetry.update();
+    waitForStart();
+
+    while (opModeIsActive()) {
+      boolean up = gamepad1.dpad_up || gamepad2.dpad_up;
+      boolean down = gamepad1.dpad_down || gamepad2.dpad_down;
+      boolean left = gamepad1.dpad_left || gamepad2.dpad_left;
+      boolean right = gamepad1.dpad_right || gamepad2.dpad_right;
+      boolean a = gamepad1.a || gamepad2.a;
+      boolean b = gamepad1.b || gamepad2.b;
+
+      double delta = 0;
+      if (up && !previousUp) { delta += FlowerServoConfig.TEST_STEP; }
+      if (down && !previousDown) { delta -= FlowerServoConfig.TEST_STEP; }
+      if (right && !previousRight) { delta += FlowerServoConfig.TEST_FINE_STEP; }
+      if (left && !previousLeft) { delta -= FlowerServoConfig.TEST_FINE_STEP; }
+      boolean pressed = (up && !previousUp) || (down && !previousDown)
+          || (right && !previousRight) || (left && !previousLeft);
+      if (pressed) {
+        if (Double.isNaN(position)) {
+          position = FlowerServoConfig.TEST_START_POSITION; // first press: go to a known start
+        } else {
+          position = Math.max(0, Math.min(1, position + delta));
+        }
+        servo.setPosition(position);
+      }
+      if (a && !previousA && !Double.isNaN(position)) { stowedMark = position; }
+      if (b && !previousB && !Double.isNaN(position)) { deployedMark = position; }
+      previousUp = up; previousDown = down; previousLeft = left; previousRight = right;
+      previousA = a; previousB = b;
+
+      telemetry.addData("Servo", FlowerServoConfig.FLOWER_SERVO);
+      telemetry.addData("Commanded position", Double.isNaN(position)
+          ? "none yet (press D-pad)" : String.format("%.3f", position));
+      telemetry.addData("Direction", FlowerServoConfig.REVERSED ? "REVERSED" : "FORWARD");
+      telemetry.addLine("D-pad up/down: coarse | right/left: fine | A: mark STOWED | B: mark DEPLOYED");
+      telemetry.addData("Marked stowed", Double.isNaN(stowedMark)
+          ? "not set" : String.format("STOWED_POSITION = %.3f", stowedMark));
+      telemetry.addData("Marked deployed", Double.isNaN(deployedMark)
+          ? "not set" : String.format("DEPLOYED_POSITION = %.3f", deployedMark));
+      telemetry.addLine("Copy both into FlowerServoConfig, then set POSITIONS_VERIFIED = true");
+      telemetry.update();
+      idle();
+    }
+  }
+}
