@@ -204,6 +204,7 @@ public final class RobotConfig {
     public static final double RIGHT_BUMPER_TARGET_X_INCHES = 29;
     public static final double RIGHT_BUMPER_TARGET_Y_INCHES = -42;
     public static final double BUMPER_NAV_ARRIVE_INCHES = 1.5;
+    /** Per bumper-navigation segment, including the final heading; not a total route budget. */
     public static final double BUMPER_NAV_TIMEOUT_SECONDS = 8;
     public static final boolean TAG_RELOCALIZE_ENABLED = true;
     public static final double TAG_RELOCALIZE_GAIN = 0.2;

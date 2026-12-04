@@ -115,11 +115,14 @@ public final class BumperNavigation {
       if (!io.ready() || !finite(pose)) { finish("ABORTED: invalid field pose / Pinpoint"); return; }
       if (arrived(pose, target)) {
         waypointIndex++;
-        startNext(pose, false);
+        startNext(pose, false, now);
       } else {
-        status = String.format("Driving to waypoint %d/%d (%.0f, %.0f), %.1f in away",
+        double headingError = Math.toDegrees(Math.atan2(Math.sin(target.getHeading()-pose.getHeading()),
+            Math.cos(target.getHeading()-pose.getHeading())));
+        status = String.format("Waypoint %d/%d (%.0f, %.0f), %.1f in / %.1f deg away; %.1fs left",
             waypointIndex + 1, activeRoute.size(), target.getX(), target.getY(),
-            Math.hypot(target.getX() - pose.getX(), target.getY() - pose.getY()));
+            Math.hypot(target.getX() - pose.getX(), target.getY() - pose.getY()),
+            headingError, Math.max(0,timeout-(now-started)));
       }
       return;
     }
@@ -130,10 +133,7 @@ public final class BumperNavigation {
     if (driverActive) { status = "NOT STARTED: release sticks/triggers"; return; }
     if (!io.ready() || !finite(pose) || !Double.isFinite(now)) { status = "NOT STARTED: invalid field pose / Pinpoint"; return; }
 
-    HiveAutoRoute route = fixedRoute != null ? fixedRoute
-        : new HiveAutoRoute(pose.getX() < 0 ? Alliance.RED : Alliance.BLUE);
-    List<Waypoint> approach = directLeft != null ? (left ? directLeft : directRight)
-        : (left ? route.leftHiveApproach() : route.rightHiveApproach());
+    List<Waypoint> approach = approach(left, pose);
     if (arrived(pose, targetPose(approach.get(approach.size() - 1), pose))) {
       status = "ALREADY AT TARGET"; return;
     }
@@ -146,13 +146,16 @@ public final class BumperNavigation {
     }
     activeRoute.addAll(approach);
     waypointIndex = 0; started = now; active = true;
-    startNext(pose, true);
+    startNext(pose, true, now);
   }
 
-  private void startNext(Pose pose, boolean initial) {
+  private void startNext(Pose pose, boolean initial, double now) {
     while (waypointIndex < activeRoute.size()) {
       target = targetPose(activeRoute.get(waypointIndex), pose);
       if (!arrived(pose, target)) {
+        // Each segment has its own budget; a completed segment must not consume
+        // the time needed for later corridor travel and the final heading turn.
+        started = now;
         io.start(pose, target);
         status = String.format("Driving to waypoint %d/%d", waypointIndex + 1, activeRoute.size());
         return;
@@ -175,6 +178,17 @@ public final class BumperNavigation {
   private void finish(String reason) { io.cancel(); active = false; activeRoute = null; status = reason; }
   public boolean isActive() { return active; }
   public String getStatus() { return status; }
+  /** Operator-visible destinations use exactly the same route selection as a bumper press. */
+  public Waypoint getDestination(boolean left) {
+    List<Waypoint> points = approach(left, io.getPose());
+    return points.get(points.size()-1);
+  }
+  private List<Waypoint> approach(boolean left, Pose pose) {
+    if (directLeft != null) { return left ? directLeft : directRight; }
+    HiveAutoRoute route = fixedRoute != null ? fixedRoute
+        : new HiveAutoRoute(pose != null && pose.getX() < 0 ? Alliance.RED : Alliance.BLUE);
+    return left ? route.leftHiveApproach() : route.rightHiveApproach();
+  }
   private static boolean finite(Pose p) {
     return p != null && Double.isFinite(p.getX()) && Double.isFinite(p.getY())
         && Double.isFinite(p.getHeading()) && Math.abs(p.getX()) <= 72 && Math.abs(p.getY()) <= 72;

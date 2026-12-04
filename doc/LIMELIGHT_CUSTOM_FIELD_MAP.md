@@ -1,5 +1,47 @@
 # Custom BIOBUZZ Limelight field map
 
+## Map aligned to the measured robot positions
+
+Upload [BIOBUZZ_FieldAligned.fmap](../config/limelight/BIOBUZZ_FieldAligned.fmap)
+for the next calibration check. It is based on the 30° / 49-inch trial for tags
+42–45, translated **-15.4 inches in X and -11.5 inches in Y**. It preserves the
+source trial and applies the same translation to every tag, keeping one common
+frame for all IDs. Neither Pedro/Pinpoint field coordinates nor bumper targets
+have been shifted; field center remains (0, 0).
+
+The calibration reference provided during the test was:
+
+| Actual robot center (inches) | Old reported pose | Expected aligned pose |
+| --- | --- | --- |
+| (-42, 11) | (-26.6, 22.5) | (-42, 11) |
+| (-30, 11), after 12 inches toward +X | (-14.6, 22.5), confirmed by operator | (-30, 11) |
+
+Offset = actual - reported = (-15.4, -11.5) inches, or (-0.39116, -0.2921) meters.
+The map transformation is `T_aligned_tag = Translation(offset) * T_trial_tag`.
+Only each tag's field X/Y translation changes: yaw, other rotations, height,
+size and spacing are identical to the trial. There is no guessed heading
+correction, scale change, or additional offset in robot code. Do not apply the
+translation a second time to telemetry or Pedro poses.
+
+Rebuild the calibrated artifact from the preserved, unaligned trial:
+
+```bash
+python3 tools/field_map/align_fmap.py --x-offset-inches -15.4 --y-offset-inches -11.5 --overwrite
+```
+
+Upload this `.fmap` to active pipeline 0's Field Map File control, retain 82.5 mm
+tag size, then perform a **new A reset** at the physically measured (-42, 11)
+point. Compare the result with actual position, then repeat the +X test and
+check another known point displaced in Y. These observations support a fixed
+translation over the tested segment; they do not independently verify all tag
+faces, every heading, or the tentative 30° geometry. Only tags 42–45 have the
+reported 49-inch height/angle adjustment. Other faces retain their original
+geometry and require verification in their physical hive state.
+
+OpModes using `AprilTagTracker.getFieldPose()` receive the uploaded map's
+aligned field pose through Limelight; Android deployment is not required for this map-only
+adjustment. Before bumper navigation, verify a known pose and the selected alliance.
+
 ## Supplied hive-flat maps
 
 The two files supplied from `~/StudioProjects` are archived unchanged in
@@ -34,6 +76,47 @@ size exactly matches `RobotConfig.Localization.APRILTAG_SIZE_MM` (82.5 mm).
 Keep the pipeline slider at 82.5 mm; do not use the old 165.1 mm setting. Check known robot placements
 before pressing A and enabling bumper navigation. The source maps are not embedded
 into the Android app or uploaded to the camera automatically.
+
+## Trial for a tag face 30 degrees above the floor
+
+[BIOBUZZ_BlueFace42_45_30deg_TRIAL.fmap](../config/limelight/BIOBUZZ_BlueFace42_45_30deg_TRIAL.fmap)
+is a separate diagnostic candidate based on the reported approximate tag angle.
+Only the observed Blue-face cluster **42–45** has changed rotations and tag-center
+height (measured **49 inches**, or **1.2446 m**). IDs 30–41, all tag X/Y coordinates,
+sizes and field metadata are preserved. Camera pitch remains 45°.
+The originals and combined map are not replaced. This is not a verified hive-state
+map, and should not be treated as a confirmed localization fix.
+
+The trial assumes the supplied transforms' local **+Z is the printed face normal**.
+In the source cluster its normal is horizontal -X. A printed face 30° to the floor
+has a normal 60° above horizontal. The trial rotates this cluster about field Y
+through each tag center, yielding normal (-0.5, 0, 0.8660254). Verify the orientation
+in the Limelight 3D map preview: the printed face must match the physical panel,
+including which side faces the robot. The normal-axis convention and geometry are
+part of this trial; offline matrix tests alone cannot establish camera correctness.
+
+The selected cluster now uses the reported **49-inch** center height instead of
+the source map’s 42.32 inches. X/Y remain source values; a tilted panel may also
+change its horizontal position. This script is not a hinge/whole-hive kinematic
+model. Verify actual X/Y centers and the approximate panel angle before finalizing.
+Do not extrapolate this one panel's measured state to the other hive/faces.
+
+Rebuild after measuring a more accurate face angle (using the original combined
+map as input, not a previously tilted output):
+
+```bash
+python3 tools/field_map/tilt_fmap.py --face-angle-deg 30 --tag-height-inches 49 --ids 42 43 44 45 --overwrite
+```
+
+Upload the trial `.fmap` in pipeline 0's Field Map File control, keep the slider at
+82.5 mm, and test while only the measured cluster supplies the mapped pose. At a
+physically known robot-center location such as (-41, 13) inches, with neutral drive
+and the turret measurement centered, press A and compare the resulting X/Y/heading
+with the physical pose. Capture fresh `/results` at that same placement. Compare
+multiple locations before bumper navigation; one successful pose does not prove
+other faces or hive states are modeled correctly. The prior normal and MegaTag2
+estimates disagreed by about 40 inches in X; MegaTag2 is not selected automatically
+and requires an independent field-aligned heading before it is usable.
 
 ## Custom measurements alternative
 

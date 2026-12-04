@@ -31,6 +31,7 @@ import org.firstinspires.ftc.teamcode.subsystems.GateMotorSubsystem;
 import org.firstinspires.ftc.teamcode.control.GateJamRecoveryController;
 import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
 import org.firstinspires.ftc.teamcode.navigation.Waypoint;
+import org.firstinspires.ftc.teamcode.config.CameraPanConfig;
 /** Competition drive TeleOp with live two-wheel odometry and Limelight AprilTag telemetry. */
 @TeleOp(name = "TeleTourney", group = "Competition")
 public class TeleTourney extends LinearOpMode {
@@ -41,8 +42,10 @@ public class TeleTourney extends LinearOpMode {
   protected Pose awaitStartingPose() {
     Pose start = selectDefaultStartingPose();
     while (opModeInInit()) {
+      selectNavigationAlliance(gamepad1.dpad_left || gamepad2.dpad_left,
+          gamepad1.dpad_right || gamepad2.dpad_right);
       telemetry.addData("Starting pose source", startingFieldFrameKnown ? "Autonomous end pose" : "Local origin");
-      telemetry.addData("Starting alliance", handoffAlliance == null ? "unknown until A field reset" : handoffAlliance);
+      telemetry.addData("Navigation alliance", "%s (INIT: D-pad left RED, right BLUE)", handoffAlliance);
       telemetry.addData("Starting pose", "X %.2f, Y %.2f in; heading %.1f deg",
           start.getX(), start.getY(), Math.toDegrees(start.getHeading()));
       telemetry.addLine(startingFieldFrameKnown
@@ -63,12 +66,17 @@ public class TeleTourney extends LinearOpMode {
         && Double.isFinite(saved.getX()) && Double.isFinite(saved.getY())
         && Double.isFinite(saved.getHeadingDegrees())
         && Math.abs(saved.getX()) <= 72 && Math.abs(saved.getY()) <= 72;
-    handoffAlliance = startingFieldFrameKnown ? alliance : null;
+    handoffAlliance = startingFieldFrameKnown ? alliance : Alliance.RED;
     return startingFieldFrameKnown
         ? new Pose(saved.getX(), saved.getY(), Math.toRadians(saved.getHeadingDegrees()))
         : new Pose(0, 0, 0);
   }
   protected Alliance getNavigationAlliance() { return handoffAlliance; }
+  /** Alliance chooses destinations; it does not change the absolute field pose or its validity. */
+  protected void selectNavigationAlliance(boolean red, boolean blue) {
+    if (red == blue) { return; }
+    handoffAlliance = red ? Alliance.RED : Alliance.BLUE;
+  }
   /** True when odometry is in the field-center frame, so AprilTag field poses may correct it. */
   protected boolean usesFieldFramePose() { return startingFieldFrameKnown; }
 
@@ -307,6 +315,15 @@ boolean bumperNavActive = bumperNavigation.isActive();
           telemetry.addData("Drive power limit", "%.0f%%", drivePowerLimit * 100);
           telemetry.addData("Position recovery", pushTuna.getState());
           telemetry.addData("Bumper hive navigation", bumperNavigation.getStatus());
+          telemetry.addData("Bumper navigation alliance", getNavigationAlliance());
+          Waypoint leftTarget = bumperNavigation.getDestination(true);
+          Waypoint rightTarget = bumperNavigation.getDestination(false);
+          telemetry.addData("LB final target", "X %.1f Y %.1f in, %.0f deg; turret %.2f",
+              leftTarget.getX(), leftTarget.getY(), leftTarget.getHeadingDegrees(),
+              CameraPanConfig.LEFT_BUMPER_POSITION);
+          telemetry.addData("RB final target", "X %.1f Y %.1f in, %.0f deg; turret %.2f",
+              rightTarget.getX(), rightTarget.getY(), rightTarget.getHeadingDegrees(),
+              CameraPanConfig.RIGHT_BUMPER_POSITION);
           telemetry.addData("Field frame known", fieldFrameKnown);
           telemetry.addData("Tag relocalization", !tagRelocalize ? "OFF (local-origin OpMode)"
               : String.format("%s%s | tag vs odometry %s", tagMeasuring ? "MEASURING " : "",

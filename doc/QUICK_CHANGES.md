@@ -49,7 +49,7 @@ the custom XML profile keeps Expansion motor port 2. See [Shooter setup](SHOOTER
 | Tournament camera pan | D-pad left/right pans the turret left/right while held; release resumes automatic tracking. `LimelightPanController.update(left, right)` runs every loop. Opposing inputs hold position; A pose reset temporarily takes priority. Bounds 0.10–0.30, manual step 0.005 every 0.1 s. |
 | Tournament strafe heading hold | `RobotConfig.TeleTourney.STRAFE_HEADING_*`: P=0.03, I=0.001, D=0, turn cap=0.30, deadband=1°. [StrafeHeadingHold.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/control/StrafeHeadingHold.java) captures heading at strafe start and adds wrapped/bounded feedback through `PushTunaFinal`. Triggers override immediately; strafe release, A pose reset and Pinpoint fault clear the target. Existing stopped-position push recovery remains available. See [controls/tuning](TOURNAMENT_CONTROLS.md). |
 | TeleTourney bump recovery | [PushTunaFinal.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedroPathing/PushTunaFinal.java): arms after 350 ms of stillness with neutral drive controls; a 1.5-inch or 8-degree bump triggers Pedro pose holding. Driver input overrides recovery immediately; recovery stops after 2 seconds or a Pinpoint fault. It preserves Pedro's tuned PID enable flags. Telemetry shows the recovery state. |
-| Tournament buttons and absolute pose reset | Y intake START/HOLD; B intake reverse; X gate START/HOLD at 40 RPM reverse (`RobotConfig.TeleTourney.GATE_RPM`); Back shooter ON/OFF (starts ON, 3200 RPM reverse); A absolute mapped Limelight field position/heading reset; D-pad L/R turret left/right, U/D shooter ±50 RPM; left/right bumper field navigation to (29,42)/(29,−42), requiring known field pose. [TeleTourneyMechanismControls.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/control/TeleTourneyMechanismControls.java) owns buttons. `TeleTourney.java` handles A reset and idle tag corrections using centered-camera measurements; `BumperNavigation.java` manages immediate cancellation, 1.5-inch arrival tolerance and its 8-second timeout. See [controls and reset details](TOURNAMENT_CONTROLS.md). |
+| Tournament buttons and absolute pose reset | Y intake START/HOLD; B intake reverse; X gate START/HOLD at 40 RPM reverse (`RobotConfig.TeleTourney.GATE_RPM`); Back shooter ON/OFF (starts ON, 3200 RPM reverse); A absolute mapped Limelight field position/heading reset; D-pad L/R turret left/right, U/D shooter ±50 RPM; left/right bumper field navigation to (29,42)/(29,−42), requiring known field pose. [TeleTourneyMechanismControls.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/control/TeleTourneyMechanismControls.java) owns buttons. `TeleTourney.java` handles A reset and idle tag corrections using centered-camera measurements; `BumperNavigation.java` manages immediate cancellation, 1.5-inch arrival tolerance and an 8-second timeout per segment. Both tournament modes select alliance in INIT with D-pad left/right and retain it across A resets and field crossings. See [controls and reset details](TOURNAMENT_CONTROLS.md). |
 | Test: Intake — A START/HOLD, Y reverse | [IntakeTestTeleOp.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/opmodes/IntakeTestTeleOp.java) enables encoder holding through `IntakeSubsystem(hardwareMap, true)`. Holds the captured position after Play with 25% power and a 2-tick tolerance; STOP releases torque. Connect the intake encoder. |
 | Legacy mechanisms: A intake on/off, Y intake reverse, X shoot while held, B camera tracking toggle | [MechanismControls.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/control/MechanismControls.java): `read(...)` / `readButtons(...)`; [GameMechanisms.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/subsystems/GameMechanisms.java) applies actions. B's historical servo action now requests camera tracking, not feeder power. |
 | Test: Shooter — X on/off, Y reverse, D-pad up/down ±50 RPM | [ShooterTestControls.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/control/ShooterTestControls.java); [ShooterTestTeleOp.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/opmodes/ShooterTestTeleOp.java) coordinates Shoot1 and telemetry. Both controllers work; speed is bounded to 0–6000 RPM and starts at `RobotConfig.Mechanisms.SHOOTER_TARGET_RPM`. Step size is `RobotConfig.Diagnostics.SHOOTER_RPM_STEP`. Stop/coast before reversing physically. |
@@ -63,12 +63,23 @@ the custom XML profile keeps Expansion motor port 2. See [Shooter setup](SHOOTER
 
 ## Servo and Limelight geometry
 
+Measured field alignment: [BIOBUZZ_FieldAligned.fmap](../config/limelight/BIOBUZZ_FieldAligned.fmap)
+adds X=-15.4 / Y=-11.5 inches to every tag in the preserved 30°/49-inch trial.
+Rebuild with `python3 tools/field_map/align_fmap.py --overwrite`, upload the `.fmap`
+and perform a new A reset. Bumper targets and robot field origin remain unchanged.
+See [calibration reference and verification](LIMELIGHT_CUSTOM_FIELD_MAP.md).
+
 Supplied BIOBUZZ hive-flat map:
 [BIOBUZZ_HiveFlat_Combined.fmap](../config/limelight/BIOBUZZ_HiveFlat_Combined.fmap)
 merges Red IDs 30–37 and Blue IDs 38–45, preserving all source tag transforms and
 correcting field dimensions to 12 × 12 feet. Rebuild with
 `python3 tools/field_map/combine_fmaps.py --overwrite`; confirm the source coordinate
 frame and physical hive state before using A to reset position.
+
+Tag-panel tilt trial: [tilt_fmap.py](../tools/field_map/tilt_fmap.py) creates a separate
+30° panel-to-floor candidate for IDs 42–45 with measured tag-center height 49 inches
+(`--tag-height-inches 49`). It preserves tag X/Y; verify
+physical geometry and camera map orientation before treating it as a localization fix.
 
 Custom Limelight AprilTag map: enter verified tag-center positions/orientations in
 [biobuzz_tag_measurements.csv](../config/limelight/biobuzz_tag_measurements.csv), then run

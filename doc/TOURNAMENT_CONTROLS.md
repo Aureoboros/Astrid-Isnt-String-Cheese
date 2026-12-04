@@ -52,16 +52,19 @@ inactive behavior.
 The pulled bumper waypoint navigation is retained. Left/right bumper follows
 the corresponding `HiveAutoRoute.leftHiveApproach()` / `rightHiveApproach()`.
 Blue's left/right endpoints are **(29, −42, 90°)** / **(29, 42, 270°)**; Red
-mirrors both by 180°. A saved/selected alliance is retained for navigation; if
-none was selected and A later establishes field pose, the current field half
-selects the alliance. Navigation starts at measured odometry, never forces
+mirrors both by 180°. Both tournament modes keep the alliance selected during INIT
+for the entire run, including after A resets and driving across field center.
+In INIT, D-pad left selects Red and right selects Blue. TeleTourney inherits the
+last auto alliance when available; without a handoff its explicit default is Red.
+A establishes position and heading, not alliance; seeing a tag does not select
+the team alliance. TeleOpTourney retains its existing start/auto-pose selection. Navigation starts at measured odometry, never forces
 the pose to a waypoint, and never overrides the selected autonomous handoff.
 From elsewhere, it first reaches the outer corridor and approach/park waypoint;
 from the correct park pose it skips that detour. Release sticks/triggers
 before pressing a bumper. Holding a bumper does not restart the route; opposing
 bumper inputs are ignored. Any drive input or an A reset cancels the route and
 returns manual control in the same loop. Arrival tolerance is **1.5 inches / 5°**, with
-an **8-second timeout** specific to bumper navigation. This does not add timeouts
+an **8-second timeout per segment** specific to bumper navigation. This does not add timeouts
 to the Red/Blue autonomous routines. Invalid poses or Pinpoint faults stop navigation.
 The route uses straight segments and nominal corridor clearance; it does not
 detect obstacles or guarantee clearance from other robots.
@@ -70,8 +73,8 @@ Bumpers can be reused after manual driving, a completed move, or a cancelled/
 timed-out move. Each new press captures current Pinpoint pose and starts a fresh
 route and timeout; neither mode requires returning physically to parking first.
 However, the current planned route visits the park approach when starting elsewhere,
-and the total eight-second limit can interrupt a long route, especially at the
-70% TeleTourney cap. Release the bumper before pressing again and release the
+and each corridor/approach segment now gets its own eight-second budget. A trip
+can take longer than eight seconds overall while completed segments keep advancing. Release the bumper before pressing again and release the
 sticks/triggers to start. A different bumper pressed while a route is active does
 not retarget it; cancel with manual input, release, then press the desired bumper.
 
@@ -230,3 +233,30 @@ following telemetry after pressing A with neutral drive controls:
 Field frame becomes known only after the absolute correction is applied. Seeing
 three tags does not substitute for valid field coordinates. The diagnostics do
 not relax map, camera, position or stability checks.
+
+## Checking bumper targets after an A reset
+
+1. During INIT, choose **D-pad left = Red** or **D-pad right = Blue** and check
+   the alliance displayed before Play. During Play these D-pad buttons still pan
+   the turret; they do not switch alliance.
+2. Without a saved auto pose, press A while stationary to establish field position.
+   Confirm `Field frame known: true`, and verify X/Y/heading at a physically known
+   location. The Limelight map and Pedro routes must use the same center and axes.
+   An accepted stable vision pose can still be wrong if the map or mount is wrong.
+3. Check `Bumper navigation alliance`, `LB final target`, and `RB final target`.
+   Targets remain fixed when crossing the field center or resetting with A.
+4. Release sticks/triggers and press one bumper. `Bumper hive navigation` shows
+   the current segment, position/heading error and remaining segment time. It
+   distinguishes cancellation, timeout and arrival. Left/right turret presets
+   remain 0.24 / 0.16. Release the bumper before requesting another route.
+
+| Selected alliance | Left bumper final pose (inches, degrees) | Right bumper final pose |
+| --- | --- | --- |
+| Blue | (29, -42, 90) | (29, 42, 270) |
+| Red | (-29, 42, 270) | (-29, -42, 90) |
+
+These are the existing pulled bumper shooting targets in `HiveAutoRoute`, not the
+primary autonomous shooting poses. They are not inferred from tag ID or current
+robot position. Choosing Red/Blue changes the target route; it does not mirror or
+reset the current measured field pose. Tests cover selected-alliance routes from
+both field halves and center, and multi-segment trips exceeding eight seconds.

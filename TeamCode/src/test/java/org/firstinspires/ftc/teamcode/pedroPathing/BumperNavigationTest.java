@@ -181,4 +181,43 @@ public final class BumperNavigationTest {
     waypointNav.update(false,true,false,false,true,20);
     assertTrue(waypointNav.isActive()); assertSame(io.pose,io.lastFrom);
   }
+
+  @Test public void selectedAllianceDestinationsStayFixedOnEitherFieldHalfAndCenter() {
+    for (Alliance alliance : Alliance.values()) {
+      for (double x : new double[] {-54,0,54}) {
+        for (boolean left : new boolean[] {true,false}) {
+          FakeDrive drive=new FakeDrive(); drive.pose=new Pose(x,0,.7);
+          BumperNavigation selected=new BumperNavigation(drive,new HiveAutoRoute(alliance),1.5,8);
+          double sign=alliance==Alliance.BLUE?1:-1;
+          assertEquals(29*sign,selected.getDestination(left).getX(),0);
+          assertEquals((left?-42:42)*sign,selected.getDestination(left).getY(),0);
+          selected.update(left,!left,false,false,true,0);
+          for(int leg=0;selected.isActive()&&leg<10;leg++) {
+            drive.pose=drive.target;
+            selected.update(false,false,false,false,true,(leg+1)*.1);
+          }
+          assertEquals("ARRIVED",selected.getStatus());
+          assertEquals(29*sign,drive.pose.getX(),0);
+          assertEquals((left?-42:42)*sign,drive.pose.getY(),0);
+        }
+      }
+    }
+  }
+
+  @Test public void completedSegmentsGetFreshBudgetForLongTrips() {
+    for (Alliance alliance : Alliance.values()) {
+      double sign=alliance==Alliance.BLUE?1:-1;
+      FakeDrive drive=new FakeDrive(); drive.pose=new Pose(54*sign,24*sign,0);
+      BumperNavigation route=new BumperNavigation(drive,new HiveAutoRoute(alliance),1.5,8);
+      route.update(true,false,false,false,true,0);
+      double now=0;
+      while(route.isActive()&&now<50) {
+        now+=6; // Every segment succeeds within 8s; the full route takes longer.
+        drive.pose=drive.target;
+        route.update(false,false,false,false,true,now);
+      }
+      assertTrue(now>8);
+      assertEquals("ARRIVED",route.getStatus());
+    }
+  }
 }

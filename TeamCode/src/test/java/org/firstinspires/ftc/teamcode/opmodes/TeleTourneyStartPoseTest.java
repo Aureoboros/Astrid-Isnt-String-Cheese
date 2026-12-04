@@ -40,7 +40,7 @@ public final class TeleTourneyStartPoseTest {
     assertEquals(0, start.getX(), 0); assertEquals(0, start.getY(), 0);
     assertEquals(0, start.getHeading(), 0);
     assertFalse(auto.usesFieldFramePose());
-    assertNull(auto.getNavigationAlliance());
+    assertEquals(Alliance.RED, auto.getNavigationAlliance());
   }
 
   @Test public void outOfFieldHandoffIsRejectedInsteadOfEnablingNavigation() {
@@ -48,7 +48,7 @@ public final class TeleTourneyStartPoseTest {
     TeleTourney auto = new TeleTourney();
     assertEquals(0, auto.selectDefaultStartingPose().getX(), 0);
     assertFalse(auto.usesFieldFramePose());
-    assertNull(auto.getNavigationAlliance());
+    assertEquals(Alliance.RED, auto.getNavigationAlliance());
   }
 
   @Test public void robotControllerRestartOrInvalidHandoffDoesNotAssumeParking() {
@@ -57,5 +57,31 @@ public final class TeleTourneyStartPoseTest {
     TeleTourney auto = new TeleTourney();
     assertEquals(0, auto.selectDefaultStartingPose().getY(), 0);
     assertFalse(auto.usesFieldFramePose());
+  }
+
+  @Test public void explicitAllianceSelectionDoesNotAssumeOrMirrorAnUnknownFieldPose() {
+    TeleTourney mode = new TeleTourney();
+    Pose start = mode.selectDefaultStartingPose();
+    mode.selectNavigationAlliance(false,true);
+    assertEquals(Alliance.BLUE,mode.getNavigationAlliance());
+    assertFalse(mode.usesFieldFramePose());
+    assertEquals(0,start.getX(),0);
+    mode.selectNavigationAlliance(true,true);
+    assertEquals(Alliance.BLUE,mode.getNavigationAlliance());
+    mode.selectNavigationAlliance(true,false);
+    assertEquals(Alliance.RED,mode.getNavigationAlliance());
+  }
+
+  @Test public void changingNavigationAllianceRetainsAbsoluteHandoffPose() {
+    AutoPoseHandoff.save(new Waypoint(60,-47,170),Alliance.BLUE);
+    TeleTourney mode = new TeleTourney();
+    Pose start = mode.selectDefaultStartingPose();
+    mode.selectNavigationAlliance(true,false);
+    AutoPoseHandoff.clear();
+    assertEquals(Alliance.RED,mode.getNavigationAlliance());
+    assertTrue(mode.usesFieldFramePose());
+    assertEquals(60,start.getX(),0);
+    assertEquals(-47,start.getY(),0);
+    assertEquals(Math.toRadians(170),start.getHeading(),1e-9);
   }
 }
