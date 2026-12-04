@@ -325,6 +325,20 @@ boolean bumperNavActive = bumperNavigation.isActive();
           telemetry.addData("RB final target", "X %.1f Y %.1f in, %.0f deg; turret %.2f",
               rightTarget.getX(), rightTarget.getY(), rightTarget.getHeadingDegrees(),
               CameraPanConfig.RIGHT_BUMPER_POSITION);
+          telemetry.addData("LB current position / heading error", "%.1f in / %.1f deg",
+              Math.hypot(leftTarget.getX()-pose.getX(),leftTarget.getY()-pose.getY()),
+              FieldHeading.degrees(leftTarget.getHeadingDegrees()-FieldHeading.fromRadians(pose.getHeading())));
+          telemetry.addData("RB current position / heading error", "%.1f in / %.1f deg",
+              Math.hypot(rightTarget.getX()-pose.getX(),rightTarget.getY()-pose.getY()),
+              FieldHeading.degrees(rightTarget.getHeadingDegrees()-FieldHeading.fromRadians(pose.getHeading())));
+          Pose arrivalPose = bumperNavigation.getLastArrivalPose();
+          Pose arrivalTarget = bumperNavigation.getLastArrivalTarget();
+          if (arrivalPose != null && arrivalTarget != null) {
+            telemetry.addData("Last bumper arrival pose", "X %.2f Y %.2f in, %.1f deg",
+                arrivalPose.getX(),arrivalPose.getY(),FieldHeading.fromRadians(arrivalPose.getHeading()));
+            telemetry.addData("Last bumper arrival target", "X %.2f Y %.2f in, %.1f deg",
+                arrivalTarget.getX(),arrivalTarget.getY(),FieldHeading.fromRadians(arrivalTarget.getHeading()));
+          }
           telemetry.addData("Field frame known", fieldFrameKnown);
           telemetry.addData("Tag relocalization", !tagRelocalize ? "OFF (local-origin OpMode)"
               : String.format("%s%s | tag vs odometry %s", tagMeasuring ? "MEASURING " : "",

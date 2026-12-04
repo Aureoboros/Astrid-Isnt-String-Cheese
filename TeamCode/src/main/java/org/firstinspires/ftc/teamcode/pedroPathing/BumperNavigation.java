@@ -35,6 +35,8 @@ public final class BumperNavigation {
   private List<Waypoint> activeRoute;
   private int waypointIndex;
   private Pose target;
+  private Pose arrivalPose, arrivalTarget;
+  private boolean showLiveArrival;
   private double started;
   private String status = "IDLE";
 
@@ -128,6 +130,7 @@ public final class BumperNavigation {
       return;
     }
     if (!pressed) { return; }
+    showLiveArrival = false;
     if (left && right) { status = "NOT STARTED: both bumpers held"; return; }
     if (!fieldFrameKnown) { status = "NOT STARTED: establish field pose with A or use TeleOpTourney"; return; }
     if (resetBusy) { status = "NOT STARTED: A pose reset"; return; }
@@ -136,6 +139,7 @@ public final class BumperNavigation {
 
     List<Waypoint> approach = approach(left, pose);
     if (arrived(pose, targetPose(approach.get(approach.size() - 1), pose))) {
+      recordArrival(pose,targetPose(approach.get(approach.size()-1),pose));
       status = "ALREADY AT TARGET"; return;
     }
     activeRoute = new ArrayList<>();
@@ -185,9 +189,33 @@ public final class BumperNavigation {
         && (!waypointHeadings || Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle))) <= Math.toRadians(5));
   }
   private static Pose toPose(Waypoint p) { return new Pose(p.getX(), p.getY(), Math.toRadians(p.getHeadingDegrees())); }
-  private void finish(String reason) { io.cancel(); active = false; activeRoute = null; status = reason; }
+  private void finish(String reason) {
+    showLiveArrival = "ARRIVED".equals(reason) || "ALREADY AT TARGET".equals(reason);
+    if (showLiveArrival) { recordArrival(io.getPose(),target); }
+    // Capture the completed pose before returning control to manual driving.
+    io.cancel(); active = false; activeRoute = null; status = reason;
+  }
+  private void recordArrival(Pose pose,Pose destination) {
+    arrivalPose = copy(pose); arrivalTarget = copy(destination); showLiveArrival = true;
+  }
+  private static Pose copy(Pose pose) {
+    return pose == null ? null : new Pose(pose.getX(),pose.getY(),pose.getHeading());
+  }
   public boolean isActive() { return active; }
-  public String getStatus() { return status; }
+  public String getStatus() {
+    if (showLiveArrival && arrivalTarget != null) {
+      Pose current = io.getPose();
+      if (!io.ready() || !finite(current)) { return "POSE UNAVAILABLE: previous move arrived"; }
+      if (!arrived(current,arrivalTarget)) {
+        double error = FieldHeading.fromRadians(arrivalTarget.getHeading()-current.getHeading());
+        return String.format("OFF TARGET: previous move arrived; now %.1f in / %.1f deg away",
+            Math.hypot(arrivalTarget.getX()-current.getX(),arrivalTarget.getY()-current.getY()),error);
+      }
+    }
+    return status;
+  }
+  public Pose getLastArrivalPose() { return copy(arrivalPose); }
+  public Pose getLastArrivalTarget() { return copy(arrivalTarget); }
   /** Operator-visible destinations use exactly the same route selection as a bumper press. */
   public Waypoint getDestination(boolean left) {
     List<Waypoint> points = approach(left, io.getPose());

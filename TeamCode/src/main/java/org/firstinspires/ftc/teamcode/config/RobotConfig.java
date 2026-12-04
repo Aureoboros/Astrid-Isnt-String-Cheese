@@ -69,8 +69,10 @@ public final class RobotConfig {
     /** Configured distance per encoder tick, shared by both Pinpoint pods. */
     public static final double INCHES_PER_TICK = 1.0 / TICKS_PER_INCH;
     // Forward/X pod: positive offset left of center. Strafe/Y pod: positive offset ahead of center.
-    public static final double FORWARD_POD_Y_INCHES = 0.0;
-    public static final double STRAFE_POD_X_INCHES = 0.0;
+    // Forward-measuring pod contact is 1 inch right of robot center.
+    public static final double FORWARD_POD_Y_INCHES = -1.0;
+    // 18-inch robot: center is 9 inches from front; pod contact is 11 inches from front.
+    public static final double STRAFE_POD_X_INCHES = -2.0;
     public static final GoBildaPinpointDriver.EncoderDirection FORWARD_DIRECTION =
         GoBildaPinpointDriver.EncoderDirection.FORWARD;
     public static final GoBildaPinpointDriver.EncoderDirection STRAFE_DIRECTION =

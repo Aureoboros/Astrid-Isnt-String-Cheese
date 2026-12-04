@@ -274,3 +274,34 @@ orientation; the current measured bumper targets use 0° or 180°. `FieldHeading
 entries share the updated telemetry and reset path. Red/Blue mirror calculations
 retain their physical 180° rotation. Field coordinates and the aligned `.fmap`
 remain unchanged; deploy the updated app to use the signed heading displays.
+
+## Arrival status and robot-reference checks
+
+`ARRIVED` records that the measured Pedro/Pinpoint pose reached the bumper target
+within 1.5 inches and 5°. Telemetry now rechecks that completed target against the
+live pose. If position or heading later changes, including after an A reset or
+vision correction, it shows `OFF TARGET: previous move arrived` with current error.
+It does not automatically restart driving. `Last bumper arrival pose` and
+`Last bumper arrival target` preserve the completion snapshot; `LB/RB current
+position / heading error` show each destination's error against current pose.
+
+For Blue left, target (-51, 16, 0°) and current pose (-51, 10, 0°) mean six inches
+of current error. That cannot satisfy the arrival check. A stored completion at
+Y=16 followed by live Y=10 indicates a later reported-pose change; a different
+stored target indicates different route/settings in the running app. These are
+separate from the physical discrepancy between robot center and localization.
+
+Coordinates are intended to track robot center. The configured Pinpoint pod
+offsets in `RobotConfig.Pinpoint` now include `STRAFE_POD_X_INCHES = -2`: the
+18-inch robot’s center is 9 inches from the front, and the pod contact is 11 inches
+from the front. `FORWARD_POD_Y_INCHES = -1` records the forward-measuring wheel
+contact 1 inch right of center. Left is positive, right negative; forward is
+positive, back negative. These measured offsets now feed the shared Pedro/Pinpoint
+configuration; off-center pods can
+produce rotation-induced position drift when offsets are wrong. The completion
+status change does not calibrate the Limelight field geometry.
+
+After deploying the measured pod offsets, perform a fresh A reset at a known
+position. Rotate about the robot center and check that X/Y stay approximately
+constant, then repeat a bumper move. The field map and bumper coordinates remain
+unchanged; compare the arrival snapshot and live error to check any remaining drift.

@@ -265,4 +265,49 @@ public final class BumperNavigationTest {
       }
     }
   }
+
+  @Test public void sixInchesShortCannotCountAsCurrentArrival() {
+    FakeDrive drive=new FakeDrive(); drive.pose=new Pose(-51,44,0);
+    BumperNavigation route=new BumperNavigation(drive,new HiveAutoRoute(Alliance.BLUE),1.5,8);
+    route.update(true,false,false,false,true,0);
+    drive.pose=new Pose(-51,10,0);
+    route.update(false,false,false,false,true,.1);
+    assertTrue(route.isActive());
+    assertFalse(route.getStatus().contains("ARRIVED"));
+    assertNull(route.getLastArrivalPose());
+  }
+
+  @Test public void arrivalMessageRechecksLivePoseAndKeepsCompletionSnapshot() {
+    FakeDrive drive=new FakeDrive(); drive.pose=new Pose(-51,44,0);
+    BumperNavigation route=new BumperNavigation(drive,new HiveAutoRoute(Alliance.BLUE),1.5,8);
+    route.update(true,false,false,false,true,0);
+    drive.pose=new Pose(-51,16,0);
+    route.update(false,false,false,false,true,.1);
+    assertEquals("ARRIVED",route.getStatus());
+    int starts=drive.starts;
+    drive.pose=new Pose(-51,10,0); // A pose correction or movement after completion.
+    // Telemetry must reflect the new pose even before the next navigation update.
+    assertTrue(route.getStatus().startsWith("OFF TARGET"));
+    assertTrue(route.getStatus().contains("6.0 in"));
+    assertEquals(16,route.getLastArrivalPose().getY(),0);
+    assertEquals(16,route.getLastArrivalTarget().getY(),0);
+    assertFalse(route.isActive()); assertEquals(starts,drive.starts);
+    assertNotSame(drive.pose,route.getLastArrivalPose());
+    assertNotSame(route.getLastArrivalPose(),route.getLastArrivalPose());
+    drive.pose=new Pose(-51,16,0);
+    assertEquals("ARRIVED",route.getStatus());
+  }
+
+  @Test public void alreadyAtTargetStatusAlsoStopsClaimingArrivalAfterPoseChanges() {
+    FakeDrive drive=new FakeDrive(); drive.pose=new Pose(-51,16,0);
+    BumperNavigation route=new BumperNavigation(drive,new HiveAutoRoute(Alliance.BLUE),1.5,8);
+    route.update(true,false,false,false,true,0);
+    assertEquals("ALREADY AT TARGET",route.getStatus());
+    assertEquals(0,drive.starts);
+    drive.pose=new Pose(-51,16,Math.PI/2);
+    assertTrue(route.getStatus().startsWith("OFF TARGET"));
+    assertEquals(0,drive.starts);
+    drive.ready=false;
+    assertTrue(route.getStatus().startsWith("POSE UNAVAILABLE"));
+  }
 }

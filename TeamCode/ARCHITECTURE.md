@@ -121,7 +121,9 @@ not choose a bus; `RobotConfig.Hardware.PINPOINT_I2C_BUS` documents the required
 
 Set the shared pod resolution, pod directions, and center offsets in `RobotConfig.Pinpoint`.
 `FORWARD_POD_Y_INCHES` is positive left of center; `STRAFE_POD_X_INCHES` is positive ahead of
-center. Both offsets are still zero and require measurement. At heading 0°,
+center. The strafe pod is configured at -2 inches (18-inch robot, contact 11 inches
+behind the front). The forward-measuring pod is configured at -1 inch: its wheel
+contact is 1 inch right of center. At heading 0°,
 positive X is forward and positive Y is left. The autonomous route currently resets its starting
 pose to `(0, 0, 0°)`.
 
@@ -324,8 +326,9 @@ heading counterclockwise. `TeleTourney` converts the shared controller's right-s
 commands to those conventions.
 
 The follower PID values and drivetrain velocities in `pedroPathing.Constants` are library defaults,
-not calibrated robot values. The pod offsets in `RobotConfig.Pinpoint` are still zero and
-must be measured. Before using autonomous:
+not calibrated robot values. The measured pod offsets in `RobotConfig.Pinpoint` are
+forward pod Y=-1 inch (right) and strafe pod X=-2 inches (back). Verify rotation
+compensation and distance calibration on the physical robot. Before using autonomous:
 
 1. Use `Tuning` → Localization → Localization Test to verify forward increases X, left increases
    Y, and counterclockwise rotation increases heading. Translation should stay nearly constant
