@@ -14,8 +14,8 @@ Buttons act once per press; overlapping presses on both controllers count once.
 | D-pad up / down | Shooter + / −50 RPM, bounded to 0–6000 |
 | D-pad left / right | Pan turret left / right while held; automatic tracking resumes on release |
 | A | One-shot absolute Limelight field position **and heading** reset |
-| Left bumper | Hive waypoint route: Blue (29, −42, 90°); Red (−29, 42, 270°) |
-| Right bumper | Hive waypoint route: Blue (29, 42, 270°); Red (−29, −42, 90°) |
+| Left bumper | Hive waypoint route: Blue (29, −42, 90°); Red (−29, 42, −90°) |
+| Right bumper | Hive waypoint route: Blue (29, 42, −90°); Red (−29, −42, 90°) |
 
 The gate starts in HOLD at Play with 40 RPM reverse selected. Its existing jam
 recovery remains active while feeding. Selected speeds survive mechanism toggles. Motors remain unpowered during INIT and stop on Driver Station STOP.
@@ -51,7 +51,7 @@ inactive behavior.
 
 The pulled bumper waypoint navigation is retained. Left/right bumper follows
 the corresponding `HiveAutoRoute.leftHiveApproach()` / `rightHiveApproach()`.
-Blue's left/right endpoints are **(29, −42, 90°)** / **(29, 42, 270°)**; Red
+Blue's left/right endpoints are **(29, −42, 90°)** / **(29, 42, −90°)**; Red
 mirrors both by 180°. Both tournament modes keep the alliance selected during INIT
 for the entire run, including after A resets and driving across field center.
 In INIT, D-pad left selects Red and right selects Blue. TeleTourney inherits the
@@ -252,11 +252,22 @@ not relax map, camera, position or stability checks.
 
 | Selected alliance | Left bumper final pose (inches, degrees) | Right bumper final pose |
 | --- | --- | --- |
-| Blue | (29, -42, 90) | (29, 42, 270) |
-| Red | (-29, 42, 270) | (-29, -42, 90) |
+| Blue | (29, -42, 90) | (29, 42, -90) |
+| Red | (-29, 42, -90) | (-29, -42, 90) |
 
 These are the existing pulled bumper shooting targets in `HiveAutoRoute`, not the
 primary autonomous shooting poses. They are not inferred from tag ID or current
 robot position. Choosing Red/Blue changes the target route; it does not mirror or
 reset the current measured field pose. Tests cover selected-alliance routes from
 both field halves and center, and multi-segment trips exceeding eight seconds.
+
+## Signed heading convention
+
+All field poses, waypoint targets and heading telemetry use **−180°..+180°**.
+The measured tag-42 reference direction is 0°; left/CCW is positive and right/CW
+is negative. Former 270° targets are now represented as −90°, with the same
+physical orientation. `FieldHeading.java` owns the degree/radian conversion, and
+`Waypoint` / `PoseEstimate` normalize headings at construction. Both tournament
+entries share the updated telemetry and reset path. Red/Blue mirror calculations
+retain their physical 180° rotation. Field coordinates and the aligned `.fmap`
+remain unchanged; deploy the updated app to use the signed heading displays.

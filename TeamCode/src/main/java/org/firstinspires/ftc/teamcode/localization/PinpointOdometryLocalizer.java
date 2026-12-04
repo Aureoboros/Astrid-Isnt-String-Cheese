@@ -25,7 +25,7 @@ public final class PinpointOdometryLocalizer {
 
   public PoseEstimate getPoseEstimate() {
     Pose pose = localizer.getPose();
-    return new PoseEstimate(pose.getX(), pose.getY(), Math.toDegrees(pose.getHeading()));
+    return new PoseEstimate(pose.getX(), pose.getY(), FieldHeading.fromRadians(pose.getHeading()));
   }
 
   public GoBildaPinpointDriver getPinpoint() { return localizer.getPinpoint(); }

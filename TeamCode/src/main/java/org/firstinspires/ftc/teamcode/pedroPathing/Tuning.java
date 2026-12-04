@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.pedroPathing;
 
+import org.firstinspires.ftc.teamcode.localization.FieldHeading;
 import org.firstinspires.ftc.teamcode.telemetry.OdometryTelemetry;
 
 import static org.firstinspires.ftc.teamcode.pedroPathing.Tuning.changes;
@@ -208,7 +209,7 @@ class LocalizationTest extends OpMode {
         telemetryM.addData("Pose Source", "Pedro: Pinpoint (2 pods + onboard IMU)");
         telemetryM.addData("Field X (in)", pose.getX());
         telemetryM.addData("Field Y (in)", pose.getY());
-        telemetryM.addData("Heading (deg)", Math.toDegrees(pose.getHeading()));
+        telemetryM.addData("Heading (deg)", FieldHeading.fromRadians(pose.getHeading()));
         telemetryM.addData("Total Heading (deg)", Math.toDegrees(follower.getTotalHeading()));
         telemetryM.addData("Pinpoint Status", pinpoint.getDeviceStatus());
         telemetryM.addData("Connection", pinpoint.getConnectionInfo());

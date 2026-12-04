@@ -98,7 +98,7 @@ public final class BiobuzzFieldMap {
       case WEST: return new Waypoint(-HALF_FIELD_INCHES + halfLength, start.alongWallInches, 0);
       case EAST: return new Waypoint(HALF_FIELD_INCHES - halfLength, start.alongWallInches, 180);
       case SOUTH: return new Waypoint(start.alongWallInches, -HALF_FIELD_INCHES + halfLength, 90);
-      case NORTH: return new Waypoint(start.alongWallInches, HALF_FIELD_INCHES - halfLength, 270);
+      case NORTH: return new Waypoint(start.alongWallInches, HALF_FIELD_INCHES - halfLength, -90);
       default: throw new IllegalStateException("Unknown wall");
     }
   }

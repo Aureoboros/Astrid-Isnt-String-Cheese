@@ -40,13 +40,13 @@ Shooting poses are team-chosen estimates, NOT FIRST-prescribed positions or veri
 
 | Stage | Red pose (X, Y, heading degrees) | Blue pose |
 | --- | --- | --- |
-| Required wall-contact start | (−36, −72 + half robot length, 90) | (36, 72 − half robot length, 270) |
-| Clear wall | (−36, −51, 90) | (36, 51, 270) |
-| First approach | (−36, −40, 90) | (36, 40, 270) |
-| Shooting batch 1 (hive side 1): initially raised cell (Limelight fix here) | (−12.75, −40, 90) | (12.75, 40, 270) |
+| Required wall-contact start | (−36, −72 + half robot length, 90) | (36, 72 − half robot length, -90) |
+| Clear wall | (−36, −51, 90) | (36, 51, -90) |
+| First approach | (−36, −40, 90) | (36, 40, -90) |
+| Shooting batch 1 (hive side 1): initially raised cell (Limelight fix here) | (−12.75, −40, 90) | (12.75, 40, -90) |
 | Flower 1 intake approach → pickup | (−49, −24, 180) → (−57, −24, 180) | (49, 24, 0) → (57, 24, 0) |
-| Flower 2 intake approach → pickup | (−24, 49, 90) → (−24, 57, 90) | (24, −49, 270) → (24, −57, 270) |
-| Shooting batches 2 and 3 (hive side 2): opposite cell | (−12.75, 40, 270) | (12.75, −40, 90) |
+| Flower 2 intake approach → pickup | (−24, 49, 90) → (−24, 57, 90) | (24, −49, -90) → (24, −57, -90) |
+| Shooting batches 2 and 3 (hive side 2): opposite cell | (−12.75, 40, -90) | (12.75, −40, 90) |
 | Outside transit corridor | X = −44 | X = 44 |
 | Nominal loading-zone park | (−60, 36, 180) | (60, −36, 0) |
 

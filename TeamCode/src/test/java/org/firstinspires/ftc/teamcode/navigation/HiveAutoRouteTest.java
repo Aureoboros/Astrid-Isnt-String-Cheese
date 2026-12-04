@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.navigation;
 
+import org.firstinspires.ftc.teamcode.localization.FieldHeading;
 import static org.junit.Assert.*;
 import java.util.List;
 import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
@@ -17,7 +18,7 @@ public final class HiveAutoRouteTest {
     for (int i = 0; i < red.size(); i++) {
       assertEquals(-red.get(i).getX(), blue.get(i).getX(), 1e-6);
       assertEquals(-red.get(i).getY(), blue.get(i).getY(), 1e-6);
-      assertEquals((red.get(i).getHeadingDegrees() + 180) % 360, blue.get(i).getHeadingDegrees(), 1e-6);
+      assertEquals(FieldHeading.degrees(red.get(i).getHeadingDegrees() + 180), blue.get(i).getHeadingDegrees(), 1e-6);
     }
   }
   @Test public void endpointsFitMaximumStartingFootprintAndOwnHalf() {

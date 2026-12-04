@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.navigation;
 
+import org.firstinspires.ftc.teamcode.localization.FieldHeading;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -22,7 +23,7 @@ public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
 
   @Override public List<Waypoint> oppositeApproach() {
     return points(new Waypoint(-44, -40, 90), new Waypoint(-44, 40, 90),
-        new Waypoint(-44, oppositeShotY(), 90), new Waypoint(-12.75, oppositeShotY(), 270));
+        new Waypoint(-44, oppositeShotY(), 90), new Waypoint(-12.75, oppositeShotY(), -90));
   }
 
   @Override public List<Stage> stages() { return STAGES; }
@@ -49,12 +50,12 @@ public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
       case GARDEN_PICKUP:
         // Strafe clear of the hive at the shooting heading, then turn in place in the corridor.
         // Do not blend a 180-degree turn with the first 31.25-inch strafe.
-        return points(new Waypoint(-44, -40, 90), new Waypoint(-44, -40, 270),
-            new Waypoint(-44, -52, 270),
-            new Waypoint(-60, -52, 270));
+        return points(new Waypoint(-44, -40, 90), new Waypoint(-44, -40, -90),
+            new Waypoint(-44, -52, -90),
+            new Waypoint(-60, -52, -90));
       case FIRST_REFILL_SHOT:
         // Back out to the garden approach before turning; return to the SAME first side.
-        return points(new Waypoint(-60, -52, 270), new Waypoint(-44, -52, 270),
+        return points(new Waypoint(-60, -52, -90), new Waypoint(-44, -52, -90),
             new Waypoint(-44, -52, 90),
             new Waypoint(-44, -40, 90), new Waypoint(-12.75, -40, 90));
       case FLOWER_1_PICKUP:
@@ -64,15 +65,15 @@ public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
       case SECOND_INITIAL_SHOT:
         // Back away from flower 1; use the outer corridor around the hive.
         return points(new Waypoint(-44, -24, 180), new Waypoint(-44, 40, 90),
-            new Waypoint(-44, oppositeShotY(), 90), new Waypoint(-12.75, oppositeShotY(), 270));
+            new Waypoint(-44, oppositeShotY(), 90), new Waypoint(-12.75, oppositeShotY(), -90));
       case FLOWER_2_PICKUP:
         // Face the flower during lateral travel, not on the short final approach segment.
         return points(new Waypoint(-24, oppositeShotY(), 90),
             new Waypoint(-24, 49 - PreloadedHiveAutoConfig.FLOWER_PICKUP_DEPTH_INCHES, 90));
       case SECOND_REFILL_SHOT:
         // Back away from flower 2, then return to the SAME side 2 for its second batch.
-        return points(new Waypoint(-24, 49, 90), new Waypoint(-24, oppositeShotY(), 270),
-            new Waypoint(-12.75, oppositeShotY(), 270));
+        return points(new Waypoint(-24, 49, 90), new Waypoint(-24, oppositeShotY(), -90),
+            new Waypoint(-12.75, oppositeShotY(), -90));
       default: throw new IllegalArgumentException("Stage is not in this route");
     }
   }
@@ -95,7 +96,7 @@ public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
     // Turn in the outer corridor before moving laterally to the inner parking corner.
     double redCurrentY = alliance == Alliance.RED ? current.getY() : -current.getY();
     double redHeading = alliance == Alliance.RED ? current.getHeadingDegrees()
-        : (current.getHeadingDegrees() + 180) % 360;
+        : FieldHeading.degrees(current.getHeadingDegrees() + 180);
     return points(new Waypoint(-44, redCurrentY, redHeading),
         new Waypoint(-44, PreloadedHiveAutoConfig.RED_PARK_CORNER_Y, 180),
         new Waypoint(PreloadedHiveAutoConfig.RED_PARK_CORNER_X,

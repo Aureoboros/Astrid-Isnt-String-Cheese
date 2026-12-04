@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.pedroPathing;
 
+import org.firstinspires.ftc.teamcode.localization.FieldHeading;
 import com.pedropathing.geometry.Pose;
 import java.util.List;
 import org.firstinspires.ftc.teamcode.localization.AprilTagObservation;
@@ -26,7 +27,7 @@ public final class PedroAprilTagValidation {
       boolean aDown, boolean bDown) {
     this.connected = connected;
     PoseEstimate pose = new PoseEstimate(pedroPose.getX(), pedroPose.getY(),
-        Math.toDegrees(pedroPose.getHeading()));
+        FieldHeading.fromRadians(pedroPose.getHeading()));
     boolean capture = aDown && !previousA;
     boolean clear = bDown && !previousB;
     previousA = aDown;

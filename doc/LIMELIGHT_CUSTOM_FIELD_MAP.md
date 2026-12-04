@@ -152,7 +152,7 @@ you measured. Add rows for any other measured tags. IDs must be unique.
 | `verified` | `true` after physically verifying the row |
 
 For upright tags, roll and pitch are zero. Yaw describes the outward normal of
-the printed face: 0° faces +X, 90° faces +Y, 180° faces -X, 270° faces -Y.
+the printed face: 0° faces +X, 90° faces +Y, 180° faces -X, −90° faces -Y.
 At zero orientation, local +X points outward from the printed face and local +Z
 points up. Rotations use `Rz(yaw) * Ry(pitch) * Rx(roll)`; positive pitch tilts the
 outward normal downward. A leaning tag needs its actual tilt rather than zero.

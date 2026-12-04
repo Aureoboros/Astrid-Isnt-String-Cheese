@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import org.firstinspires.ftc.teamcode.localization.FieldHeading;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.Pose;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
@@ -82,7 +83,7 @@ public final class HoldPositionTeleOp extends LinearOpMode {
             command.getStrafe(),
             command.getRotate());
         telemetry.addData("Field Position", "X %.2f in, Y %.2f in", pose.getX(), pose.getY());
-        telemetry.addData("Heading", "%.1f°", Math.toDegrees(pose.getHeading()));
+        telemetry.addData("Heading", "%.1f°", FieldHeading.fromRadians(pose.getHeading()));
         if (hold.getMode() == PositionHoldControls.Mode.HOLDING) {
           telemetry.addData(
               "Hold Target",

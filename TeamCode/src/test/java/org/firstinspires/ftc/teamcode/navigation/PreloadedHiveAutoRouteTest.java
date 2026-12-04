@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.navigation;
 
+import org.firstinspires.ftc.teamcode.localization.FieldHeading;
 import static org.junit.Assert.*;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -96,7 +97,7 @@ public final class PreloadedHiveAutoRouteTest {
         Waypoint shot = last(r.approach(stage));
         assertEquals(-12.75 * sign, shot.getX(), 0);
         assertEquals(46 * sign, shot.getY(), 0);
-        assertEquals(a == Alliance.RED ? 270 : 90, shot.getHeadingDegrees(), 0);
+        assertEquals(a == Alliance.RED ? -90 : 90, shot.getHeadingDegrees(), 0);
       }
       Waypoint park = last(r.parkFrom(last(r.approach(Stage.SECOND_REFILL_SHOT))));
       assertEquals(PreloadedHiveAutoConfig.RED_PARK_CORNER_X * sign, park.getX(), 0);
@@ -108,7 +109,7 @@ public final class PreloadedHiveAutoRouteTest {
     for (Alliance a : Alliance.values()) {
       PreloadedHiveAutoRoute r = new PreloadedHiveAutoRoute(a);
       List<Waypoint> approach = r.approach(Stage.FLOWER_2_PICKUP);
-      double heading = a == Alliance.RED ? 90 : 270;
+      double heading = a == Alliance.RED ? 90 : -90;
       assertEquals(heading, approach.get(0).getHeadingDegrees(), 0);
       assertEquals(heading, last(approach).getHeadingDegrees(), 0);
       assertEquals(heading, r.pickupTarget(Stage.FLOWER_2_PICKUP).getHeadingDegrees(), 0);
@@ -189,6 +190,6 @@ public final class PreloadedHiveAutoRouteTest {
   private static void compare(Waypoint red, Waypoint blue) {
     assertEquals(-red.getX(), blue.getX(), 1e-6);
     assertEquals(-red.getY(), blue.getY(), 1e-6);
-    assertEquals((red.getHeadingDegrees() + 180) % 360, blue.getHeadingDegrees(), 1e-6);
+    assertEquals(FieldHeading.degrees(red.getHeadingDegrees() + 180), blue.getHeadingDegrees(), 1e-6);
   }
 }

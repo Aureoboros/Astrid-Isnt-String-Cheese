@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import org.firstinspires.ftc.teamcode.localization.FieldHeading;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ftc.localization.localizers.PinpointLocalizer;
 import com.pedropathing.geometry.BezierLine;
@@ -208,14 +209,14 @@ public final class FortyEight extends LinearOpMode {
             new Waypoint(-49, -24, 180));
       case SIDE_2_FIRST_SHOT:
         // Back off the flower wall first, then up the corridor to hive side 2.
-        return points(alliance, new Waypoint(-44, -24, 180), new Waypoint(-44, 40, 270),
-            new Waypoint(-12.75, 40, 270));
+        return points(alliance, new Waypoint(-44, -24, 180), new Waypoint(-44, 40, -90),
+            new Waypoint(-12.75, 40, -90));
       case FLOWER_2_PICKUP:
-        return points(alliance, new Waypoint(-24, 40, 270), new Waypoint(-24, 40, 90),
+        return points(alliance, new Waypoint(-24, 40, -90), new Waypoint(-24, 40, 90),
             new Waypoint(-24, 49, 90));
       case SIDE_2_SECOND_SHOT:
-        return points(alliance, new Waypoint(-24, 49, 90), new Waypoint(-24, 40, 270),
-            new Waypoint(-12.75, 40, 270));
+        return points(alliance, new Waypoint(-24, 49, 90), new Waypoint(-24, 40, -90),
+            new Waypoint(-12.75, 40, -90));
       default: throw new IllegalArgumentException("Unknown stage");
     }
   }
@@ -233,7 +234,7 @@ public final class FortyEight extends LinearOpMode {
     if (alliance == Alliance.BLUE) {
       for (int i = 0; i < red.length; i++) {
         Waypoint p = red[i];
-        red[i] = new Waypoint(-p.getX(), -p.getY(), (p.getHeadingDegrees() + 180) % 360);
+        red[i] = new Waypoint(-p.getX(), -p.getY(), FieldHeading.degrees(p.getHeadingDegrees() + 180));
       }
     }
     return Collections.unmodifiableList(Arrays.asList(red));
@@ -505,5 +506,5 @@ public final class FortyEight extends LinearOpMode {
   }
 
   private static Pose pose(Waypoint p) { return new Pose(p.getX(), p.getY(), Math.toRadians(p.getHeadingDegrees())); }
-  private static Waypoint waypoint(Pose p) { return new Waypoint(p.getX(), p.getY(), Math.toDegrees(p.getHeading())); }
+  private static Waypoint waypoint(Pose p) { return new Waypoint(p.getX(), p.getY(), FieldHeading.fromRadians(p.getHeading())); }
 }

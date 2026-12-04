@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.pedroPathing;
 
+import org.firstinspires.ftc.teamcode.localization.FieldHeading;
 import com.bylazar.field.FieldManager;
 import com.bylazar.field.PanelsField;
 import com.bylazar.field.Style;
@@ -120,7 +121,7 @@ public final class XYZPushTuna extends OpMode {
         telemetry.addLine("Tune shared Constants.followerConstants translational / heading PIDF.");
         telemetry.addData("Pose Source", "Pinpoint: two pods + onboard IMU; local tuning origin (72,72)");
         telemetry.addData("Pose", "X %.2f, Y %.2f in; heading %.1f deg",
-                p.getX(), p.getY(), Math.toDegrees(p.getHeading()));
+                p.getX(), p.getY(), FieldHeading.fromRadians(p.getHeading()));
         telemetry.addData("Pinpoint Status", pinpoint.getDeviceStatus());
         telemetry.addData("Raw Odo X / Y Ticks", "%d / %d", pinpoint.getEncoderX(), pinpoint.getEncoderY());
         if (panelsTelemetry != null) { panelsTelemetry.addData("Status", status); }
@@ -128,7 +129,7 @@ public final class XYZPushTuna extends OpMode {
             double angle = holdTarget.getHeading() - p.getHeading();
             double headingError = Math.toDegrees(Math.atan2(Math.sin(angle), Math.cos(angle)));
             telemetry.addData("Hold Target", "X %.2f, Y %.2f in; heading %.1f deg",
-                    holdTarget.getX(), holdTarget.getY(), Math.toDegrees(holdTarget.getHeading()));
+                    holdTarget.getX(), holdTarget.getY(), FieldHeading.fromRadians(holdTarget.getHeading()));
             telemetry.addData("Error X / Y", "%.2f / %.2f in",
                     holdTarget.getX() - p.getX(), holdTarget.getY() - p.getY());
             telemetry.addData("Heading Error", "%.2f deg", headingError);

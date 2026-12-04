@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.navigation;
 
+import org.firstinspires.ftc.teamcode.localization.FieldHeading;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -48,12 +49,12 @@ public class HiveAutoRoute {
 
   public List<Waypoint> oppositeApproach() {
     return points(new Waypoint(-44, -40, 90), new Waypoint(-44, 40, 90),
-        new Waypoint(-12.75, 40, 270));
+        new Waypoint(-12.75, 40, -90));
   }
 
   public List<Waypoint> leftHiveApproach() {
     // Templates are RED poses; points() rotates them 180 degrees for Blue.
-    return points(new Waypoint(-61, 48, 180), new Waypoint(-29, 42, 270));
+    return points(new Waypoint(-61, 48, 180), new Waypoint(-29, 42, -90));
   }
 
   public List<Waypoint> rightHiveApproach() {
@@ -91,13 +92,13 @@ public class HiveAutoRoute {
         return points(new Waypoint(-44, -40, 90), new Waypoint(-44, 40, 90),
             new Waypoint(-24, 40, 90), new Waypoint(-24, 49, 90));
       case SECOND_INITIAL_SHOT:
-        return points(new Waypoint(-24, 49, 90), new Waypoint(-24, 40, 270), new Waypoint(-12.75, 40, 270));
+        return points(new Waypoint(-24, 49, 90), new Waypoint(-24, 40, -90), new Waypoint(-12.75, 40, -90));
       case GARDEN_PICKUP:
-        return points(new Waypoint(-44, 40, 270), new Waypoint(-44, -52, 270), new Waypoint(-60, -52, 270));
+        return points(new Waypoint(-44, 40, -90), new Waypoint(-44, -52, -90), new Waypoint(-60, -52, -90));
       case SECOND_REFILL_SHOT:
         // Reverse away from the garden wall before turning; do not rotate an 18-inch robot at Y=-60.
-        return points(new Waypoint(-60, -52, 270), new Waypoint(-44, -52, 0),
-            new Waypoint(-44, 40, 0), new Waypoint(-12.75, 40, 270));
+        return points(new Waypoint(-60, -52, -90), new Waypoint(-44, -52, 0),
+            new Waypoint(-44, 40, 0), new Waypoint(-12.75, 40, -90));
       default: throw new IllegalArgumentException("Unknown stage");
     }
   }
@@ -107,7 +108,7 @@ public class HiveAutoRoute {
     switch (stage) {
       case FLOWER_1_PICKUP: return points(new Waypoint(-57, -24, 180)).get(0);
       case FLOWER_2_PICKUP: return points(new Waypoint(-24, 57, 90)).get(0);
-      case GARDEN_PICKUP: return points(new Waypoint(-60, -60, 270)).get(0);
+      case GARDEN_PICKUP: return points(new Waypoint(-60, -60, -90)).get(0);
       default: throw new IllegalArgumentException("Not a pickup stage");
     }
   }
@@ -117,7 +118,7 @@ public class HiveAutoRoute {
       for (int i = 0; i < red.length; i++) {
         Waypoint p = red[i];
         red[i] = new Waypoint(-p.getX(), -p.getY(),
-            (p.getHeadingDegrees() + 180) % 360);
+            FieldHeading.degrees(p.getHeadingDegrees() + 180));
       }
     }
     return Collections.unmodifiableList(Arrays.asList(red));

@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import org.firstinspires.ftc.teamcode.localization.FieldHeading;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ftc.localization.localizers.PinpointLocalizer;
 import com.pedropathing.geometry.BezierLine;
@@ -132,7 +133,7 @@ public final class SquareTestAuto extends LinearOpMode {
     Pose pose = follower.getPose();
     results.add(String.format(
         "%s: ends %.2f in from start; heading %.1f° (target error %.1f°); worst corner %.2f in; at X %.2f, Y %.2f",
-        shape.getLabel(), positionError(home), Math.toDegrees(pose.getHeading()), Math.toDegrees(headingError(home)),
+        shape.getLabel(), positionError(home), FieldHeading.fromRadians(pose.getHeading()), Math.toDegrees(headingError(home)),
         worstCornerError, pose.getX(), pose.getY()));
     return true;
   }
@@ -184,7 +185,7 @@ public final class SquareTestAuto extends LinearOpMode {
     Pose pose = follower.getPose();
     telemetry.addData("Status", status);
     telemetry.addData("Pose", "X %.2f, Y %.2f in; heading %.1f deg",
-        pose.getX(), pose.getY(), Math.toDegrees(pose.getHeading()));
+        pose.getX(), pose.getY(), FieldHeading.fromRadians(pose.getHeading()));
     if (target != null) {
       telemetry.addData("Target", "X %.2f, Y %.2f in; heading %.1f deg",
           target.getX(), target.getY(), target.getHeadingDegrees());

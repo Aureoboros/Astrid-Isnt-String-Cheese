@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.control;
 
+import org.firstinspires.ftc.teamcode.localization.FieldHeading;
+
 /** Captures heading at strafe start; returns Pedro CCW rotation with immediate driver override. */
 public final class StrafeHeadingHold {
   private final double kP, kI, kD, maxTurn, maxIntegral, deadbandDegrees;
@@ -59,7 +61,7 @@ public final class StrafeHeadingHold {
     lastTime = Double.NaN;
   }
   public boolean isActive() { return active; }
-  public double getTargetDegrees() { return Math.toDegrees(target); }
+  public double getTargetDegrees() { return FieldHeading.fromRadians(target); }
   public double getErrorDegrees() { return error; }
   public double getCorrection() { return correction; }
   private static double wrap(double a) { return Math.atan2(Math.sin(a), Math.cos(a)); }

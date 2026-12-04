@@ -119,3 +119,11 @@ spin-up and pauses intake during blocked/recovering gate feeds. Intake uses
 `RobotConfig.Mechanisms.INTAKE_TARGET_RPM` (435) for shooting and pickups.
 `holdMechanisms()` retains position between actions; `stopMechanisms()` releases
 torque on STOP/fault/final cleanup.
+
+## Field heading convention
+
+[FieldHeading.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/localization/FieldHeading.java)
+normalizes degree/radian headings to −180°..+180°. Zero is the fixed +X direction
+verified at the tag-42 reference; left/CCW is positive, right/CW negative.
+`Waypoint` and `PoseEstimate` apply this to all route targets and measured poses.
+Former 270° targets are −90°; physical destinations and turn directions are preserved.

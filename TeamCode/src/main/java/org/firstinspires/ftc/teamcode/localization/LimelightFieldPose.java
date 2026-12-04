@@ -30,7 +30,7 @@ public final class LimelightFieldPose {
         return String.format(java.util.Locale.US, "Field X/Y %.1f/%.1f in outside +/-72: check map origin/axes", p[0]/.0254, p[1]/.0254);
       }
       return String.format(java.util.Locale.US, "Valid raw field pose: X %.1f Y %.1f in, heading %.1f deg, %d mapped tags",
-          p[0]/.0254, p[1]/.0254, p[5], count);
+          p[0]/.0254, p[1]/.0254, FieldHeading.degrees(p[5]), count);
     } catch (RuntimeException malformed) { return "Malformed field pose JSON"; }
   }
 

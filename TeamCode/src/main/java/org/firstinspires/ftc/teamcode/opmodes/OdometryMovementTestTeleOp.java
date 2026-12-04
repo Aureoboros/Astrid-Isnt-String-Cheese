@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import org.firstinspires.ftc.teamcode.localization.FieldHeading;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ftc.localization.localizers.PinpointLocalizer;
 import com.pedropathing.geometry.BezierLine;
@@ -165,7 +166,7 @@ public final class OdometryMovementTestTeleOp extends LinearOpMode {
     Pose pose = follower.getPose();
     telemetry.addData("Pose Source", "Pedro: Pinpoint (2 pods + onboard IMU)");
     telemetry.addData("Pinpoint Pose", "X %.2f, Y %.2f in; heading %.1f deg",
-        pose.getX(), pose.getY(), Math.toDegrees(pose.getHeading()));
+        pose.getX(), pose.getY(), FieldHeading.fromRadians(pose.getHeading()));
     telemetry.addData("Pinpoint Status", pinpoint.getDeviceStatus());
     telemetry.addData("Connection", pinpoint.getConnectionInfo());
     telemetry.addData("Required Control Hub I2C Bus", RobotConfig.Hardware.PINPOINT_I2C_BUS);

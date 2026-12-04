@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.pedroPathing;
 
+import org.firstinspires.ftc.teamcode.localization.FieldHeading;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
@@ -141,8 +142,8 @@ public final class BumperNavigation {
     if (waypointHeadings && !arrived(pose, targetPose(approach.get(0), pose))) {
       // Reach the outer corridor before heading toward park/approach; avoid cutting through the hive.
       double corridorX = approach.get(0).getX() < 0 ? -44 : 44;
-      activeRoute.add(new Waypoint(corridorX, pose.getY(), Math.toDegrees(pose.getHeading())));
-      activeRoute.add(new Waypoint(corridorX, approach.get(0).getY(), Math.toDegrees(pose.getHeading())));
+      activeRoute.add(new Waypoint(corridorX, pose.getY(), FieldHeading.fromRadians(pose.getHeading())));
+      activeRoute.add(new Waypoint(corridorX, approach.get(0).getY(), FieldHeading.fromRadians(pose.getHeading())));
     }
     activeRoute.addAll(approach);
     waypointIndex = 0; started = now; active = true;

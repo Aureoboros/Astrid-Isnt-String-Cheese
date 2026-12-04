@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import org.firstinspires.ftc.teamcode.localization.FieldHeading;
 import org.firstinspires.ftc.teamcode.telemetry.OdometryTelemetry;
 
 import com.pedropathing.follower.Follower;
@@ -42,7 +43,7 @@ public final class PedroAutoNav extends LinearOpMode {
           Pose pose = follower.getPose();
           telemetry.addData("Segment", "%d / %d", i, route.length - 1);
           telemetry.addData("Pose", "X %.1f, Y %.1f in; heading %.1f deg",
-              pose.getX(), pose.getY(), Math.toDegrees(pose.getHeading()));
+              pose.getX(), pose.getY(), FieldHeading.fromRadians(pose.getHeading()));
           telemetry.addData("Pose Source", "Pedro: Pinpoint (2 pods + onboard IMU)");
           OdometryTelemetry.add(telemetry);
           telemetry.update();

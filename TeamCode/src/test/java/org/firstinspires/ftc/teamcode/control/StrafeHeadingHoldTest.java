@@ -7,6 +7,14 @@ public final class StrafeHeadingHoldTest {
   private StrafeHeadingHold controller() { return new StrafeHeadingHold(.03, .001, 0, .3, 20, 1); }
   private double rad(double degrees) { return Math.toRadians(degrees); }
 
+  @Test public void signedTargetDisplayPreservesPidCorrectionDirection() {
+    StrafeHeadingHold c=controller();
+    c.update(.6,0,rad(270),0,true);
+    assertEquals(-90,c.getTargetDegrees(),1e-9);
+    assertTrue(c.update(.6,0,rad(268),.1,true)>0);
+    assertEquals(2,c.getErrorDegrees(),1e-9);
+  }
+
   @Test public void capturesCurrentHeadingAndCorrectsObservedMinus5ToMinus19Drift() {
     StrafeHeadingHold c = controller();
     assertEquals(0,c.update(.6,0,rad(-5),0,true),0);

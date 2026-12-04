@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import org.firstinspires.ftc.teamcode.localization.FieldHeading;
 import static org.junit.Assert.*;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import java.util.List;
@@ -72,7 +73,7 @@ public final class FortyEightRouteTest {
     assertEquals(-12.75, first.getX(), 0); assertEquals(-40, first.getY(), 0);
     assertEquals(90, first.getHeadingDegrees(), 0);
     assertEquals(-12.75, second.getX(), 0); assertEquals(40, second.getY(), 0);
-    assertEquals(270, second.getHeadingDegrees(), 0);
+    assertEquals(-90, second.getHeadingDegrees(), 0);
   }
 
   @Test(expected = IllegalArgumentException.class) public void shootingStageHasNoPickupTarget() {
@@ -83,6 +84,6 @@ public final class FortyEightRouteTest {
   private static void rotated(Waypoint red, Waypoint blue) {
     assertEquals(-red.getX(), blue.getX(), 1e-9);
     assertEquals(-red.getY(), blue.getY(), 1e-9);
-    assertEquals((red.getHeadingDegrees() + 180) % 360, blue.getHeadingDegrees(), 1e-9);
+    assertEquals(FieldHeading.degrees(red.getHeadingDegrees() + 180), blue.getHeadingDegrees(), 1e-9);
   }
 }

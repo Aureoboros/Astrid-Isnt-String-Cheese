@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import org.firstinspires.ftc.teamcode.localization.FieldHeading;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ftc.localization.localizers.PinpointLocalizer;
 import com.pedropathing.geometry.BezierLine;
@@ -215,7 +216,7 @@ public final class EightJustEight extends LinearOpMode {
         if (alliance == Alliance.BLUE) {
             for (int i = 0; i < red.length; i++) {
                 Waypoint p = red[i];
-                red[i] = new Waypoint(-p.getX(), -p.getY(), (p.getHeadingDegrees() + 180) % 360);
+                red[i] = new Waypoint(-p.getX(), -p.getY(), FieldHeading.degrees(p.getHeadingDegrees() + 180));
             }
         }
         return Collections.unmodifiableList(Arrays.asList(red));
@@ -487,5 +488,5 @@ public final class EightJustEight extends LinearOpMode {
     }
 
     private static Pose pose(Waypoint p) { return new Pose(p.getX(), p.getY(), Math.toRadians(p.getHeadingDegrees())); }
-    private static Waypoint waypoint(Pose p) { return new Waypoint(p.getX(), p.getY(), Math.toDegrees(p.getHeading())); }
+    private static Waypoint waypoint(Pose p) { return new Waypoint(p.getX(), p.getY(), FieldHeading.fromRadians(p.getHeading())); }
 }

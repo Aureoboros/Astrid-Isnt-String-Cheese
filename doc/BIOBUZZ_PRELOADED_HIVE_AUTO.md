@@ -95,21 +95,21 @@ rotated 180 degrees. With an 18-inch starting length:
 
 | Location | Red (X, Y, heading) | Blue (X, Y, heading) |
 | --- | --- | --- |
-| Start | (-36, -63, 90°), RED_B1_AUDIENCE | (36, 63, 270°), BLUE_E6_FAR |
-| Batches 1 and 2, side 1 | (-12.75, -40, 90°) | (12.75, 40, 270°) |
-| Garden pickup | (-60, -57, 270°) | (60, 57, 90°) |
+| Start | (-36, -63, 90°), RED_B1_AUDIENCE | (36, 63, −90°), BLUE_E6_FAR |
+| Batches 1 and 2, side 1 | (-12.75, -40, 90°) | (12.75, 40, −90°) |
+| Garden pickup | (-60, -57, −90°) | (60, 57, 90°) |
 | Flower 1 pickup | (-54, -24, 180°) | (54, 24, 0°) |
-| Batches 3 and 4, side 2 | (-12.75, 46, 270°) | (12.75, -46, 90°) |
-| Flower 2 pickup | (-24, 58, 90°) | (24, -58, 270°) |
+| Batches 3 and 4, side 2 | (-12.75, 46, −90°) | (12.75, -46, 90°) |
+| Flower 2 pickup | (-24, 58, 90°) | (24, -58, −90°) |
 | Park center: nearest inner corner | (-61, 48, 180°) | (61, -48, 0°) |
 
-Garden approach ends at Red (−60, −52, 270°), mirrored for Blue. It uses an
+Garden approach ends at Red (−60, −52, −90°), mirrored for Blue. It uses an
 5-inch intake creep to the garden pickup and reverses back to the approach before
 turning in the outer corridor. This new garden leg needs physical reach/clearance
 verification.
 
 Garden transit now separates the initial strafe from the 180° turn. Blue goes
-from the first shot `(12.75, 40, 270°)` to `(44, 40, 270°)`, turns in place to
+from the first shot `(12.75, 40, −90°)` to `(44, 40, −90°)`, turns in place to
 `(44, 40, 90°)`, then travels to `(44, 52, 90°)`, `(60, 52, 90°)` and the garden
 pickup `(60, 57, 90°)`. `GARDEN_PICKUP_STANDOFF_INCHES = 3` stops three inches
 short of the original pickup pose to account for stored nectar depth.

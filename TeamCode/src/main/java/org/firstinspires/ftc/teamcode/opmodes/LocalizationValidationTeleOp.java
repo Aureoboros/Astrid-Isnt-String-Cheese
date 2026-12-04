@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import org.firstinspires.ftc.teamcode.localization.FieldHeading;
 import org.firstinspires.ftc.teamcode.telemetry.OdometryTelemetry;
 
 import com.pedropathing.follower.Follower;
@@ -50,7 +51,7 @@ public final class LocalizationValidationTeleOp extends LinearOpMode {
 
         telemetry.addData("Pose Source", "Pedro: Pinpoint (2 pods + onboard IMU)");
         telemetry.addData("Pedro Position", "X %.2f, Y %.2f in", pose.getX(), pose.getY());
-        telemetry.addData("Heading", "%.1f deg", Math.toDegrees(pose.getHeading()));
+        telemetry.addData("Heading", "%.1f deg", FieldHeading.fromRadians(pose.getHeading()));
         telemetry.addData("Active Driver", "Gamepad %d", command.getGamepadNumber());
         telemetry.addData("Limelight Connected", tags.isConnected());
         telemetry.addData("Visible Tags", tags.getObservations().size());

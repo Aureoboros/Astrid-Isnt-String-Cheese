@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import org.firstinspires.ftc.teamcode.localization.FieldHeading;
 import org.firstinspires.ftc.teamcode.pedroPathing.PushTunaFinal;
 import org.firstinspires.ftc.teamcode.pedroPathing.BumperNavigation;
 import org.firstinspires.ftc.teamcode.telemetry.OdometryTelemetry;
@@ -47,7 +48,7 @@ public class TeleTourney extends LinearOpMode {
       telemetry.addData("Starting pose source", startingFieldFrameKnown ? "Autonomous end pose" : "Local origin");
       telemetry.addData("Navigation alliance", "%s (INIT: D-pad left RED, right BLUE)", handoffAlliance);
       telemetry.addData("Starting pose", "X %.2f, Y %.2f in; heading %.1f deg",
-          start.getX(), start.getY(), Math.toDegrees(start.getHeading()));
+          start.getX(), start.getY(), FieldHeading.fromRadians(start.getHeading()));
       telemetry.addLine(startingFieldFrameKnown
           ? "Bumpers ready after Play: saved auto pose and alliance retained"
           : "No saved auto pose: manual drive available; A mapped-tag reset enables bumpers");
@@ -235,7 +236,7 @@ boolean bumperNavActive = bumperNavigation.isActive();
         }
         poseReset.update(System.nanoTime() / 1e9, aprilTags.isConnected(), pan.isFieldPoseMeasurementReady(),
             command.isActive(), aprilTags.getResultTimestamp(),
-            new PoseEstimate(pose.getX(), pose.getY(), Math.toDegrees(pose.getHeading())), aprilTags.getFieldPose());
+            new PoseEstimate(pose.getX(), pose.getY(), FieldHeading.fromRadians(pose.getHeading())), aprilTags.getFieldPose());
         PoseEstimate corrected = poseReset.takeCorrection();
         if (corrected != null) {
           pushTuna.reset();
@@ -249,7 +250,7 @@ boolean bumperNavActive = bumperNavigation.isActive();
           double nowSeconds = loopNanos / 1e9;
           boolean resetBusy = poseReset.isActive() || corrected != null;
           PoseEstimate odometryEstimate = new PoseEstimate(
-              pose.getX(), pose.getY(), Math.toDegrees(pose.getHeading()));
+              pose.getX(), pose.getY(), FieldHeading.fromRadians(pose.getHeading()));
           // getFieldPose() is null unless the camera's mount yaw is known, so a panned turret is never used.
           PoseEstimate tagFix = tagCorrector.update(nowSeconds, aprilTags.getResultTimestamp(),
               odometryEstimate, aprilTags.getFieldPose(), tagMeasuring && !resetBusy && !bumperNavActive
@@ -389,7 +390,7 @@ boolean bumperNavActive = bumperNavigation.isActive();
               command.getStrafe(),
               command.getRotate());
           telemetry.addData("Field Position", "X %.2f in, Y %.2f in", pose.getX(), pose.getY());
-          telemetry.addData("Heading", "%.1f°", Math.toDegrees(pose.getHeading()));
+          telemetry.addData("Heading", "%.1f°", FieldHeading.fromRadians(pose.getHeading()));
           telemetry.addData("Forward Odo", "%d ticks", pinpoint.getEncoderX());
           telemetry.addData("Strafe Odo", "%d ticks", pinpoint.getEncoderY());
           telemetry.addData("Pinpoint Status", pinpoint.getDeviceStatus());

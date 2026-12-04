@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.telemetry;
 
+import org.firstinspires.ftc.teamcode.localization.FieldHeading;
 import com.pedropathing.geometry.Pose;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -16,7 +17,7 @@ public final class FieldLocationTelemetry {
     telemetry.addData("Field Frame", "Center origin (0,0); X,Y -72..+72; +X to F, +Y to row 6; in");
     telemetry.addData("Pose Source", "Pinpoint: selected start + 2 pods + onboard IMU");
     telemetry.addData("Field Pose", "X %.2f, Y %.2f in; heading %.1f deg",
-        pose.getX(), pose.getY(), Math.toDegrees(pose.getHeading()));
+        pose.getX(), pose.getY(), FieldHeading.fromRadians(pose.getHeading()));
     telemetry.addData("Current Tile", currentTile);
     telemetry.addData("Quadrant", BiobuzzFieldMap.quadrantAt(pose.getX(), pose.getY()));
     telemetry.addData("Pinpoint Status", pinpoint.getDeviceStatus());

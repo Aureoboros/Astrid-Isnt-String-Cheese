@@ -20,7 +20,7 @@ For a simplified audience-direction and heading diagram, see
 quadrants. Looking into the field from the audience, X increases rightward from column A to F; Y
 increases away from the audience from row 1 to 6. The red half is −X, the blue half is +X, and the
 audience side is −Y. Heading 0° faces right / +X,
-90° faces away / +Y, 180° faces left, and 270° faces the audience. All poses describe the **robot
+90° faces away / +Y, 180° faces left, and −90° faces the audience. All poses describe the **robot
 center**. Pedro accepts these field poses in inches with headings converted to radians.
 
 ```text
@@ -60,10 +60,10 @@ front-to-back; width is side-to-side. Wall-normal center offsets are half the co
 | `RED_A3_WEST` | −63 / −8 | 0° | Red/left wall |
 | `RED_A6_WEST` | −63 / 60 | 0° | Red/left wall |
 | `RED_B1_AUDIENCE` | −36 / −63 | 90° | Audience wall |
-| `RED_B6_FAR` | −40 / 63 | 270° | Far wall |
+| `RED_B6_FAR` | −40 / 63 | −90° | Far wall |
 | `BLUE_F4_EAST` | 63 / 8 | 180° | Blue/right wall |
 | `BLUE_F1_EAST` | 63 / −60 | 180° | Blue/right wall |
-| `BLUE_E6_FAR` | 36 / 63 | 270° | Far wall |
+| `BLUE_E6_FAR` | 36 / 63 | −90° | Far wall |
 | `BLUE_E1_AUDIENCE` | 40 / −63 | 90° | Audience wall |
 
 Each blue preset is the 180° field rotation of the corresponding red preset: (x, y) → (−x, −y). The deliberate
@@ -117,7 +117,7 @@ Register team locations in `BiobuzzFieldAuto` immediately after constructing `fi
 
 ```java
 field.registerLocation("RED_APPROACH", new Waypoint(-36, -36, 90));
-field.registerLocation("BLUE_APPROACH", new Waypoint(36, 36, 270));
+field.registerLocation("BLUE_APPROACH", new Waypoint(36, 36, -90));
 ```
 
 Then add a `Plan` entry in `BiobuzzAutoRoutes` and return an ordered list of names from

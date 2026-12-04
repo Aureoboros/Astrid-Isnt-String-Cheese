@@ -9,7 +9,7 @@ public final class PoseEstimate {
   public PoseEstimate(double x, double y, double headingDegrees) {
     this.x = x;
     this.y = y;
-    this.headingDegrees = headingDegrees;
+    this.headingDegrees = FieldHeading.degrees(headingDegrees);
   }
 
   public double getX() {

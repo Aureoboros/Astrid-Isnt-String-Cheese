@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
+import org.firstinspires.ftc.teamcode.localization.FieldHeading;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
@@ -236,7 +237,7 @@ public final class GridFieldNav extends LinearOpMode {
     telemetry.addData("Robot (grid)", "X %.2f, Y %.2f",
         GridField.toGrid(pose.getX()), GridField.toGrid(pose.getY()));
     telemetry.addData("Robot (in)", "X %.1f, Y %.1f, heading %.1f deg",
-        pose.getX(), pose.getY(), Math.toDegrees(pose.getHeading()));
+        pose.getX(), pose.getY(), FieldHeading.fromRadians(pose.getHeading()));
     telemetry.addData("Target (grid)", "(%d, %d)", targetX, targetY);
     telemetry.addData("Grid unit", "%.0f inches; center (0, 0)", GridField.TILE_INCHES);
     telemetry.addLine("D-pad: up/down = Y, right/left = X | A = go | B = cancel");
