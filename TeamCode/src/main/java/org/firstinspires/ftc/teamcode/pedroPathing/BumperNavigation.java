@@ -139,13 +139,22 @@ public final class BumperNavigation {
       status = "ALREADY AT TARGET"; return;
     }
     activeRoute = new ArrayList<>();
-    if (waypointHeadings && !arrived(pose, targetPose(approach.get(0), pose))) {
-      // Reach the outer corridor before heading toward park/approach; avoid cutting through the hive.
-      double corridorX = approach.get(0).getX() < 0 ? -44 : 44;
-      activeRoute.add(new Waypoint(corridorX, pose.getY(), FieldHeading.fromRadians(pose.getHeading())));
-      activeRoute.add(new Waypoint(corridorX, approach.get(0).getY(), FieldHeading.fromRadians(pose.getHeading())));
+    Waypoint destination = approach.get(approach.size()-1);
+    if (Math.hypot(destination.getX()-pose.getX(),destination.getY()-pose.getY()) <= tolerance) {
+      // At the final XY: turn in place rather than leaving for a corridor detour.
+      activeRoute.add(destination);
+    } else {
+      if (waypointHeadings && !arrived(pose, targetPose(approach.get(0), pose))) {
+        // First reach the current side's outer X lane, then the approach Y lane.
+        // Cross to the destination side only at that outer Y, before final approach.
+        double lane = Math.abs(approach.get(0).getX());
+        double corridorX = pose.getX() < 0 ? -lane
+            : pose.getX() > 0 ? lane : approach.get(0).getX();
+        activeRoute.add(new Waypoint(corridorX, pose.getY(), FieldHeading.fromRadians(pose.getHeading())));
+        activeRoute.add(new Waypoint(corridorX, approach.get(0).getY(), FieldHeading.fromRadians(pose.getHeading())));
+      }
+      activeRoute.addAll(approach);
     }
-    activeRoute.addAll(approach);
     waypointIndex = 0; started = now; active = true;
     startNext(pose, true, now);
   }

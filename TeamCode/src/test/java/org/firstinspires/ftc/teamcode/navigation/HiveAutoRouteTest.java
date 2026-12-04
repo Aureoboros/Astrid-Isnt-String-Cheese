@@ -7,6 +7,24 @@ import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
 import org.junit.Test;
 
 public final class HiveAutoRouteTest {
+  @Test public void bumpersUseMeasuredOppositeXSideTargetsForBothAlliances() {
+    double[][][] expected={{{51,-16,180},{-51,-16,0}},{{-51,16,0},{51,16,180}}};
+    Alliance[] alliances={Alliance.RED,Alliance.BLUE};
+    for(int a=0;a<alliances.length;a++) {
+      HiveAutoRoute route=new HiveAutoRoute(alliances[a]);
+      List<List<Waypoint>> approaches=java.util.Arrays.asList(route.leftHiveApproach(),route.rightHiveApproach());
+      for(int bumper=0;bumper<2;bumper++) {
+        List<Waypoint> approach=approaches.get(bumper);
+        Waypoint destination=approach.get(approach.size()-1);
+        assertEquals(expected[a][bumper][0],destination.getX(),0);
+        assertEquals(expected[a][bumper][1],destination.getY(),0);
+        assertEquals(expected[a][bumper][2],destination.getHeadingDegrees(),0);
+        assertEquals(destination.getX(),approach.get(0).getX(),0);
+        assertEquals(alliances[a]==Alliance.BLUE?44:-44,approach.get(0).getY(),0);
+      }
+    }
+  }
+
   @Test public void blueIsRotatedRedAndTagsMatchManual() {
     HiveAutoRoute red = new HiveAutoRoute(Alliance.RED), blue = new HiveAutoRoute(Alliance.BLUE);
     compare(red.firstApproach(), blue.firstApproach());

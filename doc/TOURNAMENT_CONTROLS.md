@@ -14,8 +14,8 @@ Buttons act once per press; overlapping presses on both controllers count once.
 | D-pad up / down | Shooter + / −50 RPM, bounded to 0–6000 |
 | D-pad left / right | Pan turret left / right while held; automatic tracking resumes on release |
 | A | One-shot absolute Limelight field position **and heading** reset |
-| Left bumper | Hive waypoint route: Blue (29, −42, 90°); Red (−29, 42, −90°) |
-| Right bumper | Hive waypoint route: Blue (29, 42, −90°); Red (−29, −42, 90°) |
+| Left bumper | Hive waypoint route: Blue (−51, 16, 0°); Red (51, −16, 180°) |
+| Right bumper | Hive waypoint route: Blue (51, 16, 180°); Red (−51, −16, 0°) |
 
 The gate starts in HOLD at Play with 40 RPM reverse selected. Its existing jam
 recovery remains active while feeding. Selected speeds survive mechanism toggles. Motors remain unpowered during INIT and stop on Driver Station STOP.
@@ -51,16 +51,19 @@ inactive behavior.
 
 The pulled bumper waypoint navigation is retained. Left/right bumper follows
 the corresponding `HiveAutoRoute.leftHiveApproach()` / `rightHiveApproach()`.
-Blue's left/right endpoints are **(29, −42, 90°)** / **(29, 42, −90°)**; Red
-mirrors both by 180°. Both tournament modes keep the alliance selected during INIT
+Blue's left/right endpoints are **(−51, 16, 0°)** / **(51, 16, 180°)**; Red
+mirrors both to **(51, −16, 180°)** / **(−51, −16, 0°)**. Both tournament modes keep the alliance selected during INIT
 for the entire run, including after A resets and driving across field center.
 In INIT, D-pad left selects Red and right selects Blue. TeleTourney inherits the
 last auto alliance when available; without a handoff its explicit default is Red.
 A establishes position and heading, not alliance; seeing a tag does not select
 the team alliance. TeleOpTourney retains its existing start/auto-pose selection. Navigation starts at measured odometry, never forces
 the pose to a waypoint, and never overrides the selected autonomous handoff.
-From elsewhere, it first reaches the outer corridor and approach/park waypoint;
-from the correct park pose it skips that detour. Release sticks/triggers
+From elsewhere, it first reaches the current side’s outer X lane (±51), then
+the selected alliance’s outer Y lane (Blue +44, Red −44). It crosses to the
+target X side at that outer Y, then approaches the final target at Y=±16.
+At the appropriate outer approach pose it starts the final leg directly. At the
+final X/Y with the wrong heading it turns in place without a corridor detour. Release sticks/triggers
 before pressing a bumper. Holding a bumper does not restart the route; opposing
 bumper inputs are ignored. Any drive input or an A reset cancels the route and
 returns manual control in the same loop. Arrival tolerance is **1.5 inches / 5°**, with
@@ -72,8 +75,8 @@ detect obstacles or guarantee clearance from other robots.
 Bumpers can be reused after manual driving, a completed move, or a cancelled/
 timed-out move. Each new press captures current Pinpoint pose and starts a fresh
 route and timeout; neither mode requires returning physically to parking first.
-However, the current planned route visits the park approach when starting elsewhere,
-and each corridor/approach segment now gets its own eight-second budget. A trip
+The planned route uses the outer corridor when starting elsewhere,
+and each corridor/approach segment gets its own eight-second budget. A trip
 can take longer than eight seconds overall while completed segments keep advancing. Release the bumper before pressing again and release the
 sticks/triggers to start. A different bumper pressed while a route is active does
 not retarget it; cancel with manual input, release, then press the desired bumper.
@@ -252,10 +255,10 @@ not relax map, camera, position or stability checks.
 
 | Selected alliance | Left bumper final pose (inches, degrees) | Right bumper final pose |
 | --- | --- | --- |
-| Blue | (29, -42, 90) | (29, 42, -90) |
-| Red | (-29, 42, -90) | (-29, -42, 90) |
+| Blue | (-51, 16, 0) | (51, 16, 180) |
+| Red | (51, -16, 180) | (-51, -16, 0) |
 
-These are the existing pulled bumper shooting targets in `HiveAutoRoute`, not the
+These are the measured bumper shooting targets in `HiveAutoRoute`, separate from the
 primary autonomous shooting poses. They are not inferred from tag ID or current
 robot position. Choosing Red/Blue changes the target route; it does not mirror or
 reset the current measured field pose. Tests cover selected-alliance routes from
@@ -265,8 +268,8 @@ both field halves and center, and multi-segment trips exceeding eight seconds.
 
 All field poses, waypoint targets and heading telemetry use **−180°..+180°**.
 The measured tag-42 reference direction is 0°; left/CCW is positive and right/CW
-is negative. Former 270° targets are now represented as −90°, with the same
-physical orientation. `FieldHeading.java` owns the degree/radian conversion, and
+is negative. Equivalent 270° headings are represented as −90° with the same physical
+orientation; the current measured bumper targets use 0° or 180°. `FieldHeading.java` owns the degree/radian conversion, and
 `Waypoint` / `PoseEstimate` normalize headings at construction. Both tournament
 entries share the updated telemetry and reset path. Red/Blue mirror calculations
 retain their physical 180° rotation. Field coordinates and the aligned `.fmap`
