@@ -23,7 +23,6 @@ public final class RobotConfig {
     public static final String SHOOTER_1 = "Shoot1";
     public static final String SHOOTER_2 = "Shoot2";
     public static final String SERVO_MOTOR = "servoMotor";
-    public static final String FLOWER_SERVO = "flowerServo";
 
     private Hardware() {}
   }
@@ -50,10 +49,9 @@ public final class RobotConfig {
     // Camera/server address, NOT the DHCP client address assigned to the Hub or Mac.
     // Must match the Limelight IP configured in the Robot Controller hardware configuration.
     public static final String LIMELIGHT_API_HOST = "172.29.2.1";
-    /** Clear both camera detection and localization ID filters when exposed by the pipeline. */
     public static final boolean ALLOW_ALL_APRILTAG_IDS = true;
-    /** BIOBUZZ black-square edge length in mm; matches the uploaded hive-flat field map. */
-    public static final double APRILTAG_SIZE_MM = 82.5;
+    /** BIOBUZZ AprilTag black-square edge length: 3.25 inches, in Limelight's millimeters. */
+    public static final double APRILTAG_SIZE_MM = 82.55;
     public static final int POLL_RATE_HZ = 100;
     public static final long APRILTAG_RESULT_STALE_MS = 250;
 
@@ -133,6 +131,20 @@ public final class RobotConfig {
     public static final double VELOCITY_P = 0.1 * VELOCITY_F;
     public static final double VELOCITY_I = 0.1 * VELOCITY_P;
     public static final double VELOCITY_D = 0;
+    // Software speed regulation layered on the hub velocity loop (see GateMotorSubsystem).
+    public static final boolean SPEED_REGULATION_ENABLED = true;
+    /** Seconds after a (re)start before regulation begins, so spin-up isn't fought. */
+    public static final double REGULATION_STARTUP_SECONDS = 0.4;
+    /** Low-pass filter time constant on measured speed, in seconds (bigger = smoother, slower). */
+    public static final double REGULATION_FILTER_SECONDS = 0.05;
+    /** Correction (ticks/s of command) per tick/s of speed error. Raise for a harder, faster response. */
+    public static final double REGULATION_KP = 0.6;
+    /** Correction per accumulated error; removes lingering offset. */
+    public static final double REGULATION_KI = 5.0;
+    /** Largest correction allowed, as a fraction of the target speed. */
+    public static final double REGULATION_MAX_TRIM_FRACTION = 1.0;
+    /** How far below zero the command may go to brake an overspeed (fraction of target). 0 = never brake in reverse. */
+    public static final double REGULATION_MAX_BRAKE_FRACTION = 0.5;
     // Position hold when feeding is toggled off; maximum position-controller power.
     public static final double HOLD_POWER = 0.25;
     public static final int HOLD_POSITION_TOLERANCE_TICKS = 2;
@@ -183,7 +195,7 @@ public final class RobotConfig {
 
   public static final class TeleTourney {
     /** Temporary drive power limit for testing (1.0 restores full power). */
-    public static final double MAX_DRIVE_POWER = 0.70;
+    public static final double MAX_DRIVE_POWER = 0.35;
     public static final double SHOOTER_INITIAL_RPM = 3200.0;
     public static final boolean SHOOTER_REVERSED = true;
     /** Fixed tournament gate feed speed; D-pad left/right now controls the turret. */
