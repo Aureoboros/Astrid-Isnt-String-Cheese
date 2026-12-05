@@ -15,8 +15,8 @@ public final class CameraPanConfig {
   public static final double CENTER_POSITION = 0.2;
   public static final double MAX_POSITION = 0.3;
   public static final double START_POSITION = 0.2;
-  public static final double LEFT_BUMPER_POSITION = 0.24;
-  public static final double RIGHT_BUMPER_POSITION = 0.16;
+  public static final double LEFT_BUMPER_POSITION = 0.16;
+  public static final double RIGHT_BUMPER_POSITION = 0.24;
   // Enter yaw values measured/calibrated in the Limelight UI at these three positions.
   public static final double YAW_AT_MIN_DEGREES = Double.NaN;
   public static final double YAW_AT_CENTER_DEGREES = 0;

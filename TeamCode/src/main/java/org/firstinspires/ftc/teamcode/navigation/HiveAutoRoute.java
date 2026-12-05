@@ -54,11 +54,11 @@ public class HiveAutoRoute {
 
   public List<Waypoint> leftHiveApproach() {
     // Templates are RED poses; points() rotates them 180 degrees for Blue.
-    return points(new Waypoint(51, -44, 180), new Waypoint(45, -16, 180));
+    return points(new Waypoint(-51, -44, 0), new Waypoint(-45, -16, 0));
   }
 
   public List<Waypoint> rightHiveApproach() {
-    return points(new Waypoint(-51, -44, 0), new Waypoint(-45, -16, 0));
+    return points(new Waypoint(51, -44, 180), new Waypoint(45, -16, 180));
   }
 
   /** Retreat laterally before traversing the corridor; never draw a straight line through the hive. */

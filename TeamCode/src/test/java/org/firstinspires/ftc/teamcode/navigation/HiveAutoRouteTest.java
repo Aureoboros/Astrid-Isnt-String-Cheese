@@ -8,7 +8,7 @@ import org.junit.Test;
 
 public final class HiveAutoRouteTest {
   @Test public void bumpersUseMeasuredOppositeXSideTargetsForBothAlliances() {
-    double[][][] expected={{{45,-16,180},{-45,-16,0}},{{-45,16,0},{45,16,180}}};
+    double[][][] expected={{{-45,-16,0},{45,-16,180}},{{45,16,180},{-45,16,0}}};
     Alliance[] alliances={Alliance.RED,Alliance.BLUE};
     for(int a=0;a<alliances.length;a++) {
       HiveAutoRoute route=new HiveAutoRoute(alliances[a]);

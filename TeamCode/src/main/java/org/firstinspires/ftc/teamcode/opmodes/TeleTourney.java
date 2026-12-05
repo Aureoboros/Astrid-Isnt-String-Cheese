@@ -120,8 +120,8 @@ public class TeleTourney extends LinearOpMode {
       telemetry.addData("X: gateMotor START/HOLD", "%s | Either gamepad",
           mechanisms.isGateReversed() ? "REVERSE" : "FORWARD");
       telemetry.addLine("D-pad left/right: turret pan left/right | Release: automatic tag tracking");
-      telemetry.addLine("Bumpers: Blue L (-45,16,0); R (45,16,180); Red mirrored");
-      telemetry.addLine("Turret presets: left bumper 0.24 | right bumper 0.16 | D-pad clears preset");
+      telemetry.addLine("Bumpers: Blue L (45,16,180); R (-45,16,0); Red mirrored");
+      telemetry.addLine("Turret presets: left bumper 0.16 | right bumper 0.24 | D-pad clears preset");
       telemetry.addLine("Known field pose required | Any stick/trigger input cancels");
       telemetry.addLine("A reset requires a mapped tag and neutral drive");
       telemetry.addLine("Camera pan: horizontal image tracking; robot-space poses need calibration");
