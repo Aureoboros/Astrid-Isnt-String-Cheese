@@ -11,8 +11,6 @@ import org.firstinspires.ftc.teamcode.control.GateJamRecoveryController;
 /**
  * Isolated gate test with closed-loop encoder velocity: RPM targets are converted to encoder
  * ticks/s using the motor's counts per output revolution, and actual RPM is measured the same way.
- * A software PI regulator watches the measured speed and trims the velocity command so load
- * changes (e.g. a pollen going up the gate) don't speed the gate up or slow it down.
  * Inactive feeding holds its last encoder position; stop() removes motor power.
  * Requires the gate motor's encoder cable to be connected.
  */
@@ -25,14 +23,6 @@ public final class GateMotorSubsystem {
   private boolean holding;
   private int holdPositionTicks;
   private final GateJamRecoveryController jam;
-
-  // Speed regulator state (all in ticks/s, in the direction of travel).
-  private double filteredTps = Double.NaN;
-  private double trimIntegral;
-  private double lastRegTime = Double.NaN;
-  private double regStart = Double.NaN;
-  private double regSign;
-  private double regulatedTps;
 
   public GateMotorSubsystem(HardwareMap hardwareMap) {
     this(hardwareMap.get(DcMotorEx.class, RobotConfig.Hardware.GATE_MOTOR),
@@ -105,7 +95,6 @@ public final class GateMotorSubsystem {
     double command = getCommandedRpm();
     if (command == 0) {
       jam.stop(); // HOLD cancels recovery and clears the retry latch as OFF did previously.
-      resetRegulator();
       if (!holding) {
         // Cut feeding power before capturing the lock point and changing control mode.
         // HOLD_POWER below is a correction limit, not a continuous rotation command.
@@ -127,66 +116,7 @@ public final class GateMotorSubsystem {
     }
     double output = RobotConfig.GateMotor.JAM_RECOVERY_ENABLED
         ? jam.update(command, getActualRpm(), motor.getCurrentPosition(), now) : command;
-    double target = output * ticksPerRevolution / 60.0;
-    if (output == command) {
-      regulatedTps = regulate(target, now);
-    } else {
-      // Jam recovery is driving the motor (pause/reverse/restart): don't fight it.
-      resetRegulator();
-      regulatedTps = target;
-    }
-    motor.setVelocity(regulatedTps);
-  }
-
-  /**
-   * Software PI speed regulator on top of the hub velocity loop. Compares filtered encoder speed
-   * with the target and returns a corrected velocity command (ticks/s, signed). Overspeed lowers
-   * the command (even slightly below zero to brake); underspeed raises it.
-   */
-  private double regulate(double target, double now) {
-    if (!RobotConfig.GateMotor.SPEED_REGULATION_ENABLED || target == 0) { return target; }
-    double sign = Math.signum(target);
-    double targetMag = Math.abs(target);
-    if (sign != regSign) { resetRegulator(); regSign = sign; }
-
-    double measured = getRawEncoderTicksPerSecond() * sign;
-    double dt = Double.isNaN(lastRegTime) ? 0 : Math.max(0, now - lastRegTime);
-    lastRegTime = now;
-    if (Double.isNaN(regStart)) { regStart = now; }
-    if (Double.isNaN(filteredTps) || dt > 0.25) {
-      filteredTps = measured; // first sample or stale gap: no history to smooth against
-      trimIntegral = 0;
-      dt = 0;
-    } else {
-      double alpha = dt / (RobotConfig.GateMotor.REGULATION_FILTER_SECONDS + dt);
-      filteredTps += alpha * (measured - filteredTps);
-    }
-    if (now - regStart < RobotConfig.GateMotor.REGULATION_STARTUP_SECONDS) { return target; }
-
-    double error = targetMag - filteredTps;
-    double ki = RobotConfig.GateMotor.REGULATION_KI;
-    double maxTrim = RobotConfig.GateMotor.REGULATION_MAX_TRIM_FRACTION * targetMag;
-    trimIntegral += error * dt;
-    if (ki > 0) { // anti-windup: integral alone can never exceed the allowed trim
-      double limit = maxTrim / ki;
-      trimIntegral = Math.max(-limit, Math.min(limit, trimIntegral));
-    }
-    double trim = RobotConfig.GateMotor.REGULATION_KP * error + ki * trimIntegral;
-    trim = Math.max(-maxTrim, Math.min(maxTrim, trim));
-
-    double maxMag = maxRpm * ticksPerRevolution / 60.0;
-    double minMag = -RobotConfig.GateMotor.REGULATION_MAX_BRAKE_FRACTION * targetMag;
-    double magnitude = Math.max(minMag, Math.min(maxMag, targetMag + trim));
-    return sign * magnitude;
-  }
-
-  private void resetRegulator() {
-    filteredTps = Double.NaN;
-    trimIntegral = 0;
-    lastRegTime = Double.NaN;
-    regStart = Double.NaN;
-    regSign = 0;
-    regulatedTps = 0;
+    motor.setVelocity(output * ticksPerRevolution / 60.0);
   }
 
   public boolean isActive() { return active; }
@@ -199,8 +129,6 @@ public final class GateMotorSubsystem {
   public double getCommandedRpm() { return active ? (reversed ? -targetRpm : targetRpm) : 0; }
   /** Measured output-shaft RPM from the encoder (signed). */
   public double getActualRpm() { return getRawEncoderTicksPerSecond() * 60.0 / ticksPerRevolution; }
-  /** Velocity actually sent to the hub after regulation, in RPM (signed). For telemetry/tuning. */
-  public double getRegulatedCommandRpm() { return regulatedTps * 60.0 / ticksPerRevolution; }
   /** SDK encoder velocity in ticks/second, not RPM or accumulated position ticks. */
   public double getRawEncoderTicksPerSecond() { return motor.getVelocity(); }
   /** Fixed calibration: encoder ticks for one output-shaft revolution, independent of speed. */
@@ -221,7 +149,6 @@ public final class GateMotorSubsystem {
   public void stop() {
     active = false;
     jam.stop();
-    resetRegulator();
     motor.setPower(0);
     if (holding) { motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER); }
     holding = false;
