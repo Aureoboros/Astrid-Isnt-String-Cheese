@@ -195,8 +195,8 @@ if (!wasBumperNavActive) {
 
 // Now navigation reads the latest available Pinpoint position.
 bumperNavigation.update(
-    gamepad1.left_bumper || gamepad2.left_bumper,
-    gamepad1.right_bumper || gamepad2.right_bumper,
+    mechanisms.isLeftBumperRouteRequested(),
+    mechanisms.isRightBumperRouteRequested(),
     command.isActive(),
     poseReset.isActive() || mechanisms.isOdometryResetRequested(),
     fieldFrameKnown,
@@ -327,14 +327,14 @@ boolean bumperNavActive = bumperNavigation.isActive();
           telemetry.addData("Position recovery", pushTuna.getState());
           telemetry.addData("Bumper hive navigation", bumperNavigation.getStatus());
           telemetry.addData("Bumper navigation alliance", getNavigationAlliance());
-          Waypoint leftTarget = bumperNavigation.getDestination(true);
-          Waypoint rightTarget = bumperNavigation.getDestination(false);
+          Waypoint leftTarget = bumperNavigation.getDestination(false);
+          Waypoint rightTarget = bumperNavigation.getDestination(true);
           telemetry.addData("LB final target", "X %.1f Y %.1f in, %.0f deg; turret %.2f",
               leftTarget.getX(), leftTarget.getY(), leftTarget.getHeadingDegrees(),
-              CameraPanConfig.LEFT_BUMPER_POSITION);
+              CameraPanConfig.RIGHT_BUMPER_POSITION);
           telemetry.addData("RB final target", "X %.1f Y %.1f in, %.0f deg; turret %.2f",
               rightTarget.getX(), rightTarget.getY(), rightTarget.getHeadingDegrees(),
-              CameraPanConfig.RIGHT_BUMPER_POSITION);
+              CameraPanConfig.LEFT_BUMPER_POSITION);
           telemetry.addData("LB current position / heading error", "%.1f in / %.1f deg",
               Math.hypot(leftTarget.getX()-pose.getX(),leftTarget.getY()-pose.getY()),
               FieldHeading.degrees(leftTarget.getHeadingDegrees()-FieldHeading.fromRadians(pose.getHeading())));

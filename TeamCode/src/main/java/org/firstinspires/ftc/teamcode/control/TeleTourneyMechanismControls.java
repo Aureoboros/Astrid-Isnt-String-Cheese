@@ -12,6 +12,7 @@ public class TeleTourneyMechanismControls {
   private boolean previousY, previousX, previousB, previousA, previousBack;
   private boolean previousUp, previousDown;
   private boolean turretLeft, turretRight;
+  private boolean leftBumperRoute, rightBumperRoute;
   private boolean previousLeftBumper, previousRightBumper;
   private double turretPresetRequested = Double.NaN;
   private final double gateRpm = clamp(RobotConfig.TeleTourney.GATE_RPM, RobotConfig.GateMotor.MAX_RPM);
@@ -27,15 +28,16 @@ public class TeleTourneyMechanismControls {
     boolean up = first.dpad_up || second.dpad_up, down = first.dpad_down || second.dpad_down;
     turretLeft = first.dpad_left || second.dpad_left;
     turretRight = first.dpad_right || second.dpad_right;
-    boolean leftBumper = first.left_bumper || second.left_bumper;
-    boolean rightBumper = first.right_bumper || second.right_bumper;
+    // Physical LB selects the original right route/preset; physical RB selects the original left.
+    leftBumperRoute = first.right_bumper || second.right_bumper;
+    rightBumperRoute = first.left_bumper || second.left_bumper;
     turretPresetRequested = Double.NaN;
-    if (leftBumper && !rightBumper && !previousLeftBumper) {
+    if (leftBumperRoute && !rightBumperRoute && !previousLeftBumper) {
       turretPresetRequested = CameraPanConfig.LEFT_BUMPER_POSITION;
-    } else if (rightBumper && !leftBumper && !previousRightBumper) {
+    } else if (rightBumperRoute && !leftBumperRoute && !previousRightBumper) {
       turretPresetRequested = CameraPanConfig.RIGHT_BUMPER_POSITION;
     }
-    previousLeftBumper = leftBumper; previousRightBumper = rightBumper;
+    previousLeftBumper = leftBumperRoute; previousRightBumper = rightBumperRoute;
     if (y && !previousY) { intakeEnabled = !intakeEnabled; }
     if (x && !previousX) { gateEnabled = !gateEnabled; }
     if (b && !previousB) { intakeReversed = !intakeReversed; }
@@ -59,5 +61,7 @@ public class TeleTourneyMechanismControls {
   public boolean isTurretLeftRequested() { return turretLeft; }
   public boolean isTurretRightRequested() { return turretRight; }
   public double getTurretPresetRequested() { return turretPresetRequested; }
+  public boolean isLeftBumperRouteRequested() { return leftBumperRoute; }
+  public boolean isRightBumperRouteRequested() { return rightBumperRoute; }
   private static double clamp(double rpm, double max) { return Math.max(0, Math.min(max, rpm)); }
 }

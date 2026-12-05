@@ -50,7 +50,11 @@ inactive behavior.
 ## Bumper navigation and periodic tag correction
 
 The pulled bumper waypoint navigation is retained. Left/right bumper follows
-the corresponding `HiveAutoRoute.leftHiveApproach()` / `rightHiveApproach()`.
+the original routes with swapped physical triggers: **LB selects
+`HiveAutoRoute.rightHiveApproach()`**, **RB selects `leftHiveApproach()`**.
+`TeleTourneyMechanismControls` provides the shared mapped route requests for both
+tournament modes. Route coordinates, headings and the preset constant values
+retain their original definitions; only button assignments are swapped.
 Blue's left/right endpoints are **(45, 16, 180°)** / **(−45, 16, 0°)**; Red
 mirrors both to **(−45, −16, 0°)** / **(45, −16, 180°)**. Both tournament modes keep the alliance selected during INIT
 for the entire run, including after A resets and driving across field center.
@@ -222,8 +226,10 @@ preset; releasing the D-pad resumes tracking. A absolute field pose reset center
 the camera temporarily, then restores the selected preset. Periodic idle pose
 measurements do not interrupt preset holding. Presets remain bounded to 0.10–0.30.
 
-Edit `CameraPanConfig.LEFT_BUMPER_POSITION` and `RIGHT_BUMPER_POSITION` to change
-these positions.
+The original constants remain `LEFT_BUMPER_POSITION = 0.24` and
+`RIGHT_BUMPER_POSITION = 0.16`. Physical **LB uses RIGHT**, and physical **RB uses
+LEFT**, matching the swapped route triggers. Edit the corresponding constant
+in `CameraPanConfig` to adjust its position.
 
 ## A reset sees tags but field frame remains unknown
 
