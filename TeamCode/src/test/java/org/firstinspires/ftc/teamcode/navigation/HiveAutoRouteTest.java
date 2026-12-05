@@ -8,7 +8,7 @@ import org.junit.Test;
 
 public final class HiveAutoRouteTest {
   @Test public void bumpersUseMeasuredOppositeXSideTargetsForBothAlliances() {
-    double[][][] expected={{{51,-16,180},{-51,-16,0}},{{-51,16,0},{51,16,180}}};
+    double[][][] expected={{{45,-16,180},{-45,-16,0}},{{-45,16,0},{45,16,180}}};
     Alliance[] alliances={Alliance.RED,Alliance.BLUE};
     for(int a=0;a<alliances.length;a++) {
       HiveAutoRoute route=new HiveAutoRoute(alliances[a]);
@@ -19,7 +19,7 @@ public final class HiveAutoRouteTest {
         assertEquals(expected[a][bumper][0],destination.getX(),0);
         assertEquals(expected[a][bumper][1],destination.getY(),0);
         assertEquals(expected[a][bumper][2],destination.getHeadingDegrees(),0);
-        assertEquals(destination.getX(),approach.get(0).getX(),0);
+        assertEquals(Math.copySign(51, destination.getX()),approach.get(0).getX(),0);
         assertEquals(alliances[a]==Alliance.BLUE?44:-44,approach.get(0).getY(),0);
       }
     }

@@ -14,8 +14,8 @@ Buttons act once per press; overlapping presses on both controllers count once.
 | D-pad up / down | Shooter + / −50 RPM, bounded to 0–6000 |
 | D-pad left / right | Pan turret left / right while held; automatic tracking resumes on release |
 | A | One-shot absolute Limelight field position **and heading** reset |
-| Left bumper | Hive waypoint route: Blue (−51, 16, 0°); Red (51, −16, 180°) |
-| Right bumper | Hive waypoint route: Blue (51, 16, 180°); Red (−51, −16, 0°) |
+| Left bumper | Hive waypoint route: Blue (−45, 16, 0°); Red (45, −16, 180°) |
+| Right bumper | Hive waypoint route: Blue (45, 16, 180°); Red (−45, −16, 0°) |
 
 The gate starts in HOLD at Play with 40 RPM reverse selected. Its existing jam
 recovery remains active while feeding. Selected speeds survive mechanism toggles. Motors remain unpowered during INIT and stop on Driver Station STOP.
@@ -51,8 +51,8 @@ inactive behavior.
 
 The pulled bumper waypoint navigation is retained. Left/right bumper follows
 the corresponding `HiveAutoRoute.leftHiveApproach()` / `rightHiveApproach()`.
-Blue's left/right endpoints are **(−51, 16, 0°)** / **(51, 16, 180°)**; Red
-mirrors both to **(51, −16, 180°)** / **(−51, −16, 0°)**. Both tournament modes keep the alliance selected during INIT
+Blue's left/right endpoints are **(−45, 16, 0°)** / **(45, 16, 180°)**; Red
+mirrors both to **(45, −16, 180°)** / **(−45, −16, 0°)**. Both tournament modes keep the alliance selected during INIT
 for the entire run, including after A resets and driving across field center.
 In INIT, D-pad left selects Red and right selects Blue. TeleTourney inherits the
 last auto alliance when available; without a handoff its explicit default is Red.
@@ -255,8 +255,8 @@ not relax map, camera, position or stability checks.
 
 | Selected alliance | Left bumper final pose (inches, degrees) | Right bumper final pose |
 | --- | --- | --- |
-| Blue | (-51, 16, 0) | (51, 16, 180) |
-| Red | (51, -16, 180) | (-51, -16, 0) |
+| Blue | (-45, 16, 0) | (45, 16, 180) |
+| Red | (45, -16, 180) | (-45, -16, 0) |
 
 These are the measured bumper shooting targets in `HiveAutoRoute`, separate from the
 primary autonomous shooting poses. They are not inferred from tag ID or current
@@ -285,7 +285,7 @@ It does not automatically restart driving. `Last bumper arrival pose` and
 `Last bumper arrival target` preserve the completion snapshot; `LB/RB current
 position / heading error` show each destination's error against current pose.
 
-For Blue left, target (-51, 16, 0°) and current pose (-51, 10, 0°) mean six inches
+For Blue left, target (-45, 16, 0°) and current pose (-45, 10, 0°) mean six inches
 of current error. That cannot satisfy the arrival check. A stored completion at
 Y=16 followed by live Y=10 indicates a later reported-pose change; a different
 stored target indicates different route/settings in the running app. These are
