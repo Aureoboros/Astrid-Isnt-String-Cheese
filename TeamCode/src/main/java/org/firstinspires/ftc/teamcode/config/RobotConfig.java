@@ -188,6 +188,8 @@ public final class RobotConfig {
     public static final boolean SHOOTER_REVERSED = true;
     /** Fixed tournament gate feed speed; D-pad left/right now controls the turret. */
     public static final double GATE_RPM = 40.0;
+    /** Without auto, physically face field +X before Play to initialize the independent IMU yaw. */
+    public static final double STANDALONE_FIELD_HEADING_DEGREES = 0.0;
     /** Strafe heading feedback: gains use degrees, output is normalized Pedro CCW turn. */
     public static final boolean STRAFE_HEADING_HOLD_ENABLED = true;
     public static final double STRAFE_HEADING_KP = 0.03;

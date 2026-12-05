@@ -52,6 +52,9 @@ public class TeleTourney extends LinearOpMode {
       telemetry.addLine(startingFieldFrameKnown
           ? "Bumpers ready after Play: saved auto pose and alliance retained"
           : "No saved auto pose: manual drive available; A mapped-tag reset enables bumpers");
+      if (!startingFieldFrameKnown) {
+        telemetry.addLine("Before Play: physically face field +X (0 deg); A uses MegaTag2 X/Y + Pinpoint heading");
+      }
       telemetry.addData("Drive power limit", "%.0f%%", getDrivePowerLimit() * 100);
       telemetry.update();
       idle();
@@ -70,7 +73,7 @@ public class TeleTourney extends LinearOpMode {
     handoffAlliance = startingFieldFrameKnown ? alliance : Alliance.RED;
     return startingFieldFrameKnown
         ? new Pose(saved.getX(), saved.getY(), Math.toRadians(saved.getHeadingDegrees()))
-        : new Pose(0, 0, 0);
+        : new Pose(0, 0, Math.toRadians(RobotConfig.TeleTourney.STANDALONE_FIELD_HEADING_DEGREES));
   }
   protected Alliance getNavigationAlliance() { return handoffAlliance; }
   /** Alliance chooses destinations; it does not change the absolute field pose or its validity. */
@@ -117,7 +120,7 @@ public class TeleTourney extends LinearOpMode {
       telemetry.addData("X: gateMotor START/HOLD", "%s | Either gamepad",
           mechanisms.isGateReversed() ? "REVERSE" : "FORWARD");
       telemetry.addLine("D-pad left/right: turret pan left/right | Release: automatic tag tracking");
-      telemetry.addLine("Bumpers: hive waypoint navigation (Blue L: 29,-42; R: 29,42; Red mirrored)");
+      telemetry.addLine("Bumpers: Blue L (-45,16,0); R (45,16,180); Red mirrored");
       telemetry.addLine("Turret presets: left bumper 0.24 | right bumper 0.16 | D-pad clears preset");
       telemetry.addLine("Known field pose required | Any stick/trigger input cancels");
       telemetry.addLine("A reset requires a mapped tag and neutral drive");
@@ -142,6 +145,7 @@ public class TeleTourney extends LinearOpMode {
       follower.setPose(startingPose);
       follower.startTeleopDrive(true);
 
+      aprilTags.updateFieldHeading(FieldHeading.fromRadians(follower.getPose().getHeading()));
       aprilTags.start();
       pan.start();
 
@@ -168,6 +172,8 @@ public class TeleTourney extends LinearOpMode {
       double tagMeasureStartedSeconds = 0;
       double tagNextMeasureSeconds = 0;
       int tagMeasureAccepted = 0;
+      PoseEstimate lastAbsoluteReset = null;
+      double lastAbsoluteResetSeconds = Double.NaN;
       while (opModeIsActive()) {
         long loopNanos = System.nanoTime();
         double loopMilliseconds = (loopNanos - previousLoopNanos) / 1e6;
@@ -208,6 +214,8 @@ if (wasBumperNavActive && !bumperNavigation.isActive()) {
 
 boolean bumperNavActive = bumperNavigation.isActive();
 
+        aprilTags.updateFieldHeading(pinpoint.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY
+            ? FieldHeading.fromRadians(follower.getPose().getHeading()) : Double.NaN);
         aprilTags.update();
         intake.setState(mechanisms.isIntakeEnabled(), mechanisms.isIntakeReversed()
             ? IntakeSubsystem.Direction.REVERSE : IntakeSubsystem.Direction.FORWARD);
@@ -244,6 +252,8 @@ boolean bumperNavActive = bumperNavigation.isActive();
           pose = follower.getPose();
           validation.resetBaseline();
           fieldFrameKnown = true;
+          lastAbsoluteReset = corrected;
+          lastAbsoluteResetSeconds = System.nanoTime()/1e9;
         }
         boolean tagRelocalize = RobotConfig.TeleTourney.TAG_RELOCALIZE_ENABLED && fieldFrameKnown;
         if (tagRelocalize) {
@@ -382,8 +392,15 @@ boolean bumperNavActive = bumperNavigation.isActive();
           }
           telemetry.addLine("Y: intake START/HOLD | X: gate START/HOLD | B: intake reverse | Back: shooter ON/OFF");
           telemetry.addData("A: absolute pose reset", poseReset.getStatus());
+          if (lastAbsoluteReset != null) {
+            telemetry.addData("Last applied A pose", "X %.2f Y %.2f in; heading %.1f deg; %.1f s ago",
+                lastAbsoluteReset.getX(), lastAbsoluteReset.getY(), lastAbsoluteReset.getHeadingDegrees(),
+                System.nanoTime()/1e9-lastAbsoluteResetSeconds);
+          } else { telemetry.addData("Last applied A pose", "None this run"); }
           telemetry.addData("Mapped tags for field pose", aprilTags.getMappedTagCount());
           telemetry.addData("Limelight field pose data", aprilTags.getFieldPoseStatus());
+          telemetry.addData("Field pose source", "MegaTag2 X/Y; independent Pinpoint heading");
+          telemetry.addData("Limelight heading input", "%.1f deg", FieldHeading.fromRadians(pose.getHeading()));
           telemetry.addData("A reset frames", "%d / %d", poseReset.getFrameCount(), RobotConfig.TeleTourney.POSE_RESET_FRAMES);
           telemetry.addData("Camera field measurement", pan.getFieldPoseMeasurementStatus());
           telemetry.addLine("D-pad L/R: turret left/right | D-pad U/D: shooter +/-50 RPM");

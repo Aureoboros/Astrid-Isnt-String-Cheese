@@ -347,3 +347,21 @@ compensation and distance calibration on the physical robot. Before using autono
 
 Limelight continues providing independent tag measurements in `TeleTourney`; it never changes the
 Pedro pose. `Pedro Auto Nav` loads only the four drive motors and Pinpoint.
+
+
+### Tournament field reset with MegaTag2
+
+`TeleTourney` (and its `TeleOpTourney` subclass) supplies independent Pedro/Pinpoint
+field yaw to `AprilTagTracker.updateFieldHeading`. `LimelightHeadingPublisher`
+sends `updateRobotOrientation` on a background worker, with stale-input,
+acknowledgement and new-frame gates; drive updates never wait for this HTTP call.
+`LimelightFieldPose.fromMegaTag2Frame` reads centered `botpose_orb` X/Y and retains
+the supplied Pinpoint yaw. A resets absolute X/Y after the existing five-frame
+stability checks; idle corrections use the same source and preserve yaw.
+
+Standalone TeleTourney requires the robot physically facing field +X before
+Play (0 degrees, configured in `RobotConfig.TeleTourney`). Saved autonomous
+heading is retained after a handoff. TeleOpTourney retains its selected
+alliance-start or auto-end pose and heading. The initial field X/Y remains unknown
+in standalone TeleTourney until A succeeds. Other tracker callers retain normal
+`botpose` unless they explicitly provide independently initialized field yaw.

@@ -25,6 +25,7 @@ public final class AprilTagTracker {
   private PoseEstimate fieldPose;
   private int mappedTagCount;
   private String fieldPoseStatus = "No Limelight frame yet";
+  private LimelightHeadingPublisher fieldHeadingPublisher;
   private final boolean pipelineSwitchSucceeded;
   private final String idFilterStatus;
 
@@ -51,6 +52,7 @@ public final class AprilTagTracker {
   }
 
   public void stop() {
+    if (fieldHeadingPublisher != null) { fieldHeadingPublisher.close(); }
     limelight.stop();
     observations = Collections.emptyList();
     aimTargets = Collections.emptyList();
@@ -80,8 +82,16 @@ public final class AprilTagTracker {
     try {
       JsonObject frame = new JsonParser().parse(result.toString()).getAsJsonObject();
       frameMount = CameraMountPose.fromFrame(frame);
-      fieldPose = LimelightFieldPose.fromFrame(frame);
-      fieldPoseStatus = LimelightFieldPose.describeFrame(frame);
+      if (fieldHeadingPublisher == null) {
+        fieldPose = LimelightFieldPose.fromFrame(frame);
+        fieldPoseStatus = LimelightFieldPose.describeFrame(frame);
+      } else {
+        double heading=fieldHeadingPublisher.headingForFrame(result.getTimestamp());
+        fieldPose = LimelightFieldPose.fromMegaTag2Frame(frame, heading);
+        fieldPoseStatus = Double.isFinite(heading)
+            ? LimelightFieldPose.describeMegaTag2Frame(frame, heading)
+            : "MegaTag2: waiting for acknowledged, fresh Pinpoint field heading and new frame";
+      }
     } catch (RuntimeException malformed) {
       frameMount = null; fieldPoseStatus = "Malformed Limelight frame JSON";
     }
@@ -116,8 +126,21 @@ public final class AprilTagTracker {
   public double getAimFrameTimestamp() { return resultTimestamp; }
   public List<AprilTagAim> getAimTargets() { return aimTargets; }
   public int getMappedTagCount() { return mappedTagCount; }
-  public String getFieldPoseStatus() { return fieldPoseStatus; }
+  public String getFieldPoseStatus() {
+    return isRobotPoseReady() ? fieldPoseStatus
+        : "Field pose withheld: camera mount is not centered, settled and verified";
+  }
   public PoseEstimate getFieldPose() { return isRobotPoseReady() ? fieldPose : null; }
+  /** Enables MegaTag2 using a physically initialized field heading; never use vision yaw here. */
+  public void updateFieldHeading(double headingDegrees) {
+    if (fieldHeadingPublisher == null) {
+      fieldHeadingPublisher = new LimelightHeadingPublisher(limelight::updateRobotOrientation, () -> {
+        LLResult latest=limelight.getLatestResult();
+        return latest == null ? Double.NaN : latest.getTimestamp();
+      });
+    }
+    fieldHeadingPublisher.request(headingDegrees);
+  }
   public void attachPanGate(PanPoseGate gate) { panGate = gate; }
   public boolean isRobotPoseReady() {
     return panGate == null || panGate.ready(frameMount, resultTimestamp, System.nanoTime() / 1e9);

@@ -1,9 +1,82 @@
 # Custom BIOBUZZ Limelight field map
 
-## Map aligned to the measured robot positions
+## Raised Blue panel: measured tag 44 and corrected tag axes
 
-Upload [BIOBUZZ_FieldAligned.fmap](../config/limelight/BIOBUZZ_FieldAligned.fmap)
-for the next calibration check. It is based on the 30° / 49-inch trial for tags
+The current diagnostic artifact is
+[BIOBUZZ_RaisedBlue_Measured44_TRIAL.fmap](../config/limelight/BIOBUZZ_RaisedBlue_Measured44_TRIAL.fmap).
+Tag 44's measured center is **(-14, 10, 49) inches** and the panel is **30 degrees
+to the floor**, with the hive raised. Size remains 82.5 mm and field center stays
+(0, 0). No software pose offset is added and bumper coordinates are unchanged.
+
+The corrected generator uses local **+X as the printed-face normal**. It retains
+the downward-facing side of the supplied flat panel: for Blue tags 42-45 the
+normal becomes (-0.5, 0, -0.8660254), facing a camera below the panel. This is a
+30-degree plane slope. Verify which side faces the camera in the 3D preview.
+
+Tags 42, 43 and 45 use the source panel spacing relative to measured tag 44;
+these are inferred centers, not separately measured positions:
+
+| ID | X (in) | Y (in) | Z (in) |
+| --- | --- | --- | --- |
+| 42 | -14 | 19.252 | 49 |
+| 43 | -14 | 15.512 | 49 |
+| 44 | -14 | 10 | 49 |
+| 45 | -14 | 6.260 | 49 |
+
+The map starts from the supplied combined source, not the old empirical aligned
+map. Other faces retain unverified source geometry. The old global -15.4/-11.5
+translation is not applied to this measured candidate.
+
+```bash
+python3 tools/field_map/tilt_fmap.py \
+  --output config/limelight/BIOBUZZ_RaisedBlue_Measured44_TRIAL.fmap \
+  --face-angle-deg 30 --tag-height-inches 49 --ids 42 43 44 45 \
+  --anchor-id 44 --anchor-x-inches -14 --anchor-y-inches 10 --overwrite
+```
+
+**This is not yet a validated localization fix.** The saved, unsnapped tag-44
+frame reproduces the old map position (-63.05, 4.14, 2.75) inches. Applying that
+same camera-relative pose to the measured candidate instead gives approximately
+(-21.23, 15.66, -8.58) inches. That conflicts with the robot at (-39, 7) and on the
+floor: a corrected map alone cannot make that observed single-tag orientation
+consistent. Do not add another translation to hide the mismatch. Camera pose
+ambiguity, mount calibration, physical angle and tag layout remain to check.
+
+For the next diagnostic, upload this trial in pipeline 0, keep **Snap Robot to
+Floor = No**, show several measured-panel tags, center the turret at 0.2, keep
+the robot still at a measured pose, and capture fresh `/results`. A may reject
+frames with invalid height/tilt; do not bypass those checks. A stable reading on
+the floor must match physical X/Y/heading before using bumper navigation.
+
+## Tournament MegaTag2 reset with known Pinpoint heading
+
+TeleTourney now initializes standalone yaw from a physically confirmed **+X / 0°
+start before Play**, then sends current Pinpoint field yaw to Limelight on a
+background worker. Both tournament modes use MegaTag2 `botpose_orb` translation
+with independent Pinpoint heading for A and idle centered-camera corrections.
+A keeps yaw instead of replacing it with normal-MegaTag camera yaw. Auto handoff
+headings and TeleOpTourney's selected field-start headings are retained.
+
+No pose is accepted until an orientation send succeeds and a newer matching
+camera frame arrives. Unknown/stale heading, disconnection and Pinpoint faults
+block the pose. Deploy the updated app for this behavior; map upload alone does
+not enable it. Ordinary Limelight diagnostic modes retain their normal-MegaTag
+source unless they explicitly supply a known field heading.
+
+The last recorded raw normal-MegaTag estimate was approximately (-80.69, -4.85,
+26.02) inches, pitch 40.68 degrees; MegaTag2 was (-45.27, 9.40), with its input yaw
+0 degrees. The measured robot was (-39, 7). The latter is closer but still about
+6.7 inches off. Verify physical accuracy after deployment; this change does not
+claim to eliminate map/mount/calibration errors. See
+[heading and reset procedure](TOURNAMENT_CONTROLS.md#megatag2-and-the-independent-heading-reference).
+
+## Earlier empirical alignment (superseded diagnostic)
+
+The preserved [BIOBUZZ_FieldAligned.fmap](../config/limelight/BIOBUZZ_FieldAligned.fmap)
+was the earlier calibration candidate. It is superseded for the raised Blue
+panel by the measured-geometry trial above; do not use its fixed offset to
+compensate for tag orientation errors. The earlier reference history follows.
+It is based on the 30° / 49-inch trial for tags
 42–45, translated **-15.4 inches in X and -11.5 inches in Y**. It preserves the
 source trial and applies the same translation to every tag, keeping one common
 frame for all IDs. Neither Pedro/Pinpoint field coordinates nor bumper targets
@@ -23,24 +96,17 @@ size and spacing are identical to the trial. There is no guessed heading
 correction, scale change, or additional offset in robot code. Do not apply the
 translation a second time to telemetry or Pedro poses.
 
-Rebuild the calibrated artifact from the preserved, unaligned trial:
+Historical reproduction only; this recreates the superseded empirical artifact:
 
 ```bash
 python3 tools/field_map/align_fmap.py --x-offset-inches -15.4 --y-offset-inches -11.5 --overwrite
 ```
 
-Upload this `.fmap` to active pipeline 0's Field Map File control, retain 82.5 mm
-tag size, then perform a **new A reset** at the physically measured (-42, 11)
-point. Compare the result with actual position, then repeat the +X test and
-check another known point displaced in Y. These observations support a fixed
-translation over the tested segment; they do not independently verify all tag
-faces, every heading, or the tentative 30° geometry. Only tags 42–45 have the
-reported 49-inch height/angle adjustment. Other faces retain their original
-geometry and require verification in their physical hive state.
-
-OpModes using `AprilTagTracker.getFieldPose()` receive the uploaded map's
-aligned field pose through Limelight; Android deployment is not required for this map-only
-adjustment. Before bumper navigation, verify a known pose and the selected alliance.
+The earlier alignment was supported only along the two reported +X reference
+placements. Later readings at other placements disproved it as a general
+calibration. Use the measured-geometry diagnostic above, retaining physical
+field center, and verify pose accuracy before navigation. No software offset
+should be added to compensate for the old map.
 
 ## Supplied hive-flat maps
 
@@ -87,13 +153,11 @@ sizes and field metadata are preserved. Camera pitch remains 45°.
 The originals and combined map are not replaced. This is not a verified hive-state
 map, and should not be treated as a confirmed localization fix.
 
-The trial assumes the supplied transforms' local **+Z is the printed face normal**.
-In the source cluster its normal is horizontal -X. A printed face 30° to the floor
-has a normal 60° above horizontal. The trial rotates this cluster about field Y
-through each tag center, yielding normal (-0.5, 0, 0.8660254). Verify the orientation
-in the Limelight 3D map preview: the printed face must match the physical panel,
-including which side faces the robot. The normal-axis convention and geometry are
-part of this trial; offline matrix tests alone cannot establish camera correctness.
+The old trial incorrectly treated local +Z as the printed-face normal. Limelight's
+fmap tag normal is local +X. Its actual normal was (-0.8660254, 0, -0.5), a
+60-degree face-to-floor slope, not the intended 30 degrees. Keep this artifact
+only for reproducing earlier readings; `tilt_fmap.py` now writes a differently
+named corrected trial and does not replace it or the old aligned map.
 
 The selected cluster now uses the reported **49-inch** center height instead of
 the source map’s 42.32 inches. X/Y remain source values; a tilted panel may also
@@ -101,22 +165,23 @@ change its horizontal position. This script is not a hinge/whole-hive kinematic
 model. Verify actual X/Y centers and the approximate panel angle before finalizing.
 Do not extrapolate this one panel's measured state to the other hive/faces.
 
-Rebuild after measuring a more accurate face angle (using the original combined
-map as input, not a previously tilted output):
+Generate the corrected, unanchored diagnostic from the original combined map
+(the measured tag-44 command above is preferred):
 
 ```bash
 python3 tools/field_map/tilt_fmap.py --face-angle-deg 30 --tag-height-inches 49 --ids 42 43 44 45 --overwrite
 ```
 
-Upload the trial `.fmap` in pipeline 0's Field Map File control, keep the slider at
+For a diagnostic, upload the newly generated corrected trial `.fmap` in pipeline 0's Field Map File control, keep the slider at
 82.5 mm, and test while only the measured cluster supplies the mapped pose. At a
 physically known robot-center location such as (-41, 13) inches, with neutral drive
 and the turret measurement centered, press A and compare the resulting X/Y/heading
 with the physical pose. Capture fresh `/results` at that same placement. Compare
 multiple locations before bumper navigation; one successful pose does not prove
 other faces or hive states are modeled correctly. The prior normal and MegaTag2
-estimates disagreed by about 40 inches in X; MegaTag2 is not selected automatically
-and requires an independent field-aligned heading before it is usable.
+estimates disagreed by about 40 inches in X. Tournament modes now select MegaTag2
+with independent Pinpoint yaw; other modes require an explicit independently
+aligned heading before using this source.
 
 ## Custom measurements alternative
 
@@ -198,3 +263,10 @@ alliance mirror or a 72-inch translation to its measurements.
 In TeleTourney, press A while stationary and wait for **Field frame known: true**.
 The new field-pose and camera diagnostics explain any rejected reset. Upload is
 manual; this generator does not change the camera or enable robot movement.
+
+
+For calibration in TeleTourney, use `Last applied A pose` at each known physical
+position. Live raw `/results` after A can come from a panning camera: those
+coordinates are withheld from pose corrections until the centered mount gate is
+ready. The telemetry label explicitly marks that state instead of showing an
+unusable raw estimate as the current field measurement.

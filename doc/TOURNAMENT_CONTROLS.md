@@ -13,7 +13,7 @@ Buttons act once per press; overlapping presses on both controllers count once.
 | Back | Shoot1 ON/OFF; starts ON at Play, 3200 RPM reverse |
 | D-pad up / down | Shooter + / −50 RPM, bounded to 0–6000 |
 | D-pad left / right | Pan turret left / right while held; automatic tracking resumes on release |
-| A | One-shot absolute Limelight field position **and heading** reset |
+| A | Absolute MegaTag2 field X/Y reset; retain independently initialized Pinpoint heading |
 | Left bumper | Hive waypoint route: Blue (−45, 16, 0°); Red (45, −16, 180°) |
 | Right bumper | Hive waypoint route: Blue (45, 16, 180°); Red (−45, −16, 0°) |
 
@@ -56,7 +56,7 @@ mirrors both to **(45, −16, 180°)** / **(−45, −16, 0°)**. Both tournamen
 for the entire run, including after A resets and driving across field center.
 In INIT, D-pad left selects Red and right selects Blue. TeleTourney inherits the
 last auto alliance when available; without a handoff its explicit default is Red.
-A establishes position and heading, not alliance; seeing a tag does not select
+A establishes absolute X/Y using the initialized Pinpoint heading, not alliance; seeing a tag does not select
 the team alliance. TeleOpTourney retains its existing start/auto-pose selection. Navigation starts at measured odometry, never forces
 the pose to a waypoint, and never overrides the selected autonomous handoff.
 From elsewhere, it first reaches the current side’s outer X lane (±51), then
@@ -91,7 +91,13 @@ selected alliance/saved field pose. TeleTourney now automatically takes the save
 autonomous end pose and alliance, so bumpers work immediately after Red/Blue auto
 without an A reset. INIT reports `Starting pose source: Autonomous end pose` and
 the saved actual coordinates. Without a valid handoff, it starts at a local origin
-and requires a successful mapped-tag A reset before using field targets. Saved
+and requires a successful mapped-tag A reset before using field targets. Physically
+face **field +X (0°) before Play** for a standalone TeleTourney start; this initializes
+the independent Pinpoint heading while X/Y remain unknown. A uses MegaTag2 for
+absolute X/Y and retains that IMU heading. With an auto handoff, retain the saved
+heading and placement instead of turning to +X. TeleOpTourney retains its existing
+selected alliance-start or saved-auto pose: physically match the selected starting
+pose and heading before Play. Saved
 state is lost on Robot Controller restart/power cycle; it never substitutes a
 nominal parking pose when a handoff is absent. Left bumper
 now navigates instead of manually re-anchoring the relative tag comparison;
@@ -103,8 +109,10 @@ mapped poses**. Driving, bumper navigation, A reset, gate feeding, manual pan,
 push recovery, disconnection, or a Pinpoint fault blocks/interrupts this measurement.
 Actual odometry motion must also stay below **0.5 in/s** and **5°/s**.
 
-An accepted measurement blends **20%** of the XY error and **10%** of heading
-error into the current pose. Disagreement beyond **6 inches** or **10°** is
+An accepted measurement blends **20%** of the XY error into the current pose.
+In tournament modes its heading is the independent current Pinpoint heading, so
+vision does not change yaw; the shared corrector retains its legacy heading gain
+for other callers. Disagreement beyond **6 inches** or **10°** is
 rejected; use A for a deliberate larger reset. Position agreement within **0.5 inch**
 requires no XY correction. Pose samples must agree within 2 inches and 5°.
 Each attempt lasts at most **2 seconds**, with **5 seconds** between successful
@@ -242,7 +250,9 @@ not relax map, camera, position or stability checks.
 1. During INIT, choose **D-pad left = Red** or **D-pad right = Blue** and check
    the alliance displayed before Play. During Play these D-pad buttons still pan
    the turret; they do not switch alliance.
-2. Without a saved auto pose, press A while stationary to establish field position.
+2. For standalone TeleTourney, face +X before Play. After Play you may move and turn;
+   Pinpoint maintains the independent field heading. Press A while stationary to
+   establish field X/Y from MegaTag2.
    Confirm `Field frame known: true`, and verify X/Y/heading at a physically known
    location. The Limelight map and Pedro routes must use the same center and axes.
    An accepted stable vision pose can still be wrong if the map or mount is wrong.
@@ -305,3 +315,54 @@ After deploying the measured pod offsets, perform a fresh A reset at a known
 position. Rotate about the robot center and check that X/Y stay approximately
 constant, then repeat a bumper move. The field map and bumper coordinates remain
 unchanged; compare the arrival snapshot and live error to check any remaining drift.
+
+
+## MegaTag2 and the independent heading reference
+
+Both tournament modes call `AprilTagTracker.updateFieldHeading()` with the
+current Pedro/Pinpoint heading. `LimelightHeadingPublisher` sends it through
+`Limelight3A.updateRobotOrientation()` on one background worker, at most once
+per 50 ms, with no backlog of old headings. No HTTP call runs in the drive loop.
+
+A and periodic centered-camera corrections use `botpose_orb` (MegaTag2) X/Y;
+`botpose` (normal MegaTag) remains the source for other OpModes that do not
+provide an independent heading. MegaTag2's yaw/height/tilt constraints are not
+independent camera measurements. The code supplies Pinpoint yaw and preserves
+it during A. It never initializes that yaw from the unreliable camera solve.
+
+A needs successful heading publication within 250 ms, a camera frame newer than
+the publication acknowledgement, a heading within 2 degrees of the published
+value, READY Pinpoint, a centered/settled mount, neutral controls, and five
+stable distinct field poses. A heading fault, failed HTTP update, or stale frame
+blocks reset; there is no fallback to a bad normal-MegaTag pose. STOP closes the
+worker. Image aiming and servo tracking continue independently.
+
+`RobotConfig.TeleTourney.STANDALONE_FIELD_HEADING_DEGREES` is 0.0. Before a
+standalone TeleTourney Play, physically face field +X; Blue/Red selects bumper
+destinations and does not change this heading. After a valid autonomous handoff,
+keep the actual auto-end heading. TeleOpTourney still uses its selected
+alliance-start or auto-end heading, so place it consistently with INIT telemetry.
+
+Telemetry reports `Field pose source`, `Limelight heading input`, and
+`Limelight field pose data`. During this test retain the corrected measured
+Blue `.fmap`. Check physical X/Y at several locations before bumper driving:
+the saved raw MegaTag2 example (-45.27, 9.40) versus physical (-39, 7) still has
+about 6.7 inches of error. Independent yaw stabilizes the solve; it does not
+prove map/mount calibration or remove that residual error.
+
+
+### Comparing camera coordinates with the applied field pose
+
+`Limelight field pose data` only displays coordinates when the mount/settling
+gate is ready. After A, automatic tracking can resume and pan the camera;
+uncalibrated pan yaw makes a raw MegaTag2 estimate unusable even if its numbers
+look plausible. The label now says `Field pose withheld` in that state.
+
+`Last applied A pose` preserves the exact correction applied by A, its heading,
+and age for this run. Compare that snapshot with current Field X/Y immediately
+after reset. Later Field X/Y continues to change with odometry and accepted idle
+corrections; the snapshot stays fixed until another successful A reset. Failed A
+attempts do not replace it. For the 12-inch calibration test, record the last
+applied A snapshot at each physically measured point, rather than a live raw
+camera value after tracking resumes. Raw `/results` is only a useful comparison
+when the turret is physically fixed at the configured mount orientation.

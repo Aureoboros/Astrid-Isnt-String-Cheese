@@ -7,6 +7,31 @@ import com.google.gson.JsonArray;
 public final class LimelightFieldPose {
   private LimelightFieldPose() {}
 
+  /** MegaTag2 supplies translation; its yaw is an input, not an independent measurement. */
+  public static PoseEstimate fromMegaTag2Frame(JsonObject frame, double pinpointHeadingDegrees) {
+    if (!Double.isFinite(pinpointHeadingDegrees)) { return null; }
+    return fromFrame(megaTag2Frame(frame, pinpointHeadingDegrees));
+  }
+
+  public static String describeMegaTag2Frame(JsonObject frame, double pinpointHeadingDegrees) {
+    if (!Double.isFinite(pinpointHeadingDegrees)) { return "MegaTag2: waiting for independent field heading"; }
+    return "MegaTag2 + Pinpoint heading: " + describeFrame(megaTag2Frame(frame, pinpointHeadingDegrees));
+  }
+
+  private static JsonObject megaTag2Frame(JsonObject frame, double heading) {
+    JsonObject selected = new JsonObject();
+    try {
+      selected.add("botpose_tagcount", frame.get("botpose_tagcount"));
+      JsonArray raw = frame.getAsJsonArray("botpose_orb");
+      if (raw == null || raw.size() != 6) { return selected; }
+      JsonArray pose = new JsonArray();
+      for (int i=0; i<5; i++) { pose.add(raw.get(i)); }
+      pose.add(FieldHeading.degrees(heading));
+      selected.add("botpose", pose);
+    } catch (RuntimeException malformed) { /* Shared parser reports missing/malformed data. */ }
+    return selected;
+  }
+
   /** Explain rejection separately from visible aiming tags; never invent an absolute field pose. */
   public static String describeFrame(JsonObject frame) {
     try {
