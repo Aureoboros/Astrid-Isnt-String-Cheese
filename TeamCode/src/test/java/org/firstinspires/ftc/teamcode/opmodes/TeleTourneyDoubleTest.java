@@ -4,9 +4,47 @@ import static org.junit.Assert.*;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.control.TeleTourneyMechanismControls;
+import org.firstinspires.ftc.teamcode.localization.AutoPoseHandoff;
+import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
+import org.firstinspires.ftc.teamcode.navigation.Waypoint;
 import org.junit.Test;
 
 public final class TeleTourneyDoubleTest {
+  @Test public void initSelectionUsesEitherGamepadThenPlayControlsPanTurretWithoutChangingSelectedRpm() {
+    AutoPoseHandoff.save(new Waypoint(61, -48, 0), Alliance.BLUE);
+    try {
+      TeleTourneyDouble auto = new TeleTourneyDouble();
+      auto.gamepad1 = new Gamepad(); auto.gamepad2 = new Gamepad();
+      auto.selectDefaultStartingPose();
+      TeleTourneyMechanismControls active = auto.createMechanismControls(); // Parent creates these before INIT.
+      auto.gamepad2.dpad_left = true; auto.updateInitControls();
+      auto.gamepad1.dpad_left = true; auto.updateInitControls();
+      auto.gamepad2.dpad_left = false; auto.updateInitControls();
+      assertEquals(70, auto.createMechanismControls().getGateRpm(), 0);
+      assertEquals(70, active.getGateRpm(), 0);
+      assertEquals(40, new TeleTourney().createMechanismControls().getGateRpm(), 0);
+      assertEquals(Alliance.BLUE, auto.getNavigationAlliance());
+      auto.gamepad1.dpad_left = false; auto.updateInitControls();
+      auto.gamepad1.dpad_right = true; auto.updateInitControls();
+      assertEquals(80, auto.createMechanismControls().getGateRpm(), 0);
+      auto.gamepad1.dpad_right = false; auto.updateInitControls();
+      auto.gamepad2.dpad_right = true; auto.updateInitControls();
+      assertEquals(90, auto.createMechanismControls().getGateRpm(), 0);
+      auto.gamepad1.left_bumper = true; auto.updateInitControls();
+      assertEquals(Alliance.RED, auto.getNavigationAlliance());
+      auto.freezeGateRpm(); // Play freezes the same controls created before INIT.
+      auto.gamepad2.dpad_right = false; active.update(auto.gamepad1, auto.gamepad2);
+      auto.gamepad1.dpad_left = auto.gamepad1.x = true;
+      active.update(auto.gamepad1, auto.gamepad2);
+      assertTrue(active.isTurretLeftRequested()); assertTrue(active.isGateEnabled());
+      assertEquals(90, active.getGateRpm(), 0);
+      auto.gamepad1.dpad_left = false; auto.gamepad2.dpad_right = true;
+      active.update(auto.gamepad1, auto.gamepad2);
+      assertTrue(active.isTurretRightRequested());
+      assertEquals(90, active.getGateRpm(), 0);
+    } finally { AutoPoseHandoff.clear(); }
+  }
+
   @Test public void doubleModeRetainsDriveAndControlsWithOnlyGateSpeedChanged() {
     TeleTourney normal = new TeleTourney();
     TeleTourneyDouble doubled = new TeleTourneyDouble();

@@ -383,12 +383,25 @@ shows `Flower servo: HOLD / 0.830`. Shared code is in `TeleTourney.java`, using
 ## TeleTourneyDouble
 
 Driver Station **TeleTourneyDouble** inherits TeleTourney's full implementation.
-Its gate feeds at **80 RPM reverse**, twice `RobotConfig.TeleTourney.GATE_RPM`
-(currently 40). X still toggles gate START/HOLD. Drive stays at 70%, shooter
+Gate speed defaults to **80 RPM reverse**, twice `RobotConfig.TeleTourney.GATE_RPM`
+(currently 40), and is adjustable before Play. During INIT, D-pad left/right
+decreases/increases gate RPM by **10 per press**, from either gamepad; holding
+a button does not repeat, and opposing directions cancel. Selection is bounded
+from 0 to the motor rating of 435 RPM and shown in INIT telemetry.
+
+In this mode, **INIT left/right bumper selects Red/Blue** because D-pad is
+used for gate tuning. A saved autonomous pose still supplies its alliance.
+At Play, gate speed freezes at the selected value. D-pad left/right resumes
+turret panning and bumpers resume shooting-position navigation. X still toggles
+gate START/HOLD at the selected speed. Drive stays at 70%, shooter
 starts at 3200 RPM reverse, and flowerServo holds 0.83. Controls, bumper
 navigation, Limelight tracking, telemetry, gate hold and jam recovery remain
 shared. TeleTourney, TeleOpTourney and auto keep their normal 40-RPM gate defaults.
 
-`opmodes/TeleTourneyDouble.java` overrides only `createMechanismControls()`;
-`TeleTourneyMechanismControls` accepts the per-mode gate RPM without changing
-the shared default. Live gate target/actual telemetry shows the doubled speed.
+`opmodes/TeleTourneyDouble.java` supplies its INIT controls and telemetry, then
+freezes the chosen RPM at Play. `GateRpmSelection.java` handles press edges and
+bounds. The mode overrides `awaitStartingPose()` and `getGateRpm()` in its own
+controls, so the controls created before INIT receive the selected speed.
+`TeleTourney.java` retains its original implementation. Live gate
+target/actual telemetry shows the selected speed. Default TeleTourney and
+TeleOpTourney INIT mappings remain unchanged.
