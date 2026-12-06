@@ -56,18 +56,18 @@ public class HiveAutoRoute {
   }
 
   public List<Waypoint> leftHiveApproach() {
-    // RED audience-side cell; Blue mirrors to its far-side cell. Keep physical LB/turret preset.
-    return points(new Waypoint(-HiveNavigationConfig.OUTER_X_INCHES,
-        -HiveNavigationConfig.OUTER_Y_INCHES, 90),
-        new Waypoint(-HiveNavigationConfig.BLUE_BUMPER_X_INCHES,
-            -HiveNavigationConfig.BUMPER_SHOOT_Y_INCHES, 90));
-  }
-
-  public List<Waypoint> rightHiveApproach() {
+    // Player POV: RED far-side cell; Blue mirrors to its audience-side cell.
     return points(new Waypoint(-HiveNavigationConfig.OUTER_X_INCHES,
         HiveNavigationConfig.OUTER_Y_INCHES, -90),
         new Waypoint(-HiveNavigationConfig.BLUE_BUMPER_X_INCHES,
             HiveNavigationConfig.BUMPER_SHOOT_Y_INCHES, -90));
+  }
+
+  public List<Waypoint> rightHiveApproach() {
+    return points(new Waypoint(-HiveNavigationConfig.OUTER_X_INCHES,
+        -HiveNavigationConfig.OUTER_Y_INCHES, 90),
+        new Waypoint(-HiveNavigationConfig.BLUE_BUMPER_X_INCHES,
+            -HiveNavigationConfig.BUMPER_SHOOT_Y_INCHES, 90));
   }
 
   /** Retreat laterally before traversing the corridor; never draw a straight line through the hive. */

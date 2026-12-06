@@ -2,13 +2,17 @@
 
 ![Blue and Red bumper, pickup and parking targets](BUMPER_HIVE_POSITIONS.png)
 
+Left/right labels follow the alliance players' viewpoint beside their garden:
+physical LB uses the former RB route and turret preset, and physical RB uses the former LB.
+Both gamepads and both tournament modes use this mapping.
+
 Coordinates are field-center inches and describe the **robot center**. Heading
 0° points toward +X; 180° points toward −X. The audience is toward −Y.
 
 | Alliance | Physical left bumper: X, Y, heading | Physical right bumper: X, Y, heading |
 | --- | --- | --- |
-| Blue | 16, 45, −90° | 16, −45, 90° |
-| Red | −16, −45, 90° | −16, 45, −90° |
+| Blue | 16, −45, 90° | 16, 45, −90° |
+| Red | −16, 45, −90° | −16, −45, 90° |
 
 ## Autonomous pickup and park targets
 
@@ -25,7 +29,7 @@ flower or garden centers. These targets come from the primary Red/Blue four-batc
 autonomous routes. Backup autos share the garden, flower 1 and park targets;
 they do not visit flower 2.
 
-Left bumper selects turret 0.24; right bumper selects 0.16 in both tournament modes.
+Left bumper selects turret 0.16; right bumper selects 0.24 in both tournament modes.
 The arrows show final heading. Hive silhouettes now follow the manual: red is
 on the left (−X), blue on the right (+X), and each hive has a cell on its +Y and
 −Y end. Their individual silhouettes and centers remain schematic. The dashed
@@ -95,8 +99,8 @@ Red IDs 30–37 now lie in −X; Blue IDs 38–45 in +X. Far-side clusters 30–
 42–45 have +Y; audience-side clusters 34–37 and 38–41 have −Y (Figure 9-17 p.77).
 The previously measured Blue tag 44 (−14,10,49) becomes **(10,14,49) inches**.
 
-The same rotation changes the tuned bumper endpoints to Blue LB **(16,45,−90°)**,
-RB **(16,−45,90°)**, with Red mirrored. Turret presets remain LB 0.24 / RB 0.16.
+After the frame rotation and the player-viewpoint bumper swap, the endpoints are Blue LB **(16,−45,90°)**,
+RB **(16,45,−90°)**, with Red mirrored. Turret presets remain LB 0.16 / RB 0.24.
 Bumper corridor waypoints use X=±44, Y=±51. Autonomous shooting positions, starts,
 gardens and parking were already in the audience-oriented frame and retain their
 coordinates; flower pickups now use the shared depth/footprint calculation.

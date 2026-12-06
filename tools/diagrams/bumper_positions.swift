@@ -64,7 +64,7 @@ let cx = 950.0, cy = 714.0, scale = 7.0
 func field(_ x: Double, _ y: Double) -> (Double,Double) { (cx+x*scale,cy-y*scale) }
 rectangle(0,0,Double(width),Double(height),.white)
 text("Bumper, pickup and parking positions",60,25,1780,60,38,ink,true,true)
-text("Current Red / Blue autonomous targets and tournament bumper targets",60,87,1780,42,23,ink,false,true)
+text("Red / Blue targets • Left/right bumpers follow alliance players beside their garden",60,87,1780,42,23,ink,false,true)
 text("Far wall  •  Y = +72",670,156,560,40,22,ink,false,true)
 arrow(cx,210,cx,194,ink,3)
 let border = NSBezierPath(rect: NSRect(x:cx-72*scale,y:Double(height)-(cy+72*scale),width:144*scale,height:144*scale))

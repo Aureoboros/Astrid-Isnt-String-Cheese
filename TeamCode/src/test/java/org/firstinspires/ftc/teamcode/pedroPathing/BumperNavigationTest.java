@@ -75,15 +75,15 @@ public final class BumperNavigationTest {
   }
 
   @Test public void atBlueApproachStartsFinalLegFromMeasuredPose() {
-    io.pose = new Pose(44,51,-Math.PI/2);
+    io.pose = new Pose(44,-51,Math.PI/2);
     BumperNavigation waypointNav = new BumperNavigation(io, new HiveAutoRoute(Alliance.BLUE), 1.5, 8);
     waypointNav.update(true,false,false,false,true,0);
     assertTrue(waypointNav.isActive());
     assertSame(io.pose, io.lastFrom);
     assertEquals(16, io.target.getX(), 0);
-    assertEquals(45, io.target.getY(), 0);
-    assertEquals(-Math.PI/2, io.target.getHeading(), 1e-9);
-    io.pose = new Pose(16,45,0);
+    assertEquals(-45, io.target.getY(), 0);
+    assertEquals(Math.PI/2, io.target.getHeading(), 1e-9);
+    io.pose = new Pose(16,-45,0);
     waypointNav.update(false,false,false,false,true,.1);
     assertTrue(waypointNav.isActive()); // Position alone cannot complete the commanded turn.
     io.pose = io.target;
@@ -114,7 +114,7 @@ public final class BumperNavigationTest {
         assertEquals("ARRIVED", waypointNav.getStatus());
         assertTrue(drive.starts > started);
         assertEquals(16*sign, drive.pose.getX(), 0);
-        assertEquals((left?45:-45)*sign, drive.pose.getY(), 0);
+        assertEquals((left?-45:45)*sign, drive.pose.getY(), 0);
       }
     }
   }
@@ -141,7 +141,7 @@ public final class BumperNavigationTest {
           }
           assertFalse(waypointNav.isActive());
           assertEquals(16*sign,drive.pose.getX(),1e-9);
-          assertEquals((left?45:-45)*sign,drive.pose.getY(),1e-9);
+          assertEquals((left?-45:45)*sign,drive.pose.getY(),1e-9);
         }
       }
     }
@@ -167,7 +167,7 @@ public final class BumperNavigationTest {
         }
         assertFalse(waypointNav.isActive());
         assertEquals("ARRIVED",waypointNav.getStatus());
-        assertEquals((left?45:-45)*sign,drive.pose.getY(),1e-9);
+        assertEquals((left?-45:45)*sign,drive.pose.getY(),1e-9);
       }
     }
   }
@@ -191,7 +191,7 @@ public final class BumperNavigationTest {
           BumperNavigation selected=new BumperNavigation(drive,new HiveAutoRoute(alliance),1.5,8);
           double sign=alliance==Alliance.BLUE?1:-1;
           assertEquals(16*sign,selected.getDestination(left).getX(),0);
-          assertEquals((left?45:-45)*sign,selected.getDestination(left).getY(),0);
+          assertEquals((left?-45:45)*sign,selected.getDestination(left).getY(),0);
           selected.update(left,!left,false,false,true,0);
           for(int leg=0;selected.isActive()&&leg<10;leg++) {
             drive.pose=drive.target;
@@ -199,7 +199,7 @@ public final class BumperNavigationTest {
           }
           assertEquals("ARRIVED",selected.getStatus());
           assertEquals(16*sign,drive.pose.getX(),0);
-          assertEquals((left?45:-45)*sign,drive.pose.getY(),0);
+          assertEquals((left?-45:45)*sign,drive.pose.getY(),0);
         }
       }
     }
@@ -235,7 +235,7 @@ public final class BumperNavigationTest {
         while(route.isActive()&&now<2) {
           if(drive.lastFrom.getX()*drive.target.getX()<0) {
             crossFieldSegments++;
-            assertEquals((left?51:-51)*sign,drive.lastFrom.getY(),0);
+            assertEquals((left?-51:51)*sign,drive.lastFrom.getY(),0);
             assertEquals(drive.lastFrom.getY(),drive.target.getY(),0);
           }
           drive.pose=drive.target;
@@ -267,10 +267,10 @@ public final class BumperNavigationTest {
   }
 
   @Test public void sixInchesShortCannotCountAsCurrentArrival() {
-    FakeDrive drive=new FakeDrive(); drive.pose=new Pose(44,51,-Math.PI/2);
+    FakeDrive drive=new FakeDrive(); drive.pose=new Pose(44,-51,Math.PI/2);
     BumperNavigation route=new BumperNavigation(drive,new HiveAutoRoute(Alliance.BLUE),1.5,8);
     route.update(true,false,false,false,true,0);
-    drive.pose=new Pose(16,39,-Math.PI/2);
+    drive.pose=new Pose(16,-39,Math.PI/2);
     route.update(false,false,false,false,true,.1);
     assertTrue(route.isActive());
     assertFalse(route.getStatus().contains("ARRIVED"));
@@ -278,33 +278,33 @@ public final class BumperNavigationTest {
   }
 
   @Test public void arrivalMessageRechecksLivePoseAndKeepsCompletionSnapshot() {
-    FakeDrive drive=new FakeDrive(); drive.pose=new Pose(44,51,-Math.PI/2);
+    FakeDrive drive=new FakeDrive(); drive.pose=new Pose(44,-51,Math.PI/2);
     BumperNavigation route=new BumperNavigation(drive,new HiveAutoRoute(Alliance.BLUE),1.5,8);
     route.update(true,false,false,false,true,0);
-    drive.pose=new Pose(16,45,-Math.PI/2);
+    drive.pose=new Pose(16,-45,Math.PI/2);
     route.update(false,false,false,false,true,.1);
     assertEquals("ARRIVED",route.getStatus());
     int starts=drive.starts;
-    drive.pose=new Pose(16,39,-Math.PI/2); // A pose correction or movement after completion.
+    drive.pose=new Pose(16,-39,Math.PI/2); // A pose correction or movement after completion.
     // Telemetry must reflect the new pose even before the next navigation update.
     assertTrue(route.getStatus().startsWith("OFF TARGET"));
     assertTrue(route.getStatus().contains("6.0 in"));
-    assertEquals(45,route.getLastArrivalPose().getY(),0);
-    assertEquals(45,route.getLastArrivalTarget().getY(),0);
+    assertEquals(-45,route.getLastArrivalPose().getY(),0);
+    assertEquals(-45,route.getLastArrivalTarget().getY(),0);
     assertFalse(route.isActive()); assertEquals(starts,drive.starts);
     assertNotSame(drive.pose,route.getLastArrivalPose());
     assertNotSame(route.getLastArrivalPose(),route.getLastArrivalPose());
-    drive.pose=new Pose(16,45,-Math.PI/2);
+    drive.pose=new Pose(16,-45,Math.PI/2);
     assertEquals("ARRIVED",route.getStatus());
   }
 
   @Test public void alreadyAtTargetStatusAlsoStopsClaimingArrivalAfterPoseChanges() {
-    FakeDrive drive=new FakeDrive(); drive.pose=new Pose(16,45,-Math.PI/2);
+    FakeDrive drive=new FakeDrive(); drive.pose=new Pose(16,-45,Math.PI/2);
     BumperNavigation route=new BumperNavigation(drive,new HiveAutoRoute(Alliance.BLUE),1.5,8);
     route.update(true,false,false,false,true,0);
     assertEquals("ALREADY AT TARGET",route.getStatus());
     assertEquals(0,drive.starts);
-    drive.pose=new Pose(16,45,0);
+    drive.pose=new Pose(16,-45,0);
     assertTrue(route.getStatus().startsWith("OFF TARGET"));
     assertEquals(0,drive.starts);
     drive.ready=false;
@@ -346,7 +346,7 @@ public final class BumperNavigationTest {
           }
           assertFalse(route.isActive());
           assertEquals(16*sign,drive.pose.getX(),1e-9);
-          assertEquals((left?45:-45)*sign,drive.pose.getY(),1e-9);
+          assertEquals((left?-45:45)*sign,drive.pose.getY(),1e-9);
         }
       }
     }

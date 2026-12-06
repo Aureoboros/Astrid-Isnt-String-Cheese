@@ -207,9 +207,9 @@ public final class RobotConfig {
     public static final double POSE_RESET_HEADING_SPREAD_DEGREES = 5;
     /** Legacy direct-target presets; tournament waypoint targets now live in HiveAutoRoute. */
     public static final double LEFT_BUMPER_TARGET_X_INCHES = HiveNavigationConfig.BLUE_BUMPER_X_INCHES;
-    public static final double LEFT_BUMPER_TARGET_Y_INCHES = HiveNavigationConfig.BUMPER_SHOOT_Y_INCHES;
+    public static final double LEFT_BUMPER_TARGET_Y_INCHES = -HiveNavigationConfig.BUMPER_SHOOT_Y_INCHES;
     public static final double RIGHT_BUMPER_TARGET_X_INCHES = HiveNavigationConfig.BLUE_BUMPER_X_INCHES;
-    public static final double RIGHT_BUMPER_TARGET_Y_INCHES = -HiveNavigationConfig.BUMPER_SHOOT_Y_INCHES;
+    public static final double RIGHT_BUMPER_TARGET_Y_INCHES = HiveNavigationConfig.BUMPER_SHOOT_Y_INCHES;
     public static final double BUMPER_NAV_ARRIVE_INCHES = 1.5;
     /** Per bumper-navigation segment, including the final heading; not a total route budget. */
     public static final double BUMPER_NAV_TIMEOUT_SECONDS = 8;

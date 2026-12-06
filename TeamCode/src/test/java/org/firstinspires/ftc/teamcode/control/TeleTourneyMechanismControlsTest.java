@@ -64,13 +64,13 @@ public final class TeleTourneyMechanismControlsTest {
   }
   @Test public void bumperPresetsAreEdgeTriggeredAcrossBothControllers() {
     q.left_bumper = true; update();
-    assertEquals(.24, c.getTurretPresetRequested(), 0);
+    assertEquals(.16, c.getTurretPresetRequested(), 0);
     update(); assertTrue(Double.isNaN(c.getTurretPresetRequested()));
     p.left_bumper = true; q.left_bumper = false; update();
     assertTrue(Double.isNaN(c.getTurretPresetRequested()));
     p.left_bumper = false; update();
     p.right_bumper = true; update();
-    assertEquals(.16, c.getTurretPresetRequested(), 0);
+    assertEquals(.24, c.getTurretPresetRequested(), 0);
     update(); assertTrue(Double.isNaN(c.getTurretPresetRequested()));
     assertTrue(c.isShooterEnabled()); assertFalse(c.isGateEnabled());
   }
@@ -80,7 +80,7 @@ public final class TeleTourneyMechanismControlsTest {
     q.right_bumper = false; update();
     assertTrue(Double.isNaN(c.getTurretPresetRequested()));
     p.left_bumper = false; update(); p.left_bumper = true; update();
-    assertEquals(.24, c.getTurretPresetRequested(), 0);
+    assertEquals(.16, c.getTurretPresetRequested(), 0);
   }
   @Test public void shooterStepsOnceAndTurretInputsDoNotChangeGateSpeed() {
     q.dpad_right = q.dpad_up = true; update(); update();
