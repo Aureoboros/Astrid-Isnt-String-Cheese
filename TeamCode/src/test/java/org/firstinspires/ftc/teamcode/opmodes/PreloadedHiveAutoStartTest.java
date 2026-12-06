@@ -5,9 +5,22 @@ import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
 import com.pedropathing.paths.Path;
 import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
+import org.firstinspires.ftc.teamcode.config.PreloadedHiveAutoConfig;
+import org.firstinspires.ftc.teamcode.control.TeleTourneyMechanismControls;
+import org.firstinspires.ftc.teamcode.control.TeleOpTourneyControls;
 import org.junit.Test;
 
 public final class PreloadedHiveAutoStartTest {
+  @Test public void autonomousShooterAndGateMatchBothTournamentTeleopDefaults() {
+    for (TeleTourneyMechanismControls teleop : new TeleTourneyMechanismControls[] {
+        new TeleTourneyMechanismControls(), new TeleOpTourneyControls()}) {
+      assertEquals(teleop.getShooterRpm(), PreloadedHiveAutoConfig.SHOOT_RPM, 0);
+      assertEquals(teleop.isShooterReversed(), PreloadedHiveAutoConfig.SHOOT_REVERSED);
+      assertEquals(teleop.getGateRpm(), PreloadedHiveAutoConfig.GATE_RPM, 0);
+      assertEquals(teleop.isGateReversed(), PreloadedHiveAutoConfig.GATE_REVERSED);
+    }
+  }
+
   @Test public void backupEntriesKeepLockedAlliancesAndSharedLiveMovementSettings() {
     BackupHiveAutoBase blue = new AutoBBackup(), red = new AutoRBackup();
     assertEquals(Alliance.BLUE,blue.initialAlliance());

@@ -256,3 +256,20 @@ pickup. Stage cleanup retracts it to **0.83** before continuing. Garden pickup
 keeps it stowed. STOP/fault disables PWM; dry run commands no servo. The shared
 5.5-in extension correction shifts both flower targets back once. See
 [Flower servo setup](FLOWER_SERVO_SETUP.md) for presets and tests.
+
+## Shooter and gate parity with teleop
+
+Primary Red/Blue and backup autos use the same defaults as TeleTourney and
+TeleOpTourney: Shoot1 **3200 RPM, reverse**; gateMotor **40 RPM, reverse**.
+`PreloadedHiveAutoConfig` references the shared `RobotConfig` defaults directly.
+Both modes use `SingleShooterSubsystem` and `GateMotorSubsystem`, so RPM
+conversion, gate velocity PIDF, 0.25 maximum gate holding power and jam recovery
+are identical. Running motors use encoder velocity control, so applied power
+varies with load rather than being a fixed percentage.
+
+`HiveAutoConfig.FEED_POWER=0.5` belongs to the legacy direct intake feeder and
+is not the power applied to gateMotor or Shoot1 in these autos. Auto retains
+its batch timing and shooter-readiness gate. Changing RPM using teleop buttons
+does not persist to the next autonomous run; auto uses the shared defaults.
+A regression in `PreloadedHiveAutoStartTest` compares auto with both teleop
+control defaults.
