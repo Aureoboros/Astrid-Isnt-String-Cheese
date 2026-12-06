@@ -28,7 +28,8 @@ Current sources of demand worth measuring:
   `Push recovery state` telemetry distinguishes this from ordinary neutral driving.
 - Autonomous pre-spins Shoot1 and runs intake while approaching shooting positions.
   Drive acceleration, flywheel spin-up and intake load can therefore overlap.
-- TeleOpTourney allows 100% drive power; TeleTourney/Double and the hive autos use 70%.
+- TeleTourney, TeleTourneyDouble and TeleOpTourney use 80% drive power;
+  hive autos retain 70%.
 
 With empty mechanisms, record the stationary baseline with shooter OFF and intake/gate
 in HOLD, then run the shooter, intake, and gate separately. Compare startup and steady

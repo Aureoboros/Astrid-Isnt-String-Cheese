@@ -29,7 +29,7 @@ public final class TeleTourneyStartPoseTest {
       AutoPoseHandoff.clear(); // Same consumption performed at Play.
       assertTrue(auto.usesFieldFramePose());
       assertEquals(alliance, auto.getNavigationAlliance());
-      assertEquals(.70, auto.getDrivePowerLimit(), 0);
+      assertEquals(.80, auto.getDrivePowerLimit(), 0);
       assertFalse(auto.createMechanismControls().isIntakeEnabled());
     }
   }

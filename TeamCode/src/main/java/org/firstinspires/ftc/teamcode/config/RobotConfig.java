@@ -185,8 +185,8 @@ public final class RobotConfig {
   }
 
   public static final class TeleTourney {
-    /** Temporary drive power limit for testing (1.0 restores full power). */
-    public static final double MAX_DRIVE_POWER = 0.70;
+    /** Shared tournament TeleOp drive power limit. */
+    public static final double MAX_DRIVE_POWER = 0.80;
     public static final double SHOOTER_INITIAL_RPM = 3200.0;
     public static final boolean SHOOTER_REVERSED = true;
     /** Fixed tournament gate feed speed; D-pad left/right now controls the turret. */
@@ -228,9 +228,9 @@ public final class RobotConfig {
     private TeleTourney() {}
   }
 
-  /** TeleOpTourney retains full manual power; mechanisms use the shared tournament settings. */
+  /** TeleOpTourney uses the shared tournament drive limit and mechanism settings. */
   public static final class TeleOpTourney {
-    public static final double MAX_DRIVE_POWER = 1.0;
+    public static final double MAX_DRIVE_POWER = TeleTourney.MAX_DRIVE_POWER;
 
     private TeleOpTourney() {}
   }

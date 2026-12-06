@@ -56,9 +56,9 @@ the custom XML profile keeps Expansion motor port 2. See [Shooter setup](SHOOTER
 
 | Controls / OpMode | Where to edit |
 | --- | --- |
-| Tournament entries | Both share the [current tournament controls](TOURNAMENT_CONTROLS.md). TeleOpTourney retains alliance/auto-end pose selection, intake ON at Play and full manual drive; TeleTourney starts intake in HOLD and retains 35% power. |
+| Tournament entries | Both share the [current tournament controls](TOURNAMENT_CONTROLS.md). TeleOpTourney retains alliance/auto-end pose selection and intake ON at Play; TeleTourney starts intake in HOLD. TeleTourney, TeleTourneyDouble and TeleOpTourney all use an 80% drive cap. |
 | Shared driving: left stick Y forward/back, X strafe, triggers rotate | [DualGamepadDriveControls.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/control/DualGamepadDriveControls.java): `read(...)`, `fromInputs(...)`, deadband and rotation shaping. Gamepad 1 takes priority while active. TeleTourney converts right/CW commands to Pedro's left/CCW convention. |
-| TeleTourney drive power limit | `RobotConfig.TeleTourney.MAX_DRIVE_POWER = 0.35` caps drive/strafe/rotation and push recovery at 35% for testing. `TeleTourney` applies it through Pedro's `setMaxPower(...)`; telemetry shows the limit. Set to `1.0` to restore full power. |
+| TeleTourney drive power limit | `RobotConfig.TeleTourney.MAX_DRIVE_POWER = 0.80` caps drive/strafe/rotation and push recovery at 80% in TeleTourney, TeleTourneyDouble and TeleOpTourney (`RobotConfig.TeleOpTourney.MAX_DRIVE_POWER` aliases the shared cap). `TeleTourney` applies it through Pedro's `setMaxPower(...)`; telemetry shows the limit. Set to `1.0` to restore full power. |
 | Camera tracking response while driving | `CameraPanConfig.imageTracker()` shares tuning across TeleTourney and image-only tests: interval 0.1 s, gain 0.0005 per degree outside the 2-degree deadband, max step 0.005. Hold within 2 degrees; resume beyond 4 degrees after two fresh frames. Reversing correction also needs two fresh frames. Travel remains 0.10–0.30. Driving/tracking run every loop; telemetry at 10 Hz. Calibrated pose settling uses separate settings. |
 | Tournament bumper turret presets | `CameraPanConfig.LEFT_BUMPER_POSITION = 0.16`, `RIGHT_BUMPER_POSITION = 0.24`. Fresh bumper presses also retain hive navigation; turret holds after release. D-pad clears the preset and resumes tracking on release. A centers temporarily, then restores the preset. |
 | Tournament camera pan | D-pad left/right pans the turret left/right while held; release resumes automatic tracking. `LimelightPanController.update(left, right)` runs every loop. Opposing inputs hold position; A pose reset temporarily takes priority. Bounds 0.10–0.30, manual step 0.005 every 0.1 s. |
@@ -214,7 +214,7 @@ used for gate tuning. A saved autonomous pose still supplies its alliance.
 At Play, gate speed freezes at the selected value. D-pad left/right resumes
 turret panning and bumpers resume shooting-position navigation. X toggles
 gate START/STOP at the selected speed. STOP removes motor power without holding
-the encoder position; passive BRAKE remains enabled. Drive stays at 70%, shooter
+the encoder position; passive BRAKE remains enabled. Drive uses 80%, shooter
 starts at 3200 RPM reverse, and flowerServo holds 0.83. Controls, bumper
 navigation, Limelight tracking, telemetry and jam recovery remain
 shared. TeleTourney, TeleOpTourney and auto keep the shared 80-RPM gate default and START/HOLD behavior.

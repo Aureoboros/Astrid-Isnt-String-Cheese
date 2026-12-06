@@ -142,7 +142,7 @@ reset and a Pinpoint fault also clear the heading target.
 
 Telemetry shows **Strafe heading hold**, **Heading target / error**, and **Heading
 correction**. Correction is normalized Pedro CCW turn before the entry's overall
-drive power cap. At TeleTourney's 70% cap, a 0.30 heading correction is limited
+drive power cap. At TeleTourney's 80% cap, a 0.30 heading correction is limited
 along with the rest of the drive command.
 
 Tune `RobotConfig.TeleTourney.STRAFE_HEADING_*`: enabled=true, P=0.03, I=0.001,
@@ -194,7 +194,7 @@ stationary tag corrections described below.
 | Setting | TeleTourney | TeleOpTourney |
 | --- | --- | --- |
 | Intake at Play | HOLD | RUN (retains imported default) |
-| Drive/push recovery cap | 70% | 100% (retains imported manual cap) |
+| Drive/push recovery cap | 80% | 80% (shared tournament cap) |
 | Initial pose | Saved auto end pose/alliance; otherwise local (0,0,0) | Saved autonomous end pose or selected Red/Blue start |
 
 TeleOpTourney INIT D-pad left/right selects Red/Blue, down uses the alliance
@@ -394,7 +394,7 @@ used for gate tuning. A saved autonomous pose still supplies its alliance.
 At Play, gate speed freezes at the selected value. D-pad left/right resumes
 turret panning and bumpers resume shooting-position navigation. X toggles
 gate START/STOP at the selected speed. STOP removes motor power without holding
-the encoder position; passive BRAKE remains enabled. Drive stays at 70%, shooter
+the encoder position; passive BRAKE remains enabled. Drive uses 80%, shooter
 starts at 3200 RPM reverse, and flowerServo holds 0.83. Controls, bumper
 navigation, Limelight tracking, telemetry and jam recovery remain
 shared. TeleTourney, TeleOpTourney and auto keep the shared 80-RPM gate default and START/HOLD behavior.

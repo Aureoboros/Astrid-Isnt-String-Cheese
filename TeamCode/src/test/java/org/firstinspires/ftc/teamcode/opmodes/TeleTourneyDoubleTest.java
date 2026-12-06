@@ -52,6 +52,8 @@ public final class TeleTourneyDoubleTest {
     assertTrue(normal.gateHoldsWhenIdle());
     assertTrue(new TeleOpTourney().gateHoldsWhenIdle());
     assertFalse(doubled.gateHoldsWhenIdle());
+    assertEquals(.80, normal.getDrivePowerLimit(), 0);
+    assertEquals(.80, new TeleOpTourney().getDrivePowerLimit(), 0);
     assertEquals(normal.getDrivePowerLimit(), doubled.getDrivePowerLimit(), 0);
     TeleTourneyMechanismControls standard = normal.createMechanismControls();
     TeleTourneyMechanismControls fast = doubled.createMechanismControls();
