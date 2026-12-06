@@ -35,11 +35,11 @@ import org.firstinspires.ftc.teamcode.telemetry.FieldLocationTelemetry;
 import org.firstinspires.ftc.teamcode.telemetry.OdometryTelemetry;
 
 /**
- * Two-flower hive route, retained under Driver Station name "8".
+ * Legacy two-flower, three-batch hive route; Driver Station "8" is now park-only.
  * Side 1 preloads -> flower 1 -> side 2 -> flower 2 -> side 2 -> park.
  * HiveAutoConfig controls commissioning; DRY_RUN drives but simulates mechanisms.
  */
-@Autonomous(name = "8", group = "Competition")
+@Autonomous(name = "BIOBUZZ: 3 Batches + Park (Legacy)", group = "Competition")
 public final class FortyEight extends LinearOpMode {
   /** Ordered stages. Side 1 = initially raised cell; side 2 = opposite cell. */
   enum Stage {

@@ -103,7 +103,7 @@ See [custom map setup and hive-state limits](LIMELIGHT_CUSTOM_FIELD_MAP.md).
 - Field/start locations: [BiobuzzFieldMap.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/navigation/BiobuzzFieldMap.java); route points: [BiobuzzAutoRoutes.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/navigation/BiobuzzAutoRoutes.java).
 - Red/Blue 4 Batches + Park: [PreloadedHiveAutoRoute.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/navigation/PreloadedHiveAutoRoute.java), [PreloadedHiveAutoConfig.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/config/PreloadedHiveAutoConfig.java). Route waypoints take inches. [GridField.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/navigation/GridField.java) separately uses a centered -6..6 grid, 12 inches/unit, with configured anchor tag 36 at (1, -2). Convert grid coordinates explicitly before passing them to a waypoint.
 - Red/Blue primary and backup live mechanisms: `PreloadedHiveAutoConfig.DRY_RUN = false`, `MECHANISMS_ENABLED = !DRY_RUN` (true), `HiveAutoConfig.MAX_DRIVE_POWER = 0.70` (pickup creep = 0.15), `SHOOT_RPM = RobotConfig.TeleTourney.SHOOTER_INITIAL_RPM` (3200, reverse), `GATE_RPM = RobotConfig.TeleTourney.GATE_RPM` (40), `GATE_REVERSED = RobotConfig.GateMotor.START_REVERSED` (true). Shared `HiveAutoConfig` holds intake power and feed/pickup durations. Camera stays at center 0.20 for tag-height confirmation; feed progress uses gate encoder travel. Untimed movement and 3-inch general / 1-inch pickup tolerances remain active. Details: [Live Red/Blue auto](BIOBUZZ_PRELOADED_HIVE_AUTO.md).
-- The pulled `EightJustEight` draft has the distinct Driver Station name **BIOBUZZ: Preload Only + Park**; it is separate from **8** (`FortyEight`) and the Red/Blue four-batch autos.
+- The pulled `EightJustEight` draft has the distinct Driver Station name **BIOBUZZ: Preload Only + Park**; it is separate from park-only **8** (`Eight.java`), **BIOBUZZ: 3 Batches + Park (Legacy)** (`FortyEight.java`) and the Red/Blue four-batch autos.
 - Hive shooting/pickup times, RPM, height bands and safety gates: [HiveAutoConfig.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/config/HiveAutoConfig.java). Square-test geometry/completion: [SquareTestRoutes.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedroPathing/SquareTestRoutes.java) / [SquareTestCompletion.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedroPathing/SquareTestCompletion.java).
 - Shared coefficient print: [OdometryTelemetry.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/telemetry/OdometryTelemetry.java); camera pan display: [CameraPanTelemetry.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/telemetry/CameraPanTelemetry.java). Other displayed fields are often in the selected OpMode's `telemetry.addData(...)` calls.
 
@@ -179,3 +179,8 @@ shooting backoff.
 | --- | --- | --- |
 | Blue | (16,45,−90°) | (16,−45,90°) |
 | Red | (−16,−45,90°) | (−16,45,−90°) |
+
+Park-only **8**: `opmodes/Eight.java` disables mechanisms and uses
+`navigation/ParkOnlyAutoRoute.java` for one direct parking leg. D-pad L/R in INIT
+selects Red/Blue; Play confirms placement. Parking coordinates come from
+`PreloadedHiveAutoConfig.RED_PARK_CORNER_X/Y`. See [setup](EIGHT_PARK_AUTO.md).

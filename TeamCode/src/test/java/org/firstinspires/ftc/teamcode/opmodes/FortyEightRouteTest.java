@@ -14,7 +14,7 @@ import org.junit.Test;
 public final class FortyEightRouteTest {
   @Test public void retainsDriverStationNameAndCorrectPublicClassName() {
     assertEquals("FortyEight", FortyEight.class.getSimpleName());
-    assertEquals("8", FortyEight.class.getAnnotation(Autonomous.class).name());
+    assertEquals("BIOBUZZ: 3 Batches + Park (Legacy)", FortyEight.class.getAnnotation(Autonomous.class).name());
   }
 
   @Test public void stagesRetainTwoFlowersAndThreeBatchesWithFinalTipOnly() {

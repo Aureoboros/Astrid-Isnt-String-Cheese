@@ -26,7 +26,9 @@ The older `BIOBUZZ_HIVE_AUTO.svg` illustration predates the flower tuning update
 
 ## Route and start
 
-`FortyEight.java` is a separate OpMode listed as **8**. Its repaired implementation
+`FortyEight.java` is a separate OpMode listed as **BIOBUZZ: 3 Batches + Park (Legacy)**.
+Driver Station **8** now runs `Eight.java`, which drives straight from the
+selected alliance start to park without a scoring stage. See [park-only auto](EIGHT_PARK_AUTO.md). Its repaired implementation
 retains the five-stage, two-flower sequence described above (no garden), RED/BLUE
 selection and A placement confirmation. It is included in Gradle again and shares
 `HiveAutoConfig`: current mode is real driving with simulated shots/pickups, not

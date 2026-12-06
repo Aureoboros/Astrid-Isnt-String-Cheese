@@ -182,7 +182,8 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         telemetry.addData("Mode", !mechanismsEnabled()
             ? "DRIVING ONLY: real movement, shooting/intake disabled" : "LIVE");
         telemetry.addLine(route.description());
-        telemetry.addData("Shooter hardware", usesSingleShooter() ? "Shoot1 only" : "Shoot1 + Shoot2");
+        telemetry.addData("Shooter hardware", !mechanismsEnabled() ? "Disabled; not initialized"
+            : usesSingleShooter() ? "Shoot1 only" : "Shoot1 + Shoot2");
         if (gateMotor != null) {
           telemetry.addData("Shoot1 selected RPM", "%.0f", PreloadedHiveAutoConfig.SHOOT_RPM);
           telemetry.addData("Gate selected RPM", "%.0f", PreloadedHiveAutoConfig.GATE_RPM);
@@ -190,7 +191,9 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         }
         telemetry.addLine("Live pickups/counting require separate commissioning; counts are timed estimates.");
         telemetry.addLine(allowAllianceSelection()
-            ? "D-pad Left/Right: alliance | A: confirm placement | DS STOP: abort"
+            ? requiresPlacementConfirmation()
+                ? "D-pad Left/Right: alliance | A: confirm placement | DS STOP: abort"
+                : "D-pad Left/Right: alliance | Play: confirm placement and start | DS STOP: abort"
             : requiresPlacementConfirmation()
                 ? "Alliance locked by OpMode | A: confirm placement | DS STOP: abort"
                 : "Alliance locked by OpMode | Play: confirm placement and start | DS STOP: abort");
