@@ -8,6 +8,11 @@ returns; **ParkR** mirrors it from (−61,48,0°). `ParkReturnAutoRoute.java` se
 the distance; `ParkReturnAutoBase.java` sets the one-inch arrival tolerance.
 Both stow flowerServo at 0.83 at Play. See [park test details](PARK_RETURN_AUTO.md).
 
+**1TipR / 1TipB**: shoot preloads → garden pickup → shoot at the same hive side →
+park, using five-second continuous feeding for each shot.
+`OneTipAutoRoute.SHOOT_FEED_SECONDS` controls their duration; other autos keep
+the shared two-second duration. See [one-tip auto details](ONE_TIP_AUTO.md).
+
 ## Hardware, movement, and tuning
 
 | Change | File and setting |

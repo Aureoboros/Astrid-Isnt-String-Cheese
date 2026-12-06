@@ -195,6 +195,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         if (gateMotor != null) {
           telemetry.addData("Shoot1 selected RPM", "%.0f", PreloadedHiveAutoConfig.SHOOT_RPM);
           telemetry.addData("Gate selected RPM", "%.0f", PreloadedHiveAutoConfig.GATE_RPM);
+          telemetry.addData("Continuous shooting feed duration", "%.1f s", route.continuousFeedSeconds());
           telemetry.addLine("LIVE: intake pickups + continuous shooting; tag/tip observations are telemetry only");
         }
         telemetry.addLine("Live pickups/counting require separate commissioning; counts are timed estimates.");
@@ -273,7 +274,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
             else {
               HiveTipDetector detector = route.tagMin(stage) == route.firstTagMin() ? firstCell : secondCell;
               completed = shootBatch(route.tagMin(stage), route.requiresTip(stage), detector,
-                  route.requiresHighTagForShot(stage));
+                  route.requiresHighTagForShot(stage), route.continuousFeedSeconds());
             }
           }
         } catch (RuntimeException error) {
@@ -501,8 +502,9 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         offset[0], offset[1], fix.getUsedTagIds(), fix.getFrameCount(), fix.getSpreadInches());
   }
 
-  private boolean shootBatch(int minTag, boolean requireTip, HiveTipDetector detector, boolean requireHighTag) {
-    if (usesGateFeeder() && mechanismsEnabled()) { return shootContinuously(minTag, detector); }
+  private boolean shootBatch(int minTag, boolean requireTip, HiveTipDetector detector, boolean requireHighTag,
+      double feedSeconds) {
+    if (usesGateFeeder() && mechanismsEnabled()) { return shootContinuously(minTag, detector, feedSeconds); }
     if ((!inventory.isKnown() || inventory.getRemaining() != PollenBatchInventory.CAPACITY)
         && !recovery.allowsUnknownInventory()) {
       status = "Shot blocked: four-pollen expected batch required"; return false;
@@ -621,12 +623,11 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   }
 
   /** Fresh timing and gate recovery for every shooting phase, including after failed earlier phases. */
-  private boolean shootContinuously(int minTag, HiveTipDetector detector) {
+  private boolean shootContinuously(int minTag, HiveTipDetector detector, double feedSeconds) {
     holdMechanisms(); // HOLD clears a previous gate jam fault/retry latch before this new attempt.
     singleShooter.setState(true, PreloadedHiveAutoConfig.SHOOT_REVERSED, PreloadedHiveAutoConfig.SHOOT_RPM);
     double now = clock.seconds(), previousTime = now;
-    ContinuousAutoShot shot = new ContinuousAutoShot(now,
-        PreloadedHiveAutoConfig.CONTINUOUS_SHOOT_FEED_SECONDS,
+    ContinuousAutoShot shot = new ContinuousAutoShot(now, feedSeconds,
         PreloadedHiveAutoConfig.SHOOT_BATCH_TIMEOUT_SECONDS);
     AutoStepProgress progress = new AutoStepProgress(now, PreloadedHiveAutoConfig.STEP_STUCK_SECONDS);
     GateFeedProgress travel = new GateFeedProgress(RobotConfig.GateMotor.TICKS_PER_REVOLUTION,
@@ -673,7 +674,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         telemetry.addData("Shot cluster", "%d-%d", minTag, minTag+3);
         telemetry.addData("Continuous shot state", shot.getState());
         telemetry.addData("Continuous feed time / target", "%.2f / %.2f s", shot.getFedSeconds(),
-            PreloadedHiveAutoConfig.CONTINUOUS_SHOOT_FEED_SECONDS);
+            feedSeconds);
         telemetry.addData("Shot tag gate", "Disabled; tag/tip observations are telemetry only");
         telemetry.addData("Shot nectar count", "Unknown: continuous timed feed");
         status = "Continuous shooting: " + shot.getState();

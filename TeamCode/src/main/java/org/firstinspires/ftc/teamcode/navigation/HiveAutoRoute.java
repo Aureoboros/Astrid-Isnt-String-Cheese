@@ -47,6 +47,7 @@ public class HiveAutoRoute {
   }
   public Waypoint startingPose(BiobuzzFieldMap field) { return field.startPose(start()); }
   public String startLabel() { return start().toString(); }
+  public double continuousFeedSeconds() { return PreloadedHiveAutoConfig.CONTINUOUS_SHOOT_FEED_SECONDS; }
 
   protected static double shootingY() { return HiveNavigationConfig.BUMPER_SHOOT_Y_INCHES; }
 

@@ -74,7 +74,8 @@ final class HiveRouteMovementSimulator {
     this.dryRun = dryRun;
     this.budgetSeconds = budgetSeconds;
     this.legTimeoutSeconds = legTimeoutSeconds;
-    skipStalledSteps = route instanceof PreloadedHiveAutoRoute && Double.isInfinite(budgetSeconds);
+    skipStalledSteps = (route instanceof PreloadedHiveAutoRoute || route instanceof OneTipAutoRoute)
+        && Double.isInfinite(budgetSeconds);
     current = route.startingPose(field);
     samples.add(current);
   }
@@ -104,9 +105,9 @@ final class HiveRouteMovementSimulator {
       if (stage.isPickup()) {
         if (!inventoryUnknown && !inventory.canPickup()) { throw new AssertionError("Pickup with nonempty inventory"); }
         GardenPickupWindow garden = stage == Stage.GARDEN_PICKUP
-            && (route instanceof PreloadedHiveAutoRoute || route instanceof BackupHiveAutoRoute)
+            && (route instanceof PreloadedHiveAutoRoute || route instanceof BackupHiveAutoRoute || route instanceof OneTipAutoRoute)
             ? new GardenPickupWindow(time, PreloadedHiveAutoConfig.GARDEN_PICKUP_MAX_SECONDS) : null;
-        double pickupPower = route instanceof PreloadedHiveAutoRoute || route instanceof BackupHiveAutoRoute
+        double pickupPower = route instanceof PreloadedHiveAutoRoute || route instanceof BackupHiveAutoRoute || route instanceof OneTipAutoRoute
             ? HiveAutoConfig.MAX_DRIVE_POWER : HiveAutoConfig.PICKUP_DRIVE_POWER;
         boolean reached = move(route.pickupTarget(stage), pickupPower, false, garden);
         if (!reached && (garden == null || !garden.expired(time) || movementFault || reserveReached)) {
@@ -213,7 +214,7 @@ final class HiveRouteMovementSimulator {
       return false;
     }
     ContinuousAutoShot shot = new ContinuousAutoShot(time,
-        PreloadedHiveAutoConfig.CONTINUOUS_SHOOT_FEED_SECONDS, PreloadedHiveAutoConfig.SHOOT_BATCH_TIMEOUT_SECONDS);
+        route.continuousFeedSeconds(), PreloadedHiveAutoConfig.SHOOT_BATCH_TIMEOUT_SECONDS);
     while (time < scoringDeadline()) {
       time += DT;
       if (time >= stopAtSeconds) { movementFault = true; outcome = "DRIVER_STOP_ABORT"; return false; }
