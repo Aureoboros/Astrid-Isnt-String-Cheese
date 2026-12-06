@@ -25,6 +25,26 @@ public final class HiveAutoRouteTest {
     }
   }
 
+  @Test public void everyAutoShootingStageMatchesItsBumperTargetOnBothAlliances() {
+    for (Alliance alliance : Alliance.values()) {
+      HiveAutoRoute bumpers = new HiveAutoRoute(alliance);
+      List<Waypoint> left = bumpers.leftHiveApproach(), right = bumpers.rightHiveApproach();
+      for (HiveAutoRoute auto : java.util.Arrays.asList(new HiveAutoRoute(alliance),
+          new PreloadedHiveAutoRoute(alliance), new BackupHiveAutoRoute(alliance))) {
+        for (HiveAutoRoute.Stage stage : auto.stages()) {
+          if (stage.isPickup()) { continue; }
+          List<Waypoint> approach = auto.approach(stage);
+          Waypoint shot = approach.get(approach.size() - 1);
+          List<Waypoint> bumper = auto.tagMin(stage) == auto.firstTagMin() ? right : left;
+          Waypoint expected = bumper.get(bumper.size() - 1);
+          assertEquals(expected.getX(), shot.getX(), 0);
+          assertEquals(expected.getY(), shot.getY(), 0);
+          assertEquals(expected.getHeadingDegrees(), shot.getHeadingDegrees(), 0);
+        }
+      }
+    }
+  }
+
   @Test public void blueIsRotatedRedAndTagsMatchManual() {
     HiveAutoRoute red = new HiveAutoRoute(Alliance.RED), blue = new HiveAutoRoute(Alliance.BLUE);
     compare(red.firstApproach(), blue.firstApproach());

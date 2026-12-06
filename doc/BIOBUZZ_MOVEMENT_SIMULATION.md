@@ -3,7 +3,8 @@
 Simulation rerun December 5, 2026 with the current production waypoints: Blue
 hive at +X, garden (57,57) with the shortened lateral approach, and flowers
 (52.93,24) / (24,−52.93) with the 5.5-inch flowerServo reach correction. Red is
-mirrored by 180°. Travel power is 70%; final pickup creep power is 15%.
+mirrored by 180°. Shooting targets now match bumper poses: Blue side 1 (16,45,−90°),
+side 2 (16,−45,90°); Red mirrors them. Travel power is 70%; final pickup creep power is 15%.
 
 Both primary four-batch routes completed all seven stages, estimated 16 feeds,
 two synthetic hive tips, and parking. Both backups completed their five stages,
@@ -34,9 +35,9 @@ including settling. Total ends when pickup completes, before retreat.
 
 | Pickup | Faster approach | Creep | Intake hold | Total | Slower approach | Creep | Intake hold | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Garden | 2.04 s | 0.46 s | 1.52 s | **4.02 s** | 8.10 s | 1.80 s | 1.52 s | **11.42 s** |
-| Flower 1 | 1.08 s | 0.66 s | 1.52 s | **3.26 s** | 3.78 s | 2.78 s | 1.50 s | **8.06 s** |
-| Flower 2 | 0.98 s | 0.66 s | 1.52 s | **3.16 s** | 3.86 s | 2.78 s | 1.50 s | **8.14 s** |
+| Garden | 1.94 s | 0.46 s | 1.52 s | **3.92 s** | 7.54 s | 1.80 s | 1.52 s | **10.86 s** |
+| Flower 1 | 1.12 s | 0.66 s | 1.52 s | **3.30 s** | 3.88 s | 2.78 s | 1.50 s | **8.16 s** |
+| Flower 2 | 0.98 s | 0.66 s | 1.52 s | **3.16 s** | 3.80 s | 2.78 s | 1.50 s | **8.08 s** |
 
 Both alliances have identical modeled times. Backup garden and flower-1 pickup
 durations match these values; backups do not visit flower 2.
@@ -47,19 +48,19 @@ Times below are cumulative from Play, including ideal synthetic shooting.
 
 | Stage completed | Faster profile | Slower profile |
 | --- | ---: | ---: |
-| Shoot 4 preloads, hive side 1 | 6.04 s | 8.72 s |
-| Garden pickup | 10.06 s | 20.14 s |
-| Shoot garden batch, hive side 1 | 16.98 s | 33.36 s |
-| Flower 1 pickup | 20.24 s | 41.42 s |
-| Shoot flower-1 batch, hive side 2 | 27.56 s | 55.92 s |
-| Flower 2 pickup | 30.72 s | 64.06 s |
-| Shoot flower-2 batch, hive side 2 | 36.66 s | 74.08 s |
-| Park | **38.04 s** | **79.70 s** |
+| Shoot 4 preloads, hive side 1 | 5.94 s | 8.10 s |
+| Garden pickup | 9.86 s | 18.96 s |
+| Shoot garden batch, hive side 1 | 16.68 s | 31.66 s |
+| Flower 1 pickup | 19.98 s | 39.82 s |
+| Shoot flower-1 batch, hive side 2 | 27.16 s | 54.14 s |
+| Flower 2 pickup | 30.32 s | 62.22 s |
+| Shoot flower-2 batch, hive side 2 | 36.24 s | 71.98 s |
+| Park | **37.56 s** | **77.38 s** |
 
-Primary modeled route length is 426.00 inches. Backup modeled route length is
-417.36 inches; its total with synthetic shooting is **28.62 s / 62.00 s** under
+Primary modeled route length is 388.00 inches. Backup modeled route length is
+397.86 inches; its total with synthetic shooting is **28.44 s / 60.62 s** under
 the faster/slower assumptions. Backup pickup completion timestamps are garden
-9.78 / 19.84 s and flower 1 19.94 / 41.12 s.
+9.58 / 18.68 s and flower 1 19.68 / 39.52 s.
 
 These runs use the current unlimited practice movement deadlines. They do not
 establish completion within a 30-second autonomous period; Driver Station STOP

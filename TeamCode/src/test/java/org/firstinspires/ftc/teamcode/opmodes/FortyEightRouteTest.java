@@ -63,16 +63,16 @@ public final class FortyEightRouteTest {
     }
   }
 
-  @Test public void sideChangeUsesOutsideCorridorAndRetainsShootingPoses() {
+  @Test public void sideChangeUsesOutsideCorridorAndMatchesBumperShootingPoses() {
     HiveAutoRoute route = new HiveAutoRoute(Alliance.RED);
     List<Waypoint> crossing = FortyEight.approach(FortyEight.Stage.SIDE_2_FIRST_SHOT, Alliance.RED, route);
     assertEquals(-44, crossing.get(0).getX(), 0);
     assertEquals(-44, crossing.get(1).getX(), 0);
     Waypoint first = last(FortyEight.approach(FortyEight.Stage.SIDE_1_PRELOAD_SHOT, Alliance.RED, route));
     Waypoint second = last(crossing);
-    assertEquals(-12.75, first.getX(), 0); assertEquals(-40, first.getY(), 0);
+    assertEquals(-16, first.getX(), 0); assertEquals(-45, first.getY(), 0);
     assertEquals(90, first.getHeadingDegrees(), 0);
-    assertEquals(-12.75, second.getX(), 0); assertEquals(40, second.getY(), 0);
+    assertEquals(-16, second.getX(), 0); assertEquals(45, second.getY(), 0);
     assertEquals(-90, second.getHeadingDegrees(), 0);
   }
 

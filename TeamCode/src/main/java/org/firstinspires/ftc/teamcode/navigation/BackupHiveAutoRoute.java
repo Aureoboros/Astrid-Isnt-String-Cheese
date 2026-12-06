@@ -33,7 +33,7 @@ public final class BackupHiveAutoRoute extends HiveAutoRoute {
     if (stage == Stage.FIRST_FLOWER_REFILL_SHOT) {
       // Back out of flower 1 and turn in the outer corridor before returning to hive 1.
       return points(new Waypoint(-44, -24, 180), new Waypoint(-44, -24, 90),
-          new Waypoint(-44, -40, 90), new Waypoint(-12.75, -40, 90));
+          new Waypoint(-44, -shootingY(), 90), redFirstShootingTarget());
     }
     return shared.approach(stage);
   }

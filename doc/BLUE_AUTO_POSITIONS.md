@@ -11,9 +11,9 @@ toward the Blue side; +Y points away from the audience. Heading 0° faces +X,
 | --- | ---: | ---: | ---: |
 | Blue start | 36 | 63 | −90° |
 | Garden pickup | 57 | 57 | 90° |
-| Hive side 1, batches 1 and 2 | 12.75 | 40 | −90° |
+| Hive side 1, batches 1 and 2 | 16 | 45 | −90° |
 | Flower 1 pickup | 52.93 | 24 | 0° |
-| Hive side 2, batches 3 and 4 | 12.75 | −46 | 90° |
+| Hive side 2, batches 3 and 4 | 16 | −45 | 90° |
 | Flower 2 pickup | 24 | −52.93 | −90° |
 | Park | 61 | −48 | 0° |
 
@@ -21,11 +21,11 @@ Sequence: start → hive side 1 → garden → hive side 1 → flower 1 → hive
 → flower 2 → hive side 2 → park. The dashed route includes approach and retreat
 waypoints; do not drive straight between all named destinations.
 
-Garden transit: `(12.75, 40, −90°)` → `(44, 40, −90°)` → **turn in place**
-to `(44, 40, 90°)` → `(44, 52, 90°)` → `(57, 52, 90°)` → `(57, 57, 90°)`.
+Garden transit: `(16, 45, −90°)` → `(44, 45, −90°)` → **turn in place**
+to `(44, 45, 90°)` → `(44, 52, 90°)` → `(57, 52, 90°)` → `(57, 57, 90°)`.
 The pickup now stops three inches back from the original garden pose to account
 for stored nectar depth (`GARDEN_PICKUP_STANDOFF_INCHES = 3`).
-The initial strafe is 31.25 inches left relative to the robot at heading −90°.
+The initial strafe is 28 inches left relative to the robot at heading −90°.
 The return also separates strafing and the half turn.
 
 Start Y = 63 assumes the configured 18-inch robot length: 72-inch half-field

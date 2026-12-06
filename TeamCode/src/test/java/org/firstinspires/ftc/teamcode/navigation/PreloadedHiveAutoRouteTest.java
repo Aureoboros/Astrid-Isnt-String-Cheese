@@ -87,7 +87,7 @@ public final class PreloadedHiveAutoRouteTest {
     }
   }
 
-  @Test public void bothOppositeSideShotsAreSixInchesBackAndParkCenterIsAnInnerCorner() {
+  @Test public void oppositeSideShotsMatchBumperPoseAndParkCenterIsAnInnerCorner() {
     for (Alliance a : Alliance.values()) {
       PreloadedHiveAutoRoute r = new PreloadedHiveAutoRoute(a);
       double sign = a == Alliance.RED ? 1 : -1;
@@ -95,8 +95,8 @@ public final class PreloadedHiveAutoRouteTest {
       assertEquals(52.93 * sign, r.pickupTarget(Stage.FLOWER_2_PICKUP).getY(), 1e-6);
       for (Stage stage : Arrays.asList(Stage.SECOND_INITIAL_SHOT, Stage.SECOND_REFILL_SHOT)) {
         Waypoint shot = last(r.approach(stage));
-        assertEquals(-12.75 * sign, shot.getX(), 0);
-        assertEquals(46 * sign, shot.getY(), 0);
+        assertEquals(-16 * sign, shot.getX(), 0);
+        assertEquals(45 * sign, shot.getY(), 0);
         assertEquals(a == Alliance.RED ? -90 : 90, shot.getHeadingDegrees(), 0);
       }
       Waypoint park = last(r.parkFrom(last(r.approach(Stage.SECOND_REFILL_SHOT))));
@@ -172,7 +172,7 @@ public final class PreloadedHiveAutoRouteTest {
       Waypoint strafe = approach.get(0), turn = approach.get(1);
       assertEquals(shot.getHeadingDegrees(), strafe.getHeadingDegrees(), 0);
       assertEquals(shot.getY(), strafe.getY(), 0);
-      assertEquals(31.25, Math.abs(strafe.getX() - shot.getX()), 1e-9);
+      assertEquals(28, Math.abs(strafe.getX() - shot.getX()), 1e-9);
       assertEquals(strafe.getX(), turn.getX(), 0);
       assertEquals(strafe.getY(), turn.getY(), 0);
       assertEquals(180, Math.abs(turn.getHeadingDegrees() - strafe.getHeadingDegrees()), 0);

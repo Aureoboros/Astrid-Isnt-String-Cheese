@@ -16,7 +16,7 @@ It does not visit flower 2 or shoot at hive 2.
 | Robot-center pose | Blue (X, Y, heading) | Red (X, Y, heading) |
 | --- | --- | --- |
 | Start | (36, 63, −90°) | (−36, −63, 90°) |
-| Hive 1, all three batches | (12.75, 40, −90°) | (−12.75, −40, 90°) |
+| Hive 1, all three batches | (16, 45, −90°) | (−16, −45, 90°) |
 | Garden pickup, 3-inch standoff | (57, 57, 90°) | (−57, −57, −90°) |
 | Flower 1 pickup | (52.93, 24, 0°) | (−52.93, −24, 180°) |
 | Park | (61, −48, 0°) | (−61, 48, 180°) |

@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import org.firstinspires.ftc.teamcode.config.HiveAutoConfig;
+import org.firstinspires.ftc.teamcode.config.HiveNavigationConfig;
 import org.firstinspires.ftc.teamcode.config.RobotConfig;
 import org.firstinspires.ftc.teamcode.control.HiveShotController;
 import org.firstinspires.ftc.teamcode.control.PollenBatchInventory;
@@ -209,17 +210,21 @@ public final class FortyEight extends LinearOpMode {
         return route.approach(HiveAutoRoute.Stage.FLOWER_1_PICKUP);
       case SIDE_2_FIRST_SHOT:
         // Back off the flower wall first, then up the corridor to hive side 2.
-        return points(alliance, new Waypoint(-44, -24, 180), new Waypoint(-44, 40, -90),
-            new Waypoint(-12.75, 40, -90));
+        List<Waypoint> crossing = new ArrayList<>(points(alliance, new Waypoint(-44, -24, 180),
+            new Waypoint(-44, HiveNavigationConfig.BUMPER_SHOOT_Y_INCHES, -90)));
+        crossing.add(route.secondShootingTarget());
+        return Collections.unmodifiableList(crossing);
       case FLOWER_2_PICKUP:
         List<Waypoint> shared = route.approach(HiveAutoRoute.Stage.FLOWER_2_PICKUP);
         List<Waypoint> flowerTurn = new ArrayList<>(points(alliance,
-            new Waypoint(-24, 40, -90), new Waypoint(-24, 40, 90)));
+            new Waypoint(-24, HiveNavigationConfig.BUMPER_SHOOT_Y_INCHES, -90), new Waypoint(-24, HiveNavigationConfig.BUMPER_SHOOT_Y_INCHES, 90)));
         flowerTurn.add(shared.get(shared.size()-1));
         return Collections.unmodifiableList(flowerTurn);
       case SIDE_2_SECOND_SHOT:
-        return points(alliance, new Waypoint(-24, 49, 90), new Waypoint(-24, 40, -90),
-            new Waypoint(-12.75, 40, -90));
+        List<Waypoint> refill = new ArrayList<>(points(alliance, new Waypoint(-24, 49, 90),
+            new Waypoint(-24, HiveNavigationConfig.BUMPER_SHOOT_Y_INCHES, -90)));
+        refill.add(route.secondShootingTarget());
+        return Collections.unmodifiableList(refill);
       default: throw new IllegalArgumentException("Unknown stage");
     }
   }

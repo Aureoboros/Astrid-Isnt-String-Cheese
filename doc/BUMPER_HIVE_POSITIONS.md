@@ -123,3 +123,18 @@ validate camera calibration, successful pickup or feeding on the real robot.
 For primary and backup autos, flowerServo starts at 0.83, deploys to 0.91 before
 each flower approach, and retracts to 0.83 afterward. The 5.5-in extension is
 included once in the shown robot-center targets; garden approaches, pickups and retreats use X=±57, three inches farther from the alliance-side wall.
+
+## Shared autonomous and bumper shooting targets
+
+`HiveNavigationConfig.BLUE_BUMPER_X_INCHES=16` and
+`BUMPER_SHOOT_Y_INCHES=45` now define both bumper and autonomous shooting poses.
+`HiveAutoRoute.firstShootingTarget()` is the right-bumper pose (hive side 1);
+`secondShootingTarget()` is the left-bumper pose (side 2). Primary, backup and
+legacy hive routes share these targets; the separate `FortyEight` route uses
+them too. Backups shoot every batch at side 1. There is no extra auto-only
+shooting backoff.
+
+| Alliance | Auto side 1 / right bumper | Auto side 2 / left bumper |
+| --- | --- | --- |
+| Blue | (16,45,−90°) | (16,−45,90°) |
+| Red | (−16,−45,90°) | (−16,45,−90°) |

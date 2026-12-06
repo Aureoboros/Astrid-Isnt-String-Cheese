@@ -96,10 +96,10 @@ rotated 180 degrees. With an 18-inch starting length:
 | Location | Red (X, Y, heading) | Blue (X, Y, heading) |
 | --- | --- | --- |
 | Start | (-36, -63, 90°), RED_B1_AUDIENCE | (36, 63, −90°), BLUE_E6_FAR |
-| Batches 1 and 2, side 1 | (-12.75, -40, 90°) | (12.75, 40, −90°) |
+| Batches 1 and 2, side 1 | (-16, -45, 90°) | (16, 45, −90°) |
 | Garden pickup | (-57, -57, −90°) | (57, 57, 90°) |
 | Flower 1 pickup | (-52.93, -24, 180°) | (52.93, 24, 0°) |
-| Batches 3 and 4, side 2 | (-12.75, 46, −90°) | (12.75, -46, 90°) |
+| Batches 3 and 4, side 2 | (-16, 45, −90°) | (16, -45, 90°) |
 | Flower 2 pickup | (-24, 52.93, 90°) | (24, -52.93, −90°) |
 | Park center: nearest inner corner | (-61, 48, 180°) | (61, -48, 0°) |
 
@@ -109,8 +109,8 @@ turning in the outer corridor. This new garden leg needs physical reach/clearanc
 verification.
 
 Garden transit now separates the initial strafe from the 180° turn. Blue goes
-from the first shot `(12.75, 40, −90°)` to `(44, 40, −90°)`, turns in place to
-`(44, 40, 90°)`, then travels to `(44, 52, 90°)`, `(57, 52, 90°)` and the garden
+from the first shot `(16, 45, −90°)` to `(44, 45, −90°)`, turns in place to
+`(44, 45, 90°)`, then travels to `(44, 52, 90°)`, `(57, 52, 90°)` and the garden
 pickup `(57, 57, 90°)`. `GARDEN_PICKUP_STANDOFF_INCHES = 3` stops three inches
 short of the original pickup pose to account for stored nectar depth.
 Return travel also strafes to the corridor before turning
@@ -129,8 +129,8 @@ The previous 6-in depth, 3-in extra reach and additional 4-in flower-2 reach are
 removed. The nominal depth comes from TU06 Figure 9-12's retrieval opening; it is
 not a certified measurement of the flower's total wall protrusion or intake reach.
 Tune the shared clearance/reach after checking the physical lower ring and intake.
-Pickup arrival still requires one-inch position error. The opposite-side shooting
-backoff remains six inches. Settings live in `PreloadedHiveAutoConfig`; all
+Pickup arrival still requires one-inch position error. Shooting targets now exactly match the bumper presets; there is no additional
+autonomous-only opposite-side backoff. Settings live in `PreloadedHiveAutoConfig`; all
 primary/backup/legacy flower routes share `HiveAutoRoute`'s geometry calculation.
 
 The park center is at the nearest inner corner of the existing nominal loading-zone
@@ -203,9 +203,8 @@ timer. Set it false to restore the shared 28-second budget, seven-second parking
 reserve and five-second movement-leg timer. Mechanism enable is independent.
 
 General arrival remains **3 inches / 5 degrees**, settled for 0.1 second; garden/flower
-pickup arrival and dwell use **1 inch / 5 degrees**. All previous flower reach,
-six-inch opposite-side shooting backoff and corner parking adjustments are shared
-by Red and Blue. STOP and finite/READY Pinpoint checks remain active.
+pickup arrival and dwell use **1 inch / 5 degrees**. Flower reach and corner parking adjustments are shared by Red and Blue.
+All shooting endpoints use the shared bumper coordinates and headings. STOP and finite/READY Pinpoint checks remain active.
 
 Disable the Driver Station AUTO timer for an untimed field test; the app cannot
 override a Driver Station stop. Use timed operation for matches.

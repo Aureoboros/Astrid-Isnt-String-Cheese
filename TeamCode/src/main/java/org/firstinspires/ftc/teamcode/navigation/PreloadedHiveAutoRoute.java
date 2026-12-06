@@ -16,14 +16,9 @@ public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
 
   public PreloadedHiveAutoRoute(Alliance alliance) { super(alliance); this.alliance = alliance; }
 
-  private static double oppositeShotY() {
-    // Red faces -Y here, so backing away from the hive increases Y; Blue is mirrored.
-    return 40 + PreloadedHiveAutoConfig.OPPOSITE_SHOT_BACKOFF_INCHES;
-  }
-
   @Override public List<Waypoint> oppositeApproach() {
-    return points(new Waypoint(-44, -40, 90), new Waypoint(-44, 40, 90),
-        new Waypoint(-44, oppositeShotY(), 90), new Waypoint(-12.75, oppositeShotY(), -90));
+    return points(new Waypoint(-44, -shootingY(), 90), new Waypoint(-44, shootingY(), 90),
+        redSecondShootingTarget());
   }
 
   @Override public List<Stage> stages() { return STAGES; }
@@ -49,30 +44,30 @@ public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
       case PRELOAD_SHOT: return firstApproach();
       case GARDEN_PICKUP:
         // Strafe clear of the hive at the shooting heading, then turn in place in the corridor.
-        // Do not blend a 180-degree turn with the first 31.25-inch strafe.
-        return points(new Waypoint(-44, -40, 90), new Waypoint(-44, -40, -90),
+        // Do not blend a 180-degree turn with the initial lateral retreat.
+        return points(new Waypoint(-44, -shootingY(), 90), new Waypoint(-44, -shootingY(), -90),
             new Waypoint(-44, -52, -90),
             new Waypoint(redGardenX(), -52, -90));
       case FIRST_REFILL_SHOT:
         // Back out to the garden approach before turning; return to the SAME first side.
         return points(new Waypoint(redGardenX(), -52, -90), new Waypoint(-44, -52, -90),
             new Waypoint(-44, -52, 90),
-            new Waypoint(-44, -40, 90), new Waypoint(-12.75, -40, 90));
+            new Waypoint(-44, -shootingY(), 90), redFirstShootingTarget());
       case FLOWER_1_PICKUP:
-        return points(new Waypoint(-44, -40, 180), new Waypoint(-44, -24, 180),
+        return points(new Waypoint(-44, -shootingY(), 180), new Waypoint(-44, -24, 180),
             redFlowerApproach(stage));
       case SECOND_INITIAL_SHOT:
         // Back away from flower 1; use the outer corridor around the hive.
-        return points(new Waypoint(-44, -24, 180), new Waypoint(-44, 40, 90),
-            new Waypoint(-44, oppositeShotY(), 90), new Waypoint(-12.75, oppositeShotY(), -90));
+        return points(new Waypoint(-44, -24, 180), new Waypoint(-44, shootingY(), 90),
+            redSecondShootingTarget());
       case FLOWER_2_PICKUP:
         // Face the flower during lateral travel, not on the short final approach segment.
-        return points(new Waypoint(-24, oppositeShotY(), 90),
+        return points(new Waypoint(-24, shootingY(), 90),
             redFlowerApproach(stage));
       case SECOND_REFILL_SHOT:
         // Back away from flower 2, then return to the SAME side 2 for its second batch.
-        return points(redFlowerApproach(Stage.FLOWER_2_PICKUP), new Waypoint(-24, oppositeShotY(), -90),
-            new Waypoint(-12.75, oppositeShotY(), -90));
+        return points(redFlowerApproach(Stage.FLOWER_2_PICKUP), new Waypoint(-24, shootingY(), -90),
+            redSecondShootingTarget());
       default: throw new IllegalArgumentException("Stage is not in this route");
     }
   }

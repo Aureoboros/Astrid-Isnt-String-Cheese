@@ -46,29 +46,41 @@ public class HiveAutoRoute {
     return alliance == Alliance.RED ? StartLocation.RED_B1_AUDIENCE : StartLocation.BLUE_E6_FAR;
   }
 
+  protected static double shootingY() { return HiveNavigationConfig.BUMPER_SHOOT_Y_INCHES; }
+
+  protected static Waypoint redFirstShootingTarget() {
+    return new Waypoint(-HiveNavigationConfig.BLUE_BUMPER_X_INCHES, -shootingY(), 90);
+  }
+
+  protected static Waypoint redSecondShootingTarget() {
+    return new Waypoint(-HiveNavigationConfig.BLUE_BUMPER_X_INCHES, shootingY(), -90);
+  }
+
+  /** Side 1 is the right bumper target; side 2 is the left, for either alliance. */
+  public Waypoint firstShootingTarget() { return points(redFirstShootingTarget()).get(0); }
+  public Waypoint secondShootingTarget() { return points(redSecondShootingTarget()).get(0); }
+
   public List<Waypoint> firstApproach() {
-    return points(new Waypoint(-36, -51, 90), new Waypoint(-36, -40, 90),
-        new Waypoint(-12.75, -40, 90));
+    return points(new Waypoint(-36, -51, 90), new Waypoint(-36, -shootingY(), 90),
+        redFirstShootingTarget());
   }
 
   public List<Waypoint> oppositeApproach() {
-    return points(new Waypoint(-44, -40, 90), new Waypoint(-44, 40, 90),
-        new Waypoint(-12.75, 40, -90));
+    return points(new Waypoint(-44, -shootingY(), 90), new Waypoint(-44, shootingY(), 90),
+        redSecondShootingTarget());
   }
 
   public List<Waypoint> leftHiveApproach() {
     // Player POV: RED far-side cell; Blue mirrors to its audience-side cell.
     return points(new Waypoint(-HiveNavigationConfig.OUTER_X_INCHES,
         HiveNavigationConfig.OUTER_Y_INCHES, -90),
-        new Waypoint(-HiveNavigationConfig.BLUE_BUMPER_X_INCHES,
-            HiveNavigationConfig.BUMPER_SHOOT_Y_INCHES, -90));
+        redSecondShootingTarget());
   }
 
   public List<Waypoint> rightHiveApproach() {
     return points(new Waypoint(-HiveNavigationConfig.OUTER_X_INCHES,
         -HiveNavigationConfig.OUTER_Y_INCHES, 90),
-        new Waypoint(-HiveNavigationConfig.BLUE_BUMPER_X_INCHES,
-            -HiveNavigationConfig.BUMPER_SHOOT_Y_INCHES, 90));
+        redFirstShootingTarget());
   }
 
   /** Retreat laterally before traversing the corridor; never draw a straight line through the hive. */
@@ -95,20 +107,20 @@ public class HiveAutoRoute {
     switch (stage) {
       case PRELOAD_SHOT: return firstApproach();
       case FLOWER_1_PICKUP:
-        return points(new Waypoint(-44, -40, 180), new Waypoint(-44, -24, 180), redFlowerApproach(stage));
+        return points(new Waypoint(-44, -shootingY(), 180), new Waypoint(-44, -24, 180), redFlowerApproach(stage));
       case FIRST_REFILL_SHOT:
-        return points(new Waypoint(-44, -24, 180), new Waypoint(-44, -40, 90), new Waypoint(-12.75, -40, 90));
+        return points(new Waypoint(-44, -24, 180), new Waypoint(-44, -shootingY(), 90), redFirstShootingTarget());
       case FLOWER_2_PICKUP:
-        return points(new Waypoint(-44, -40, 90), new Waypoint(-44, 40, 90),
-            new Waypoint(-24, 40, 90), redFlowerApproach(stage));
+        return points(new Waypoint(-44, -shootingY(), 90), new Waypoint(-44, shootingY(), 90),
+            new Waypoint(-24, shootingY(), 90), redFlowerApproach(stage));
       case SECOND_INITIAL_SHOT:
-        return points(redFlowerApproach(Stage.FLOWER_2_PICKUP), new Waypoint(-24, 40, -90), new Waypoint(-12.75, 40, -90));
+        return points(redFlowerApproach(Stage.FLOWER_2_PICKUP), new Waypoint(-24, shootingY(), -90), redSecondShootingTarget());
       case GARDEN_PICKUP:
-        return points(new Waypoint(-44, 40, -90), new Waypoint(-44, -52, -90), new Waypoint(redGardenX(), -52, -90));
+        return points(new Waypoint(-44, shootingY(), -90), new Waypoint(-44, -52, -90), new Waypoint(redGardenX(), -52, -90));
       case SECOND_REFILL_SHOT:
         // Reverse away from the garden wall before turning; do not rotate an 18-inch robot at Y=-60.
         return points(new Waypoint(redGardenX(), -52, -90), new Waypoint(-44, -52, 0),
-            new Waypoint(-44, 40, 0), new Waypoint(-12.75, 40, -90));
+            new Waypoint(-44, shootingY(), 0), redSecondShootingTarget());
       default: throw new IllegalArgumentException("Unknown stage");
     }
   }

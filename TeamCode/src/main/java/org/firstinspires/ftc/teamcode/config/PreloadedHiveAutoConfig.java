@@ -35,7 +35,7 @@ public final class PreloadedHiveAutoConfig {
   /** Shorten the lateral garden approach toward the alliance-side wall by this distance. */
   public static final double GARDEN_STRAFE_BACKOFF_INCHES = 3;
   public static final double PICKUP_POSITION_TOLERANCE_INCHES = 1;
-  public static final double OPPOSITE_SHOT_BACKOFF_INCHES = 6;
+
   // Nearest inner corner of the existing nominal Red loading-zone rectangle.
   public static final double RED_PARK_CORNER_X = -61;
   public static final double RED_PARK_CORNER_Y = 48;

@@ -43,11 +43,11 @@ Shooting poses are team-chosen estimates, NOT FIRST-prescribed positions or veri
 | --- | --- | --- |
 | Required wall-contact start | (−36, −72 + half robot length, 90) | (36, 72 − half robot length, -90) |
 | Clear wall | (−36, −51, 90) | (36, 51, -90) |
-| First approach | (−36, −40, 90) | (36, 40, -90) |
-| Shooting batch 1 (hive side 1): initially raised cell (Limelight fix here) | (−12.75, −40, 90) | (12.75, 40, -90) |
+| First approach | (−36, −45, 90) | (36, 45, -90) |
+| Shooting batch 1 (hive side 1): initially raised cell (Limelight fix here) | (−16, −45, 90) | (16, 45, -90) |
 | Flower 1 intake approach → pickup | (−44.93, −24, 180) → (−52.93, −24, 180) | (44.93, 24, 0) → (52.93, 24, 0) |
 | Flower 2 intake approach → pickup | (−24, 44.93, 90) → (−24, 52.93, 90) | (24, −44.93, -90) → (24, −52.93, -90) |
-| Shooting batches 2 and 3 (hive side 2): opposite cell | (−12.75, 40, -90) | (12.75, −40, 90) |
+| Shooting batches 2 and 3 (hive side 2): opposite cell | (−16, 45, -90) | (16, −45, 90) |
 | Outside transit corridor | X = −44 | X = 44 |
 | Nominal loading-zone park | (−60, 36, 180) | (60, −36, 0) |
 
@@ -94,12 +94,12 @@ Measure with the hive in its **starting/staged position**: the tags move when it
 runs before the first shot.
 
 1. Configure the Limelight robot-space camera transform (position and pitch) first.
-2. Place the robot EXACTLY at the red batch 1 pose (−12.75, −40), facing +Y (away from the
+2. Place the robot EXACTLY at the red batch 1 pose (−16, −45), facing +Y (away from the
    audience), using a tape measure from the walls (the wall is at −72).
 3. Run `Test: Limelight` and read each visible tag's **forward** and **left**.
-4. Facing +Y the math is simple: **tag X = −12.75 − left**, **tag Y = −40 + forward**.
+4. Facing +Y the math is simple: **tag X = −16 − left**, **tag Y = −45 + forward**.
    Enter `{id, X, Y}` rows in `HiveAutoConfig.RED_HIVE_TAGS`.
-5. Repeat for blue at (12.75, 40) facing −Y: **tag X = 12.75 + left**, **tag Y = 40 − forward**,
+5. Repeat for blue at (16, 45) facing −Y: **tag X = 16 + left**, **tag Y = 45 − forward**,
    into `BLUE_HIVE_TAGS`.
 6. Check: run the auto in `DRY_RUN` from a deliberately misplaced start (e.g. 2 in off along the
    wall). `Limelight Position Fix` should report APPLIED with about that dX/dY.
