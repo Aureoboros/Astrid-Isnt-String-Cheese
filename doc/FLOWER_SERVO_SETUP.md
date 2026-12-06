@@ -101,3 +101,12 @@ This assumes the requested additional 5.5-inch forward extension at position
 0.91. It is added once to the existing footprint/depth/clearance calculation;
 there is no second correction applied by the runtime. Both final creeps remain
 8 inches. Telemetry reports flower servo PWM and commanded position.
+
+## Flower servo during tournament teleop
+
+Both **TeleTourney** and **TeleOpTourney** command `flowerServo` to **0.83**
+at Play and keep PWM enabled to hold that position throughout teleop. Controller
+buttons do not move this servo; D-pad panning controls the turret servo. INIT
+does not command flower-arm movement. STOP disables its PWM. Live telemetry
+shows `Flower servo: HOLD / 0.830`. Shared code is in `TeleTourney.java`, using
+`FlowerServoSubsystem.stow()` and `FlowerServoConfig.START_POSITION`.

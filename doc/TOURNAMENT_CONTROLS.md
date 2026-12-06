@@ -370,3 +370,12 @@ attempts do not replace it. For the 12-inch calibration test, record the last
 applied A snapshot at each physically measured point, rather than a live raw
 camera value after tracking resumes. Raw `/results` is only a useful comparison
 when the turret is physically fixed at the configured mount orientation.
+
+## Flower servo during tournament teleop
+
+Both **TeleTourney** and **TeleOpTourney** command `flowerServo` to **0.83**
+at Play and keep PWM enabled to hold that position throughout teleop. Controller
+buttons do not move this servo; D-pad panning controls the turret servo. INIT
+does not command flower-arm movement. STOP disables its PWM. Live telemetry
+shows `Flower servo: HOLD / 0.830`. Shared code is in `TeleTourney.java`, using
+`FlowerServoSubsystem.stow()` and `FlowerServoConfig.START_POSITION`.

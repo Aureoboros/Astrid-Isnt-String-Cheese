@@ -29,6 +29,7 @@ import org.firstinspires.ftc.teamcode.control.TeleTourneyMechanismControls;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.SingleShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.GateMotorSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.FlowerServoSubsystem;
 import org.firstinspires.ftc.teamcode.control.GateJamRecoveryController;
 import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
 import org.firstinspires.ftc.teamcode.navigation.Waypoint;
@@ -100,6 +101,7 @@ public class TeleTourney extends LinearOpMode {
     SingleShooterSubsystem shooter = null;
     IntakeSubsystem intake = null;
     GateMotorSubsystem gateMotor = null;
+    FlowerServoSubsystem flowerServo = null;
     TeleTourneyMechanismControls mechanisms = createMechanismControls();
     AbsolutePoseReset poseReset = new AbsolutePoseReset(RobotConfig.TeleTourney.POSE_RESET_FRAMES,
         RobotConfig.TeleTourney.POSE_RESET_TIMEOUT_SECONDS, RobotConfig.TeleTourney.POSE_RESET_SPREAD_INCHES,
@@ -109,6 +111,7 @@ public class TeleTourney extends LinearOpMode {
       shooter.setState(false, mechanisms.isShooterReversed(), mechanisms.getShooterRpm());
       intake = new IntakeSubsystem(hardwareMap, true);
       gateMotor = new GateMotorSubsystem(hardwareMap);
+      flowerServo = new FlowerServoSubsystem(hardwareMap);
       telemetry.setMsTransmissionInterval(50);
       telemetry.addData("Status", "Drive, intake, Shoot1, gateMotor, odometry, and Limelight initialized");
       telemetry.addLine("Left stick: drive/strafe | Triggers: rotate");
@@ -120,6 +123,7 @@ public class TeleTourney extends LinearOpMode {
       telemetry.addData("X: gateMotor START/HOLD", "%s | Either gamepad",
           mechanisms.isGateReversed() ? "REVERSE" : "FORWARD");
       telemetry.addLine("D-pad left/right: turret pan left/right | Release: automatic tag tracking");
+      telemetry.addLine("Flower servo: holds 0.83 throughout teleop after Play");
       telemetry.addLine("Bumpers (player POV): Blue L (16,-45,90); R (16,45,-90); Red mirrored");
       telemetry.addData("Required LL map", RobotConfig.Localization.FIELD_MAP_FILE);
       telemetry.addLine("Turret presets: left bumper 0.16 | right bumper 0.24 | D-pad clears preset");
@@ -141,6 +145,7 @@ public class TeleTourney extends LinearOpMode {
       }
 
       AutoPoseHandoff.clear();
+      flowerServo.stow(); // PWM stays enabled at 0.83 throughout both tournament TeleOps.
 
       follower.setStartingPose(startingPose);
       follower.setPose(startingPose);
@@ -368,6 +373,7 @@ boolean bumperNavActive = bumperNavigation.isActive();
               : pan.isManualPan() ? "MANUAL: D-pad pan"
               : pan.isTracking() ? "AUTO: tag tracking" : "HOLD");
           telemetry.addData("Intake", "%s / %s", intake.isEnabled() ? "RUN" : "HOLD", intake.getDirection());
+          telemetry.addData("Flower servo", "HOLD / %.3f", flowerServo.getCommandedPosition());
           telemetry.addData("Intake target / actual RPM", "%.0f / %.0f (signed)",
               intake.getCommandedRpm(), intake.getActualRpm());
           telemetry.addData("Intake selected RPM / ticks per rev", "%.0f / %.1f",
@@ -467,9 +473,13 @@ boolean bumperNavActive = bumperNavigation.isActive();
             if (gateMotor != null) { gateMotor.stop(); }
           } finally {
             try {
-              follower.breakFollowing();
+              if (flowerServo != null) { flowerServo.stop(); }
             } finally {
-              try { pan.close(); } finally { aprilTags.stop(); }
+              try {
+                follower.breakFollowing();
+              } finally {
+                try { pan.close(); } finally { aprilTags.stop(); }
+              }
             }
           }
         }
