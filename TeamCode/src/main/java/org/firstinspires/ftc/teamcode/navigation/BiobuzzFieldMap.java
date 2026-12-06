@@ -103,6 +103,18 @@ public final class BiobuzzFieldMap {
     }
   }
 
+  /**
+   * B1/E6 start box, right side flush with its tile edge while facing into the field.
+   * Red's right edge is X=-24; Blue's is X=+24. Rear still touches the perimeter.
+   * G304 defines allowed placements; using these tile edges is the team's alignment convention.
+   */
+  public Waypoint rightAlignedHiveStartPose(Alliance alliance) {
+    double centerX = TILE_SIZE_INCHES + robotWidthInches / 2.0;
+    double centerY = HALF_FIELD_INCHES - robotLengthInches / 2.0;
+    return alliance == Alliance.RED ? new Waypoint(-centerX, -centerY, 90)
+        : new Waypoint(centerX, centerY, -90);
+  }
+
   /** Adds a programmed destination. Duplicate names are rejected to avoid silently changing routes. */
   public void registerLocation(String name, Waypoint pose) {
     if (name == null || name.trim().isEmpty() || pose == null

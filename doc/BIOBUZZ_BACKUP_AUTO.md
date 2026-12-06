@@ -15,7 +15,7 @@ It does not visit flower 2 or shoot at hive 2.
 
 | Robot-center pose | Blue (X, Y, heading) | Red (X, Y, heading) |
 | --- | --- | --- |
-| Start | (36, 63, −90°) | (−36, −63, 90°) |
+| Start | (33, 63, −90°) | (−33, −63, 90°) |
 | Hive 1, all three batches | (16, 45, −90°) | (−16, −45, 90°) |
 | Garden pickup, 2-second attempt | (57, 60, 90°) | (−57, −60, −90°) |
 | Flower 1 pickup | (52.93, 24, 0°) | (−52.93, −24, 180°) |
@@ -88,3 +88,17 @@ and telemetry updates remain nonblocking during spin-up.
 Flower 1 approach uses `flowerServo` **0.91** and a **5.5-in shorter approach**;
 Play and post-pickup commands are **0.83**. Garden remains stowed. Shared flower
 pickup geometry and servo deployment match the primary autos.
+
+## Right-edge starting alignment
+
+Four-batch, 1Tip and Backup Red/Blue autos use the same right-aligned B1/E6
+start box, with the robot facing into the field and its rear touching the wall.
+With an 18 × 18-inch starting footprint, Red center is **(−33, −63, 90°)**
+and Blue center is **(33, 63, −90°)**. Red's right side aligns to X=−24;
+Blue's right side aligns to X=+24. This tile-edge alignment is our placement
+convention within the manual's G304 permitted regions, not a mandatory official slot.
+
+`BiobuzzFieldMap.rightAlignedHiveStartPose()` uses half the configured robot
+width and length to calculate the robot center. `PreloadedHiveAutoRoute` supplies
+this pose, and `OneTipAutoRoute` / `BackupHiveAutoRoute` delegate to it. INIT and
+Play both use the pose. Shooting, pickup and parking coordinates remain unchanged.

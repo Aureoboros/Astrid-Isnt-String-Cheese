@@ -254,3 +254,13 @@ Intake/gate remain on throughout feeding except jam recovery; no pulse gaps or
 tag/tip gating. Every shooting phase has fresh state and resets prior gate faults.
 Counts become UNKNOWN; stage errors do not block later phases when drive is healthy.
 Legacy `HiveShotController` pulse behavior and tournament teleop controls are unchanged.
+
+## Competition auto start alignment
+
+Red/Blue four-batch, 1Tip and Backup autos start against the right edge of B1/E6,
+facing into the field. With the 18 × 18-inch footprint: Red **(−33, −63, 90°)**;
+Blue **(33, 63, −90°)**. Edit `BiobuzzFieldMap.rightAlignedHiveStartPose()` for
+the tile-edge alignment and `RobotConfig.Autonomous.START_LENGTH_INCHES` /
+`START_WIDTH_INCHES` for the measured robot dimensions. `PreloadedHiveAutoRoute`,
+`OneTipAutoRoute` and `BackupHiveAutoRoute` all use it. General field presets and
+the park-only / ParkB / ParkR test starts are unchanged.

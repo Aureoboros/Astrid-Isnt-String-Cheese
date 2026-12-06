@@ -18,6 +18,8 @@ public final class BackupHiveAutoRoute extends HiveAutoRoute {
   }
 
   @Override public List<Stage> stages() { return STAGES; }
+  @Override public Waypoint startingPose(BiobuzzFieldMap field) { return shared.startingPose(field); }
+  @Override public String startLabel() { return shared.startLabel(); }
   @Override public boolean requiresTip(Stage stage) { return false; }
   @Override public boolean requiresHighTagForShot(Stage stage) { return false; }
   @Override public String description() {

@@ -16,6 +16,11 @@ public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
 
   public PreloadedHiveAutoRoute(Alliance alliance) { super(alliance); this.alliance = alliance; }
 
+  @Override public Waypoint startingPose(BiobuzzFieldMap field) {
+    return field.rightAlignedHiveStartPose(alliance);
+  }
+  @Override public String startLabel() { return super.startLabel() + " / right edge aligned, facing field"; }
+
   @Override public List<Waypoint> oppositeApproach() {
     return points(new Waypoint(-44, -shootingY(), 90), new Waypoint(-44, shootingY(), 90),
         redSecondShootingTarget());

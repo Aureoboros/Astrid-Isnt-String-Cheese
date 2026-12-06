@@ -13,6 +13,8 @@ public final class OneTipAutoRoute extends HiveAutoRoute {
   private final PreloadedHiveAutoRoute shared;
   public OneTipAutoRoute(Alliance alliance) { super(alliance); shared = new PreloadedHiveAutoRoute(alliance); }
   @Override public List<Stage> stages() { return STAGES; }
+  @Override public Waypoint startingPose(BiobuzzFieldMap field) { return shared.startingPose(field); }
+  @Override public String startLabel() { return shared.startLabel(); }
   @Override public double continuousFeedSeconds() { return SHOOT_FEED_SECONDS; }
   @Override public String description() {
     return "Hive 1: shoot preloads (5s) -> garden: pick 4 -> hive 1: shoot refill (5s) -> park";

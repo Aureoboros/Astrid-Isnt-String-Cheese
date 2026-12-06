@@ -7,7 +7,7 @@ the displayed alliance start pose; Play confirms placement and starts the route.
 
 | Position (robot-center inches, heading) | 1TipR | 1TipB |
 | --- | --- | --- |
-| Start | (−36, −63, 90°) | (36, 63, −90°) |
+| Start | (−33, −63, 90°) | (33, 63, −90°) |
 | Both shooting phases | (−16, −45, 90°) | (16, 45, −90°) |
 | Garden pickup | (−57, −60, −90°) | (57, 60, 90°) |
 | Park | (−61, 48, 180°) | (61, −48, 0°) |
@@ -39,3 +39,17 @@ Quick edits: `opmodes/OneTipRedAuto.java` / `OneTipBlueAuto.java` register the n
 sets the sequence and `SHOOT_FEED_SECONDS = 5`. Geometry is shared with
 `PreloadedHiveAutoRoute.java`. `BiobuzzHiveAuto` executes continuous shooting,
 pickup and parking using the route's `continuousFeedSeconds()`.
+
+## Right-edge starting alignment
+
+Four-batch, 1Tip and Backup Red/Blue autos use the same right-aligned B1/E6
+start box, with the robot facing into the field and its rear touching the wall.
+With an 18 × 18-inch starting footprint, Red center is **(−33, −63, 90°)**
+and Blue center is **(33, 63, −90°)**. Red's right side aligns to X=−24;
+Blue's right side aligns to X=+24. This tile-edge alignment is our placement
+convention within the manual's G304 permitted regions, not a mandatory official slot.
+
+`BiobuzzFieldMap.rightAlignedHiveStartPose()` uses half the configured robot
+width and length to calculate the robot center. `PreloadedHiveAutoRoute` supplies
+this pose, and `OneTipAutoRoute` / `BackupHiveAutoRoute` delegate to it. INIT and
+Play both use the pose. Shooting, pickup and parking coordinates remain unchanged.

@@ -1,6 +1,6 @@
 # Blue auto positions
 
-Current OpMode: **BIOBUZZ: Blue 4 Batches + Park**. Start preset: `BLUE_E6_FAR`.
+Current OpMode: **BIOBUZZ: Blue 4 Batches + Park**. Start box: `BLUE_E6_FAR`, right edge aligned while facing into the field.
 Coordinates are the robot center in inches from field center `(0, 0)`. +X points
 toward the Blue side; +Y points away from the audience. Heading 0° faces +X,
 90° faces +Y, 180° faces −X, and −90° faces the audience (−Y).
@@ -9,7 +9,7 @@ toward the Blue side; +Y points away from the audience. Heading 0° faces +X,
 
 | Position | X (in) | Y (in) | Heading |
 | --- | ---: | ---: | ---: |
-| Blue start | 36 | 63 | −90° |
+| Blue start | 33 | 63 | −90° |
 | Garden pickup | 57 | 60 | 90° |
 | Hive side 1, batches 1 and 2 | 16 | 45 | −90° |
 | Flower 1 pickup | 52.93 | 24 | 0° |

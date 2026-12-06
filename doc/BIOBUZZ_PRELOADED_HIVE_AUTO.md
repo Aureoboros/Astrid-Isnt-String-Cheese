@@ -95,7 +95,7 @@ rotated 180 degrees. With an 18-inch starting length:
 
 | Location | Red (X, Y, heading) | Blue (X, Y, heading) |
 | --- | --- | --- |
-| Start | (-36, -63, 90°), RED_B1_AUDIENCE | (36, 63, −90°), BLUE_E6_FAR |
+| Start | (-33, -63, 90°), RED_B1_AUDIENCE right edge | (33, 63, −90°), BLUE_E6_FAR right edge |
 | Batches 1 and 2, side 1 | (-16, -45, 90°) | (16, 45, −90°) |
 | Garden pickup | (-57, -60, −90°) | (57, 60, 90°) |
 | Flower 1 pickup | (-52.93, -24, 180°) | (52.93, 24, 0°) |
@@ -259,3 +259,17 @@ Parking is attempted after all seven stages. A stalled intermediate parking
 waypoint is skipped after five seconds and the next parking waypoint is attempted.
 A stalled final parking leg stops after five seconds; telemetry does not claim
 arrival. Failed/partial stages leave the pollen count UNKNOWN.
+
+## Right-edge starting alignment
+
+Four-batch, 1Tip and Backup Red/Blue autos use the same right-aligned B1/E6
+start box, with the robot facing into the field and its rear touching the wall.
+With an 18 × 18-inch starting footprint, Red center is **(−33, −63, 90°)**
+and Blue center is **(33, 63, −90°)**. Red's right side aligns to X=−24;
+Blue's right side aligns to X=+24. This tile-edge alignment is our placement
+convention within the manual's G304 permitted regions, not a mandatory official slot.
+
+`BiobuzzFieldMap.rightAlignedHiveStartPose()` uses half the configured robot
+width and length to calculate the robot center. `PreloadedHiveAutoRoute` supplies
+this pose, and `OneTipAutoRoute` / `BackupHiveAutoRoute` delegate to it. INIT and
+Play both use the pose. Shooting, pickup and parking coordinates remain unchanged.

@@ -49,13 +49,15 @@ public final class ParkReturnAutoRouteTest {
       }
     }
   }
-  @Test public void defaultCompetitionStartingPosesRemainUnchanged() {
+  @Test public void competitionStartAlignmentDoesNotChangeParkReturnStart() {
     BiobuzzFieldMap field = new BiobuzzFieldMap(18, 18);
     for (Alliance alliance : Alliance.values()) {
       HiveAutoRoute route = new PreloadedHiveAutoRoute(alliance);
-      assertEquals(field.startPose(route.start()).getX(), route.startingPose(field).getX(), 0);
+      assertEquals(alliance == Alliance.RED ? -33 : 33, route.startingPose(field).getX(), 0);
       assertEquals(field.startPose(route.start()).getY(), route.startingPose(field).getY(), 0);
       assertEquals(field.startPose(route.start()).getHeadingDegrees(), route.startingPose(field).getHeadingDegrees(), 0);
+      assertEquals(alliance == Alliance.RED ? -61 : 61,
+          new ParkReturnAutoRoute(alliance).startingPose(field).getX(), 0);
     }
   }
 }
