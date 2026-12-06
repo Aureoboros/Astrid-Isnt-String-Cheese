@@ -4,6 +4,7 @@ import org.firstinspires.ftc.teamcode.localization.FieldHeading;
 import org.firstinspires.ftc.teamcode.pedroPathing.PushTunaFinal;
 import org.firstinspires.ftc.teamcode.pedroPathing.BumperNavigation;
 import org.firstinspires.ftc.teamcode.telemetry.OdometryTelemetry;
+import org.firstinspires.ftc.teamcode.telemetry.PowerTelemetry;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -112,6 +113,7 @@ public class TeleTourney extends LinearOpMode {
       intake = new IntakeSubsystem(hardwareMap, true);
       gateMotor = new GateMotorSubsystem(hardwareMap);
       flowerServo = new FlowerServoSubsystem(hardwareMap);
+      PowerTelemetry power = new PowerTelemetry(hardwareMap);
       telemetry.setMsTransmissionInterval(50);
       telemetry.addData("Status", "Drive, intake, Shoot1, gateMotor, odometry, and Limelight initialized");
       telemetry.addLine("Left stick: drive/strafe | Triggers: rotate");
@@ -423,6 +425,10 @@ boolean bumperNavActive = bumperNavigation.isActive();
           telemetry.addData("Shoot1 Encoder ticks/rev", "%.0f", shooter.getEncoderTicksPerRevolution());
           telemetry.addData("Shoot1 Encoder ticks/s", "%.1f", shooter.getRawEncoderTicksPerSecond());
           telemetry.addData("Shoot1 Error", "%.0f RPM", shooter.getCommandedRpm() - actualRpm);
+          telemetry.addData("Push recovery state", pushTuna.getState());
+          power.add(telemetry, "Drive " + pushTuna.getState() + "; bumper nav " + bumperNavActive
+              + "; shooter " + shooter.isActive() + "; intake " + (intake.isHolding() ? "HOLD" : "RUN")
+              + "; gate " + (gateMotor.isHolding() ? "HOLD" : gateMotor.getRecoveryState()));
           telemetry.addData(
               "Drive / Strafe / Rotate",
               "%.2f / %.2f / %.2f",

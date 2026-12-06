@@ -48,6 +48,7 @@ import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.FlowerServoSubsystem;
 import org.firstinspires.ftc.teamcode.telemetry.FieldLocationTelemetry;
 import org.firstinspires.ftc.teamcode.telemetry.OdometryTelemetry;
+import org.firstinspires.ftc.teamcode.telemetry.PowerTelemetry;
 
 /**
  * Commissioning draft: attempt two tips on OWN hive, then partially enter own loading zone.
@@ -72,6 +73,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   private IntakeSubsystem autoIntake;
   private FlowerServoSubsystem flowerServo;
   private DcMotor[] driveMotors;
+  private PowerTelemetry power;
   private final ElapsedTime clock = new ElapsedTime();
   private String status = "INIT";
   private Waypoint target;
@@ -130,6 +132,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
           hardwareMap.get(DcMotor.class, RobotConfig.Hardware.FRONT_RIGHT),
           hardwareMap.get(DcMotor.class, RobotConfig.Hardware.BACK_RIGHT)
       };
+      power = new PowerTelemetry(hardwareMap);
       pinpoint = ((PinpointLocalizer) follower.getPoseTracker().getLocalizer()).getPinpoint();
       follower.setMaxPower(HiveAutoConfig.MAX_DRIVE_POWER);
       follower.setStartingPose(pose(route.startingPose(field)));
@@ -857,6 +860,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
 
   private void show() {
     telemetry.addData("Status", status);
+    if (power != null) { power.add(telemetry, (currentStage == null ? "INIT/park" : currentStage.name()) + ": " + status); }
     telemetry.addData("Continue after stage errors", continueAfterStageErrors());
     if (recovery != null) {
       telemetry.addData("Failed actions / last failure", "%d / %s", recovery.getFailures(), recovery.getLastFailure());
