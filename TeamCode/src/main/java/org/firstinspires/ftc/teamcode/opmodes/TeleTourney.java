@@ -120,7 +120,8 @@ public class TeleTourney extends LinearOpMode {
       telemetry.addData("X: gateMotor START/HOLD", "%s | Either gamepad",
           mechanisms.isGateReversed() ? "REVERSE" : "FORWARD");
       telemetry.addLine("D-pad left/right: turret pan left/right | Release: automatic tag tracking");
-      telemetry.addLine("Bumpers: Blue L (-45,16,0); R (45,16,180); Red mirrored");
+      telemetry.addLine("Bumpers: Blue L (16,45,-90); R (16,-45,90); Red mirrored");
+      telemetry.addData("Required LL map", RobotConfig.Localization.FIELD_MAP_FILE);
       telemetry.addLine("Turret presets: left bumper 0.24 | right bumper 0.16 | D-pad clears preset");
       telemetry.addLine("Known field pose required | Any stick/trigger input cancels");
       telemetry.addLine("A reset requires a mapped tag and neutral drive");
@@ -350,6 +351,8 @@ boolean bumperNavActive = bumperNavigation.isActive();
                 arrivalTarget.getX(),arrivalTarget.getY(),FieldHeading.fromRadians(arrivalTarget.getHeading()));
           }
           telemetry.addData("Field frame known", fieldFrameKnown);
+          telemetry.addData("Field axes", RobotConfig.Localization.FIELD_FRAME_DESCRIPTION);
+          telemetry.addData("Required LL field map", RobotConfig.Localization.FIELD_MAP_FILE);
           telemetry.addData("Tag relocalization", !tagRelocalize ? "OFF (local-origin OpMode)"
               : String.format("%s%s | tag vs odometry %s", tagMeasuring ? "MEASURING " : "",
                   tagCorrector.getResult(), Double.isFinite(tagCorrector.getErrorInches())

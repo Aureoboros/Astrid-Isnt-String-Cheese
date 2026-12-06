@@ -1,8 +1,38 @@
 # Custom BIOBUZZ Limelight field map
 
-## Raised Blue panel: measured tag 44 and corrected tag axes
+## Current field frame: Blue hive at +X
 
-The current diagnostic artifact is
+Upload [`BIOBUZZ_OfficialAxes_RaisedBlue.fmap`](../config/limelight/BIOBUZZ_OfficialAxes_RaisedBlue.fmap)
+to pipeline 0 for the current raised Blue-panel test. The **source** maps use
++X toward the audience and +Y toward Blue. They were rotated clockwise 90°:
+**new X = old Y; new Y = −old X**. Both translations and tag orientations rotate;
+height, 82.5-mm size and mutual distances are preserved. Blue tag 44 is now
+**(10,14,49) inches**, converted from the measured source-frame (−14,10,49).
+
+`BIOBUZZ_OfficialAxes_HiveFlat.fmap` is the supplied flat-state map in the same
+axes. Other panels in the raised-Blue output retain their source-state geometry;
+this is an axes correction, not validation of every live hive state or measurement.
+Do not use flat geometry to claim absolute pose from a tipped/raised panel.
+
+```bash
+python3 tools/field_map/orient_fmap.py --overwrite
+python3 tools/field_map/orient_fmap.py \
+  --input config/limelight/BIOBUZZ_HiveFlat_Combined.fmap \
+  --output config/limelight/BIOBUZZ_OfficialAxes_HiveFlat.fmap --overwrite
+```
+
+Deploy the updated app with the new bumper coordinates and upload the new fmap
+separately. Camera mounting offsets remain robot-relative and are unchanged.
+The runtime does not rotate map outputs again. Heading 0° is +X toward Blue;
+viewing tag 42 does not establish heading zero. Standalone TeleTourney must
+physically face +X before Play. The old artifacts/readings below are historical
+source-frame diagnostics, not current upload instructions. Verify current
+coordinates at known poses before relying on absolute A-reset navigation.
+
+
+## Historical source-frame raised Blue panel: measured tag 44 and corrected tag axes
+
+The preserved source-frame diagnostic artifact is
 [BIOBUZZ_RaisedBlue_Measured44_TRIAL.fmap](../config/limelight/BIOBUZZ_RaisedBlue_Measured44_TRIAL.fmap).
 Tag 44's measured center is **(-14, 10, 49) inches** and the panel is **30 degrees
 to the floor**, with the hive raised. Size remains 82.5 mm and field center stays
@@ -42,7 +72,7 @@ floor: a corrected map alone cannot make that observed single-tag orientation
 consistent. Do not add another translation to hide the mismatch. Camera pose
 ambiguity, mount calibration, physical angle and tag layout remain to check.
 
-For the next diagnostic, upload this trial in pipeline 0, keep **Snap Robot to
+For reproduction of the historical diagnostic only, this trial was used in pipeline 0; keep **Snap Robot to
 Floor = No**, show several measured-panel tags, center the turret at 0.2, keep
 the robot still at a measured pose, and capture fresh `/results`. A may reject
 frames with invalid height/tilt; do not bypass those checks. A stable reading on

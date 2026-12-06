@@ -133,7 +133,7 @@ for alliance in ["BLUE","RED"] {
     for (index,target) in targets.filter({$0.alliance == alliance}).enumerated() {
         let y = 250.0+150.0*Double(index)
         text(target.code + "  " + target.name,x,y,320,37,23,color,true)
-        text(String(format:"(%.0f, %.0f)  •  %.0f°",target.x,target.y,target.heading),x,y+42,320,36,23,ink)
+        text(String(format:"(%.2f, %.2f)  •  %.0f°",target.x,target.y,target.heading),x,y+42,320,36,23,ink)
         if target.servo.isFinite { text(String(format:"Turret %.2f",target.servo),x,y+82,320,30,20,ink) }
     }
 }

@@ -21,7 +21,8 @@ Eight pollen per tip is the team's requested tuning assumption, not a guaranteed
 Batches 1 and 2 deliberately do not require a tip. Batch 3, which brings hive side 2 to eight
 pollen, does. Only your alliance's two flowers are visited; no opponent-side pickup is programmed (G402).
 
-![Nominal red and blue autonomous routes](BIOBUZZ_HIVE_AUTO.svg)
+For current pickup geometry, see [the updated field diagram](BUMPER_HIVE_POSITIONS.md).
+The older `BIOBUZZ_HIVE_AUTO.svg` illustration predates the flower tuning update.
 
 ## Route and start
 
@@ -44,8 +45,8 @@ Shooting poses are team-chosen estimates, NOT FIRST-prescribed positions or veri
 | Clear wall | (−36, −51, 90) | (36, 51, -90) |
 | First approach | (−36, −40, 90) | (36, 40, -90) |
 | Shooting batch 1 (hive side 1): initially raised cell (Limelight fix here) | (−12.75, −40, 90) | (12.75, 40, -90) |
-| Flower 1 intake approach → pickup | (−49, −24, 180) → (−57, −24, 180) | (49, 24, 0) → (57, 24, 0) |
-| Flower 2 intake approach → pickup | (−24, 49, 90) → (−24, 57, 90) | (24, −49, -90) → (24, −57, -90) |
+| Flower 1 intake approach → pickup | (−50.43, −24, 180) → (−58.43, −24, 180) | (50.43, 24, 0) → (58.43, 24, 0) |
+| Flower 2 intake approach → pickup | (−24, 50.43, 90) → (−24, 58.43, 90) | (24, −50.43, -90) → (24, −58.43, -90) |
 | Shooting batches 2 and 3 (hive side 2): opposite cell | (−12.75, 40, -90) | (12.75, −40, 90) |
 | Outside transit corridor | X = −44 | X = 44 |
 | Nominal loading-zone park | (−60, 36, 180) | (60, −36, 0) |
@@ -53,7 +54,7 @@ Shooting poses are team-chosen estimates, NOT FIRST-prescribed positions or veri
 `HiveAutoRoute.approach(Stage)` contains every intermediate transit waypoint. Each pickup's
 last eight inches runs at reduced drive power with the intake on, followed by a bounded dwell.
 The route backs away from wall pickups before rotating, and retreats to the outside corridor
-before changing hive sides. Flower centers are nominally (−72,−24)/(−24,72) for red and
+before changing hive sides. Flower wall/seam anchors are nominally (−72,−24)/(−24,72) for red and
 (72,24)/(24,−72) for blue; pickup poses above refer to the robot center, not the flower itself.
 Intake reach, lower-opening access and contact clearance at both flowers require physical verification.
 

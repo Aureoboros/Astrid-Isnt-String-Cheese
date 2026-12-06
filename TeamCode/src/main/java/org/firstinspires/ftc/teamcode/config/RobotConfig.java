@@ -54,6 +54,9 @@ public final class RobotConfig {
     public static final boolean ALLOW_ALL_APRILTAG_IDS = true;
     /** BIOBUZZ black-square edge length in mm; matches the uploaded hive-flat field map. */
     public static final double APRILTAG_SIZE_MM = 82.5;
+    /** Upload to pipeline 0; source-frame trial maps are incompatible with the route coordinates. */
+    public static final String FIELD_MAP_FILE = "BIOBUZZ_OfficialAxes_RaisedBlue.fmap";
+    public static final String FIELD_FRAME_DESCRIPTION = "Center origin; +X blue/right, +Y away from audience; 0 deg +X";
     public static final int POLL_RATE_HZ = 100;
     public static final long APRILTAG_RESULT_STALE_MS = 250;
 
@@ -203,10 +206,10 @@ public final class RobotConfig {
     public static final double POSE_RESET_SPREAD_INCHES = 2;
     public static final double POSE_RESET_HEADING_SPREAD_DEGREES = 5;
     /** Legacy direct-target presets; tournament waypoint targets now live in HiveAutoRoute. */
-    public static final double LEFT_BUMPER_TARGET_X_INCHES = 29;
-    public static final double LEFT_BUMPER_TARGET_Y_INCHES = 42;
-    public static final double RIGHT_BUMPER_TARGET_X_INCHES = 29;
-    public static final double RIGHT_BUMPER_TARGET_Y_INCHES = -42;
+    public static final double LEFT_BUMPER_TARGET_X_INCHES = HiveNavigationConfig.BLUE_BUMPER_X_INCHES;
+    public static final double LEFT_BUMPER_TARGET_Y_INCHES = HiveNavigationConfig.BUMPER_SHOOT_Y_INCHES;
+    public static final double RIGHT_BUMPER_TARGET_X_INCHES = HiveNavigationConfig.BLUE_BUMPER_X_INCHES;
+    public static final double RIGHT_BUMPER_TARGET_Y_INCHES = -HiveNavigationConfig.BUMPER_SHOOT_Y_INCHES;
     public static final double BUMPER_NAV_ARRIVE_INCHES = 1.5;
     /** Per bumper-navigation segment, including the final heading; not a total route budget. */
     public static final double BUMPER_NAV_TIMEOUT_SECONDS = 8;

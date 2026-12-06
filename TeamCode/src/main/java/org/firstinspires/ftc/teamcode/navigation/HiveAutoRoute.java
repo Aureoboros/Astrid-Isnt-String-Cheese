@@ -1,6 +1,9 @@
 package org.firstinspires.ftc.teamcode.navigation;
 
 import org.firstinspires.ftc.teamcode.localization.FieldHeading;
+import org.firstinspires.ftc.teamcode.config.HiveNavigationConfig;
+import org.firstinspires.ftc.teamcode.config.PreloadedHiveAutoConfig;
+import org.firstinspires.ftc.teamcode.config.RobotConfig;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -53,12 +56,18 @@ public class HiveAutoRoute {
   }
 
   public List<Waypoint> leftHiveApproach() {
-    // Templates are RED poses; points() rotates them 180 degrees for Blue.
-    return points(new Waypoint(51, -44, 180), new Waypoint(45, -16, 180));
+    // RED audience-side cell; Blue mirrors to its far-side cell. Keep physical LB/turret preset.
+    return points(new Waypoint(-HiveNavigationConfig.OUTER_X_INCHES,
+        -HiveNavigationConfig.OUTER_Y_INCHES, 90),
+        new Waypoint(-HiveNavigationConfig.BLUE_BUMPER_X_INCHES,
+            -HiveNavigationConfig.BUMPER_SHOOT_Y_INCHES, 90));
   }
 
   public List<Waypoint> rightHiveApproach() {
-    return points(new Waypoint(-51, -44, 0), new Waypoint(-45, -16, 0));
+    return points(new Waypoint(-HiveNavigationConfig.OUTER_X_INCHES,
+        HiveNavigationConfig.OUTER_Y_INCHES, -90),
+        new Waypoint(-HiveNavigationConfig.BLUE_BUMPER_X_INCHES,
+            HiveNavigationConfig.BUMPER_SHOOT_Y_INCHES, -90));
   }
 
   /** Retreat laterally before traversing the corridor; never draw a straight line through the hive. */
@@ -85,14 +94,14 @@ public class HiveAutoRoute {
     switch (stage) {
       case PRELOAD_SHOT: return firstApproach();
       case FLOWER_1_PICKUP:
-        return points(new Waypoint(-44, -40, 180), new Waypoint(-44, -24, 180), new Waypoint(-49, -24, 180));
+        return points(new Waypoint(-44, -40, 180), new Waypoint(-44, -24, 180), redFlowerApproach(stage));
       case FIRST_REFILL_SHOT:
         return points(new Waypoint(-44, -24, 180), new Waypoint(-44, -40, 90), new Waypoint(-12.75, -40, 90));
       case FLOWER_2_PICKUP:
         return points(new Waypoint(-44, -40, 90), new Waypoint(-44, 40, 90),
-            new Waypoint(-24, 40, 90), new Waypoint(-24, 49, 90));
+            new Waypoint(-24, 40, 90), redFlowerApproach(stage));
       case SECOND_INITIAL_SHOT:
-        return points(new Waypoint(-24, 49, 90), new Waypoint(-24, 40, -90), new Waypoint(-12.75, 40, -90));
+        return points(redFlowerApproach(Stage.FLOWER_2_PICKUP), new Waypoint(-24, 40, -90), new Waypoint(-12.75, 40, -90));
       case GARDEN_PICKUP:
         return points(new Waypoint(-44, 40, -90), new Waypoint(-44, -52, -90), new Waypoint(-60, -52, -90));
       case SECOND_REFILL_SHOT:
@@ -103,14 +112,33 @@ public class HiveAutoRoute {
     }
   }
 
-  /** Last 8-inch intake creep. Confirm actual reach, opening clearance and pickup mechanism first. */
+  /** Flower wall/seam alignment from TU06; robot-center approach includes footprint and clearance. */
   public Waypoint pickupTarget(Stage stage) {
     switch (stage) {
-      case FLOWER_1_PICKUP: return points(new Waypoint(-57, -24, 180)).get(0);
-      case FLOWER_2_PICKUP: return points(new Waypoint(-24, 57, 90)).get(0);
+      case FLOWER_1_PICKUP: case FLOWER_2_PICKUP: return points(redFlowerTarget(stage)).get(0);
       case GARDEN_PICKUP: return points(new Waypoint(-60, -60, -90)).get(0);
       default: throw new IllegalArgumentException("Not a pickup stage");
     }
+  }
+
+  private static Waypoint redFlowerTarget(Stage stage) {
+    double reach = PreloadedHiveAutoConfig.FLOWER_PICKUP_EXTRA_REACH_INCHES
+        + (stage == Stage.FLOWER_2_PICKUP ? PreloadedHiveAutoConfig.FLOWER_2_ADDITIONAL_REACH_INCHES : 0);
+    // Retrieval depth is a nominal wall-clearance proxy, not a certified flower envelope.
+    double wallDistance = RobotConfig.Autonomous.START_LENGTH_INCHES / 2
+        + PreloadedHiveAutoConfig.FLOWER_PICKUP_DEPTH_INCHES
+        + PreloadedHiveAutoConfig.FLOWER_PICKUP_CLEARANCE_INCHES - reach;
+    double center = BiobuzzFieldMap.HALF_FIELD_INCHES - wallDistance;
+    if (stage == Stage.FLOWER_1_PICKUP) { return new Waypoint(-center, -24, 180); }
+    if (stage == Stage.FLOWER_2_PICKUP) { return new Waypoint(-24, center, 90); }
+    throw new IllegalArgumentException("Not a flower pickup");
+  }
+
+  protected static Waypoint redFlowerApproach(Stage stage) {
+    Waypoint target = redFlowerTarget(stage);
+    double h = Math.toRadians(target.getHeadingDegrees());
+    return new Waypoint(target.getX() - PreloadedHiveAutoConfig.FLOWER_CREEP_INCHES * Math.cos(h),
+        target.getY() - PreloadedHiveAutoConfig.FLOWER_CREEP_INCHES * Math.sin(h), target.getHeadingDegrees());
   }
 
   protected final List<Waypoint> points(Waypoint... red) {

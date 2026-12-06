@@ -46,7 +46,7 @@ See [Field locations and start presets](BIOBUZZ_FIELD_LOCATIONS.md) and
 
 The signed heading range is **−180° through +180°**. Left/counterclockwise turns
 are positive; right/clockwise turns are negative. Both ±180° describe the reverse
-direction. From the verified tag-42 reference direction: forward = 0°, left =
-+90°, right = −90°. This is a fixed field direction: a robot approaching the same
-tag from a different side can have a different heading. A retains the mapped
-absolute heading, and driving/turning continues from that heading using Pinpoint.
+direction. Heading zero is +X / toward the Blue half, independently of tag ID.
+Blue far-side tag 42 can be viewed from a robot at heading −90°; viewing it does
+not make the heading zero. A retains initialized Pinpoint yaw and uses the new
+`BIOBUZZ_OfficialAxes_RaisedBlue.fmap` for absolute field X/Y.

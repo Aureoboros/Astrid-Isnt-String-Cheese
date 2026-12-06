@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import org.firstinspires.ftc.teamcode.config.HiveAutoConfig;
@@ -205,15 +206,17 @@ public final class FortyEight extends LinearOpMode {
     switch (stage) {
       case SIDE_1_PRELOAD_SHOT: return route.firstApproach();
       case FLOWER_1_PICKUP:
-        return points(alliance, new Waypoint(-44, -40, 180), new Waypoint(-44, -24, 180),
-            new Waypoint(-49, -24, 180));
+        return route.approach(HiveAutoRoute.Stage.FLOWER_1_PICKUP);
       case SIDE_2_FIRST_SHOT:
         // Back off the flower wall first, then up the corridor to hive side 2.
         return points(alliance, new Waypoint(-44, -24, 180), new Waypoint(-44, 40, -90),
             new Waypoint(-12.75, 40, -90));
       case FLOWER_2_PICKUP:
-        return points(alliance, new Waypoint(-24, 40, -90), new Waypoint(-24, 40, 90),
-            new Waypoint(-24, 49, 90));
+        List<Waypoint> shared = route.approach(HiveAutoRoute.Stage.FLOWER_2_PICKUP);
+        List<Waypoint> flowerTurn = new ArrayList<>(points(alliance,
+            new Waypoint(-24, 40, -90), new Waypoint(-24, 40, 90)));
+        flowerTurn.add(shared.get(shared.size()-1));
+        return Collections.unmodifiableList(flowerTurn);
       case SIDE_2_SECOND_SHOT:
         return points(alliance, new Waypoint(-24, 49, 90), new Waypoint(-24, 40, -90),
             new Waypoint(-12.75, 40, -90));
@@ -224,8 +227,8 @@ public final class FortyEight extends LinearOpMode {
   /** Last 8-inch intake creep. Confirm actual reach and flower clearance first. */
   static Waypoint pickupTarget(Stage stage, Alliance alliance) {
     switch (stage) {
-      case FLOWER_1_PICKUP: return points(alliance, new Waypoint(-57, -24, 180)).get(0);
-      case FLOWER_2_PICKUP: return points(alliance, new Waypoint(-24, 57, 90)).get(0);
+      case FLOWER_1_PICKUP: return new HiveAutoRoute(alliance).pickupTarget(HiveAutoRoute.Stage.FLOWER_1_PICKUP);
+      case FLOWER_2_PICKUP: return new HiveAutoRoute(alliance).pickupTarget(HiveAutoRoute.Stage.FLOWER_2_PICKUP);
       default: throw new IllegalArgumentException("Not a pickup stage");
     }
   }

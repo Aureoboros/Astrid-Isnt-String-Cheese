@@ -65,18 +65,18 @@ public final class PreloadedHiveAutoRouteTest {
     for (int i = 0; i < rp.size(); i++) { compare(rp.get(i), bp.get(i)); }
   }
 
-  @Test public void flowerOneHasElevenInchCreepAndFlowerTwoHasFifteenInchCreep() {
+  @Test public void bothFlowersUseEightInchCreepAndSharedWallClearance() {
     for (Alliance a : Alliance.values()) {
       PreloadedHiveAutoRoute r = new PreloadedHiveAutoRoute(a);
       for (Stage stage : r.stages()) {
         if (!stage.isPickup() || stage == Stage.GARDEN_PICKUP) { continue; }
         Waypoint from = last(r.approach(stage)), to = r.pickupTarget(stage);
         double h = Math.toRadians(to.getHeadingDegrees());
-        assertEquals(stage == Stage.FLOWER_2_PICKUP ? 15 : 11,
+        assertEquals(8,
             (to.getX() - from.getX()) * Math.cos(h)
             + (to.getY() - from.getY()) * Math.sin(h), 1e-6);
         Waypoint original = new HiveAutoRoute(a).pickupTarget(stage);
-        assertEquals(stage == Stage.FLOWER_2_PICKUP ? 1 : -3,
+        assertEquals(0,
             (to.getX() - original.getX()) * Math.cos(h)
             + (to.getY() - original.getY()) * Math.sin(h), 1e-6);
         assertEquals(from.getHeadingDegrees(), to.getHeadingDegrees(), 0);
@@ -91,8 +91,8 @@ public final class PreloadedHiveAutoRouteTest {
     for (Alliance a : Alliance.values()) {
       PreloadedHiveAutoRoute r = new PreloadedHiveAutoRoute(a);
       double sign = a == Alliance.RED ? 1 : -1;
-      assertEquals(-54 * sign, r.pickupTarget(Stage.FLOWER_1_PICKUP).getX(), 1e-6);
-      assertEquals(58 * sign, r.pickupTarget(Stage.FLOWER_2_PICKUP).getY(), 1e-6);
+      assertEquals(-58.43 * sign, r.pickupTarget(Stage.FLOWER_1_PICKUP).getX(), 1e-6);
+      assertEquals(58.43 * sign, r.pickupTarget(Stage.FLOWER_2_PICKUP).getY(), 1e-6);
       for (Stage stage : Arrays.asList(Stage.SECOND_INITIAL_SHOT, Stage.SECOND_REFILL_SHOT)) {
         Waypoint shot = last(r.approach(stage));
         assertEquals(-12.75 * sign, shot.getX(), 0);

@@ -1,3 +1,12 @@
+# Current simulation geometry
+
+Primary and backup simulations now use the corrected +X-Blue frame and shared
+flower targets: Red (−58.43,−24) / (−24,58.43), Blue (58.43,24) / (24,−58.43).
+Both flower creeps are 8 inches. Bumpers use X=±16, Y=±45 and nominal 44/51-in
+corridors. The numerical timing examples below predate this geometry update;
+current Java tests execute the new routes. These tests model ideal motion,
+not Pedro dynamics, real field clearance, actual pickup or motor performance.
+
 # Red / Blue movement simulation
 
 `HiveRouteMovementSimulationTest` runs the current Blue/Red four-batch garden-first plan using
@@ -90,7 +99,7 @@ field/own half and outside the nominal hive frame. Flower openings, hive cell
 sweep, obstacles, teammates, and actual intake reach are not represented.
 The pickup approaches stop six inches short of the original approach; targets
 stop three inches short of the original pickup position for flower 1 and at the
-one inch beyond the original position for flower 2, making 11-inch and 15-inch creeps respectively.
+Historical runs used 11-inch/15-inch creeps. Current shared geometry uses 8-inch creeps for both flowers, 3.57-in nominal retrieval depth and 1-in clearance, with no extra reach offsets.
 Pickup arrival uses a one-inch tolerance in the OpMode; simulation still settles
 at exact endpoints. Exact-endpoint simulation does not
 validate intake reach, clearance with real tracking error, or overshoot. Test the

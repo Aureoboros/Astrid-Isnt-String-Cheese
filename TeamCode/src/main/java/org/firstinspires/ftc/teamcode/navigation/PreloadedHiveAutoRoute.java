@@ -59,9 +59,8 @@ public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
             new Waypoint(-44, -52, 90),
             new Waypoint(-44, -40, 90), new Waypoint(-12.75, -40, 90));
       case FLOWER_1_PICKUP:
-        // Keep the depth-adjusted approach; extra reach is added only to the final intake creep.
         return points(new Waypoint(-44, -40, 180), new Waypoint(-44, -24, 180),
-            new Waypoint(-49 + PreloadedHiveAutoConfig.FLOWER_PICKUP_DEPTH_INCHES, -24, 180));
+            redFlowerApproach(stage));
       case SECOND_INITIAL_SHOT:
         // Back away from flower 1; use the outer corridor around the hive.
         return points(new Waypoint(-44, -24, 180), new Waypoint(-44, 40, 90),
@@ -69,10 +68,10 @@ public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
       case FLOWER_2_PICKUP:
         // Face the flower during lateral travel, not on the short final approach segment.
         return points(new Waypoint(-24, oppositeShotY(), 90),
-            new Waypoint(-24, 49 - PreloadedHiveAutoConfig.FLOWER_PICKUP_DEPTH_INCHES, 90));
+            redFlowerApproach(stage));
       case SECOND_REFILL_SHOT:
         // Back away from flower 2, then return to the SAME side 2 for its second batch.
-        return points(new Waypoint(-24, 49, 90), new Waypoint(-24, oppositeShotY(), -90),
+        return points(redFlowerApproach(Stage.FLOWER_2_PICKUP), new Waypoint(-24, oppositeShotY(), -90),
             new Waypoint(-12.75, oppositeShotY(), -90));
       default: throw new IllegalArgumentException("Stage is not in this route");
     }
@@ -84,10 +83,7 @@ public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
     }
     Waypoint previous = super.pickupTarget(stage);
     double h = Math.toRadians(previous.getHeadingDegrees());
-    double standoff = stage == Stage.GARDEN_PICKUP ? PreloadedHiveAutoConfig.GARDEN_PICKUP_STANDOFF_INCHES
-        : PreloadedHiveAutoConfig.FLOWER_PICKUP_DEPTH_INCHES
-        - PreloadedHiveAutoConfig.FLOWER_PICKUP_EXTRA_REACH_INCHES
-        - (stage == Stage.FLOWER_2_PICKUP ? PreloadedHiveAutoConfig.FLOWER_2_ADDITIONAL_REACH_INCHES : 0);
+    double standoff = stage == Stage.GARDEN_PICKUP ? PreloadedHiveAutoConfig.GARDEN_PICKUP_STANDOFF_INCHES : 0;
     return new Waypoint(previous.getX() - standoff * Math.cos(h),
         previous.getY() - standoff * Math.sin(h), previous.getHeadingDegrees());
   }

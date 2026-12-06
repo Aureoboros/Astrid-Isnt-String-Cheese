@@ -14,8 +14,8 @@ Buttons act once per press; overlapping presses on both controllers count once.
 | D-pad up / down | Shooter + / −50 RPM, bounded to 0–6000 |
 | D-pad left / right | Pan turret left / right while held; automatic tracking resumes on release |
 | A | Absolute MegaTag2 field X/Y reset; retain independently initialized Pinpoint heading |
-| Left bumper | Hive waypoint route: Blue (−45, 16, 0°); Red (45, −16, 180°) |
-| Right bumper | Hive waypoint route: Blue (45, 16, 180°); Red (−45, −16, 0°) |
+| Left bumper | Hive waypoint route: Blue (16, 45, −90°); Red (−16, −45, 90°) |
+| Right bumper | Hive waypoint route: Blue (16, −45, 90°); Red (−16, 45, −90°) |
 
 The gate starts in HOLD at Play with 40 RPM reverse selected. Its existing jam
 recovery remains active while feeding. Selected speeds survive mechanism toggles. Motors remain unpowered during INIT and stop on Driver Station STOP.
@@ -51,17 +51,18 @@ inactive behavior.
 
 The pulled bumper waypoint navigation is retained. Left/right bumper follows
 the corresponding `HiveAutoRoute.leftHiveApproach()` / `rightHiveApproach()`.
-Blue's left/right endpoints are **(−45, 16, 0°)** / **(45, 16, 180°)**; Red
-mirrors both to **(45, −16, 180°)** / **(−45, −16, 0°)**. Both tournament modes keep the alliance selected during INIT
+Blue's left/right endpoints are **(16, 45, −90°)** / **(16, −45, 90°)**; Red
+mirrors both to **(−16, −45, 90°)** / **(−16, 45, −90°)**. Both tournament modes keep the alliance selected during INIT
 for the entire run, including after A resets and driving across field center.
 In INIT, D-pad left selects Red and right selects Blue. TeleTourney inherits the
 last auto alliance when available; without a handoff its explicit default is Red.
 A establishes absolute X/Y using the initialized Pinpoint heading, not alliance; seeing a tag does not select
 the team alliance. TeleOpTourney retains its existing start/auto-pose selection. Navigation starts at measured odometry, never forces
 the pose to a waypoint, and never overrides the selected autonomous handoff.
-From elsewhere, it first reaches the current side’s outer X lane (±51), then
-the selected alliance’s outer Y lane (Blue +44, Red −44). It crosses to the
-target X side at that outer Y, then approaches the final target at Y=±16.
+From elsewhere, it first reaches the current side’s outer X lane (±44), then
+the requested cell’s outer Y lane (±51). It crosses to the selected alliance's
+X lane at that outer Y, then approaches X=±16, Y=±45. LB selects Blue's far-side
+cell / Red's audience-side cell; RB selects the other end of the same alliance hive.
 At the appropriate outer approach pose it starts the final leg directly. At the
 final X/Y with the wrong heading it turns in place without a corridor detour. Release sticks/triggers
 before pressing a bumper. Holding a bumper does not restart the route; opposing
@@ -265,8 +266,8 @@ not relax map, camera, position or stability checks.
 
 | Selected alliance | Left bumper final pose (inches, degrees) | Right bumper final pose |
 | --- | --- | --- |
-| Blue | (-45, 16, 0) | (45, 16, 180) |
-| Red | (45, -16, 180) | (-45, -16, 0) |
+| Blue | (16, 45, -90) | (16, -45, 90) |
+| Red | (-16, -45, 90) | (-16, 45, -90) |
 
 These are the measured bumper shooting targets in `HiveAutoRoute`, separate from the
 primary autonomous shooting poses. They are not inferred from tag ID or current
@@ -277,13 +278,16 @@ both field halves and center, and multi-segment trips exceeding eight seconds.
 ## Signed heading convention
 
 All field poses, waypoint targets and heading telemetry use **−180°..+180°**.
-The measured tag-42 reference direction is 0°; left/CCW is positive and right/CW
-is negative. Equivalent 270° headings are represented as −90° with the same physical
-orientation; the current measured bumper targets use 0° or 180°. `FieldHeading.java` owns the degree/radian conversion, and
-`Waypoint` / `PoseEstimate` normalize headings at construction. Both tournament
-entries share the updated telemetry and reset path. Red/Blue mirror calculations
-retain their physical 180° rotation. Field coordinates and the aligned `.fmap`
-remain unchanged; deploy the updated app to use the signed heading displays.
+Heading **0° points toward field +X / the blue half**, +90° away from the
+audience, −90° toward the audience, and ±180° toward −X. Heading is independent
+of which tag is visible. Blue LB faces the far-side cell at −90°; Blue RB faces
+the audience-side cell at +90°. Red mirrors these by 180°. `FieldHeading.java`
+owns the degree/radian conversion. A retains the independently initialized
+Pinpoint field yaw and replaces X/Y with centered-camera MegaTag2 measurements.
+
+Upload `BIOBUZZ_OfficialAxes_RaisedBlue.fmap` to pipeline 0 and deploy the updated
+app together. The old map and bumper targets used a frame rotated 90° from this
+one. Camera mounting offsets and robot-relative drive axes are unchanged.
 
 ## Arrival status and robot-reference checks
 
@@ -295,9 +299,9 @@ It does not automatically restart driving. `Last bumper arrival pose` and
 `Last bumper arrival target` preserve the completion snapshot; `LB/RB current
 position / heading error` show each destination's error against current pose.
 
-For Blue left, target (-45, 16, 0°) and current pose (-45, 10, 0°) mean six inches
+For Blue left, target (16, 45, −90°) and current pose (16, 39, −90°) mean six inches
 of current error. That cannot satisfy the arrival check. A stored completion at
-Y=16 followed by live Y=10 indicates a later reported-pose change; a different
+Y=45 followed by live Y=39 indicates a later reported-pose change; a different
 stored target indicates different route/settings in the running app. These are
 separate from the physical discrepancy between robot center and localization.
 
@@ -344,9 +348,8 @@ keep the actual auto-end heading. TeleOpTourney still uses its selected
 alliance-start or auto-end heading, so place it consistently with INIT telemetry.
 
 Telemetry reports `Field pose source`, `Limelight heading input`, and
-`Limelight field pose data`. During this test retain the corrected measured
-Blue `.fmap`. Check physical X/Y at several locations before bumper driving:
-the saved raw MegaTag2 example (-45.27, 9.40) versus physical (-39, 7) still has
+`Limelight field pose data`. Use `BIOBUZZ_OfficialAxes_RaisedBlue.fmap`, not the preserved source-frame trial. Check physical X/Y at several locations before bumper driving:
+the historical source-frame MegaTag2 example (-45.27, 9.40) versus physical (-39, 7) had
 about 6.7 inches of error. Independent yaw stabilizes the solve; it does not
 prove map/mount calibration or remove that residual error.
 

@@ -98,9 +98,9 @@ rotated 180 degrees. With an 18-inch starting length:
 | Start | (-36, -63, 90°), RED_B1_AUDIENCE | (36, 63, −90°), BLUE_E6_FAR |
 | Batches 1 and 2, side 1 | (-12.75, -40, 90°) | (12.75, 40, −90°) |
 | Garden pickup | (-60, -57, −90°) | (60, 57, 90°) |
-| Flower 1 pickup | (-54, -24, 180°) | (54, 24, 0°) |
+| Flower 1 pickup | (-58.43, -24, 180°) | (58.43, 24, 0°) |
 | Batches 3 and 4, side 2 | (-12.75, 46, −90°) | (12.75, -46, 90°) |
-| Flower 2 pickup | (-24, 58, 90°) | (24, -58, −90°) |
+| Flower 2 pickup | (-24, 58.43, 90°) | (24, -58.43, −90°) |
 | Park center: nearest inner corner | (-61, 48, 180°) | (61, -48, 0°) |
 
 Garden approach ends at Red (−60, −52, −90°), mirrored for Blue. It uses an
@@ -114,31 +114,24 @@ from the first shot `(12.75, 40, −90°)` to `(44, 40, −90°)`, turns in plac
 pickup `(60, 57, 90°)`. `GARDEN_PICKUP_STANDOFF_INCHES = 3` stops three inches
 short of the original pickup pose to account for stored nectar depth.
 Return travel also strafes to the corridor before turning
-in place. Red mirrors each pose by 180°. No pickup or shooting endpoint changed.
+in place. Red mirrors each pose by 180°. Garden and shooting endpoints retain their existing field-frame coordinates.
 `Approach waypoint` and `Move signed field error X / Y` telemetry identify which
-leg is active and whether the position error is decreasing. Configured Pinpoint
-pod offsets are still zero; measure real offsets to avoid false translation
-estimates during turns if the pods are mounted away from the robot center.
+leg is active and whether the position error is decreasing. Pinpoint pod offsets remain −2 inches back and −1 inch right in `RobotConfig.Pinpoint`.
 
-Pickup poses are provisional robot-center positions, not flower centers. The last
-11 inches (flower 1) or 15 inches (flower 2) are an intake creep at reduced drive power.
-Flower depth remains six
-inches; the approach stays six inches back from the original approach, but the
-pickup target now adds three inches of extra reach toward the flower. The net
-target standoff is three inches for flower 1. Flower 2 adds another four inches
-(`FLOWER_2_ADDITIONAL_REACH_INCHES = 4`), placing its target one inch farther toward
-the flower than the original pickup position; its approach remains unchanged.
-`FLOWER_PICKUP_EXTRA_REACH_INCHES = 3` adjusts this reach independently of depth.
-Pickup arrival requires **one-inch** position error or less, so the general
-three-inch waypoint tolerance no longer cancels the added reach. Flower 2 now
-turns to face the flower during the lateral approach and keeps that heading for
-the final approach/creep, instead of turning 180 degrees on a short segment.
-A bounded dwell follows
-in live mode. The opposite shooting pose is six inches farther back along the
-robot's heading; batches 3 and 4 use it. These adjustments live in
-`PreloadedHiveAutoConfig.FLOWER_PICKUP_DEPTH_INCHES`, `FLOWER_PICKUP_EXTRA_REACH_INCHES`,
-`FLOWER_2_ADDITIONAL_REACH_INCHES`, `PICKUP_POSITION_TOLERANCE_INCHES`, and
-`OPPOSITE_SHOT_BACKOFF_INCHES`.
+Pickup poses are robot-center positions, not flower centers. Both flowers now
+use the same nominal wall-distance calculation: **robot half-length + 3.57-in
+retrieval depth + 1-in clearance − explicitly configured intake reach**. For an
+18-in robot with zero added reach, the center is 13.57 in from the wall, yielding
+Flower 1 at Red (−58.43,−24) / Blue (58.43,24), and Flower 2 at Red (−24,58.43) /
+Blue (24,−58.43). Both final creeps are **8 inches** at reduced drive power.
+
+The previous 6-in depth, 3-in extra reach and additional 4-in flower-2 reach are
+removed. The nominal depth comes from TU06 Figure 9-12's retrieval opening; it is
+not a certified measurement of the flower's total wall protrusion or intake reach.
+Tune the shared clearance/reach after checking the physical lower ring and intake.
+Pickup arrival still requires one-inch position error. The opposite-side shooting
+backoff remains six inches. Settings live in `PreloadedHiveAutoConfig`; all
+primary/backup/legacy flower routes share `HiveAutoRoute`'s geometry calculation.
 
 The park center is at the nearest inner corner of the existing nominal loading-zone
 map: Red X=-61, Y=48; Blue X=61, Y=-48 (`RED_PARK_CORNER_X/Y`, mirrored for Blue).

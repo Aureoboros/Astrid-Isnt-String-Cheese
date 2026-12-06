@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.telemetry;
 
 import org.firstinspires.ftc.teamcode.localization.FieldHeading;
+import org.firstinspires.ftc.teamcode.config.RobotConfig;
 import com.pedropathing.geometry.Pose;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -14,7 +15,7 @@ public final class FieldLocationTelemetry {
   public static void add(Telemetry telemetry, Pose pose, GoBildaPinpointDriver pinpoint,
       String targetName, Waypoint target, boolean showMatrix) {
     String currentTile = BiobuzzFieldMap.tileAt(pose.getX(), pose.getY());
-    telemetry.addData("Field Frame", "Center origin (0,0); X,Y -72..+72; +X to F, +Y to row 6; in");
+    telemetry.addData("Field Frame", RobotConfig.Localization.FIELD_FRAME_DESCRIPTION);
     telemetry.addData("Pose Source", "Pinpoint: selected start + 2 pods + onboard IMU");
     telemetry.addData("Field Pose", "X %.2f, Y %.2f in; heading %.1f deg",
         pose.getX(), pose.getY(), FieldHeading.fromRadians(pose.getHeading()));

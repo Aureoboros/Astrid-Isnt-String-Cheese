@@ -5,16 +5,16 @@ Coordinates are the robot center in inches from field center `(0, 0)`. +X points
 toward the Blue side; +Y points away from the audience. Heading 0° faces +X,
 90° faces +Y, 180° faces −X, and −90° faces the audience (−Y).
 
-![Blue autonomous programmed positions and heading arrows](media/BLUE_AUTO_POSITIONS.png)
+![Current bumper, pickup and park targets for both alliances](BUMPER_HIVE_POSITIONS.png)
 
 | Position | X (in) | Y (in) | Heading |
 | --- | ---: | ---: | ---: |
 | Blue start | 36 | 63 | −90° |
 | Garden pickup | 60 | 57 | 90° |
 | Hive side 1, batches 1 and 2 | 12.75 | 40 | −90° |
-| Flower 1 pickup | 54 | 24 | 0° |
+| Flower 1 pickup | 58.43 | 24 | 0° |
 | Hive side 2, batches 3 and 4 | 12.75 | −46 | 90° |
-| Flower 2 pickup | 24 | −58 | −90° |
+| Flower 2 pickup | 24 | −58.43 | −90° |
 | Park | 61 | −48 | 0° |
 
 Sequence: start → hive side 1 → garden → hive side 1 → flower 1 → hive side 2
@@ -33,9 +33,10 @@ minus 9-inch robot half-length. All destinations are programmed robot-center
 poses, not flower, garden or tag centers. The gray hive rectangle is the nominal
 frame outline used in the movement simulation; the figure is not field CAD.
 
-Current `DRY_RUN = true`: movement uses Pedro/Pinpoint, shooting and pickups are
-simulated, and Limelight is not initialized. Source coordinates are in
-`navigation/PreloadedHiveAutoRoute.java`, `navigation/HiveAutoRoute.java`,
-`navigation/BiobuzzFieldMap.java`, and `config/PreloadedHiveAutoConfig.java`.
+Current `DRY_RUN = false`: movement uses Pedro/Pinpoint; intake, gate, shooter and
+Limelight are enabled. Flower creeps are 8 in; nominal front-to-wall clearance is
+4.57 in with the 18-in footprint and zero added intake reach. Source coordinates
+are in `HiveAutoRoute`, `PreloadedHiveAutoRoute` and `PreloadedHiveAutoConfig`.
 
-Download the [PNG](media/BLUE_AUTO_POSITIONS.png) or [SVG](media/BLUE_AUTO_POSITIONS.svg).
+Download the [current PNG](BUMPER_HIVE_POSITIONS.png). The older
+`media/BLUE_AUTO_POSITIONS.png` / `.svg` files predate this flower geometry change.
