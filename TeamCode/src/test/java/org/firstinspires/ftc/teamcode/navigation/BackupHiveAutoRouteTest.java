@@ -41,6 +41,8 @@ public final class BackupHiveAutoRouteTest {
         HiveRouteMovementSimulator red=simulate(Alliance.RED,speed,dry);
         HiveRouteMovementSimulator blue=simulate(Alliance.BLUE,speed,dry);
         for (HiveRouteMovementSimulator sim : new HiveRouteMovementSimulator[] {red,blue}) {
+          System.out.println("BACKUP full-power " + speed + " in/s: " + sim.summary(sim == blue ? Alliance.BLUE : Alliance.RED));
+          sim.printPickupTimings();
           assertEquals("FULL_ROUTE_PARKED",sim.outcome); assertEquals(5,sim.completedStages);
           assertEquals(12,sim.inventory.getTotalFed()); assertEquals(0,sim.confirmedTips);
           assertTrue(sim.parked); assertFalse(sim.movementFault); assertFalse(sim.reserveReached);

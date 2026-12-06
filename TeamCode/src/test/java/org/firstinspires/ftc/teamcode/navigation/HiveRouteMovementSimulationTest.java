@@ -18,6 +18,7 @@ public final class HiveRouteMovementSimulationTest {
         Alliance a = s == red ? Alliance.RED : Alliance.BLUE;
         System.out.println("SIMULATED LIVE, assumed full-power " + linear + " in/s: " + s.summary(a));
         for (String event : s.events) { System.out.println("  " + event); }
+        s.printPickupTimings();
         assertEquals("FULL_ROUTE_PARKED", s.outcome);
         assertEquals(7, s.completedStages); assertEquals(16, s.inventory.getTotalFed());
         assertEquals(2, s.confirmedTips); assertTrue(s.parked);

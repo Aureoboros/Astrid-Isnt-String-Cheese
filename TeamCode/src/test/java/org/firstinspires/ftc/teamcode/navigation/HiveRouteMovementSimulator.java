@@ -20,6 +20,15 @@ final class HiveRouteMovementSimulator {
   private static final double DT = 0.02;
   final List<Waypoint> samples = new ArrayList<>();
   final List<String> events = new ArrayList<>();
+  final List<StageTiming> stageTimings = new ArrayList<>();
+  static final class StageTiming {
+    final Stage stage;
+    final double started, approachEnded, creepEnded, completed;
+    StageTiming(Stage stage, double started, double approachEnded, double creepEnded, double completed) {
+      this.stage = stage; this.started = started; this.approachEnded = approachEnded;
+      this.creepEnded = creepEnded; this.completed = completed;
+    }
+  }
   final PollenBatchInventory inventory = new PollenBatchInventory();
   final HiveAutoRoute route;
   final BiobuzzFieldMap field = new BiobuzzFieldMap(
@@ -63,6 +72,7 @@ final class HiveRouteMovementSimulator {
   HiveRouteMovementSimulator run() {
     for (Stage stage : route.stages()) {
       if (time >= scoringDeadline()) { reserveReached = true; break; }
+      double stageStarted = time;
       boolean arrived = true;
       for (Waypoint p : route.approach(stage)) {
         if (!move(p, HiveAutoConfig.MAX_DRIVE_POWER, false)) { arrived = false; break; }
@@ -72,9 +82,11 @@ final class HiveRouteMovementSimulator {
         // Default tag map is unmeasured: the fix is skipped; executor still re-holds this pose.
         if (!move(current, HiveAutoConfig.MAX_DRIVE_POWER, false)) { break; }
       }
+      double approachEnded = time, creepEnded = time;
       if (stage.isPickup()) {
         if (!inventory.canPickup()) { throw new AssertionError("Pickup with nonempty inventory"); }
         if (!move(route.pickupTarget(stage), HiveAutoConfig.PICKUP_DRIVE_POWER, false)) { break; }
+        creepEnded = time;
         if (!dryRun && !dwell(HiveAutoConfig.PICKUP_HOLD_SECONDS)) { inventory.invalidate(); break; }
         inventory.recordPickup();
       } else if (dryRun) {
@@ -83,6 +95,7 @@ final class HiveRouteMovementSimulator {
         inventory.invalidate(); break;
       }
       completedStages++;
+      stageTimings.add(new StageTiming(stage, stageStarted, approachEnded, creepEnded, time));
       events.add(String.format(java.util.Locale.US, "%.2fs %s", time, stage));
     }
     if (!movementFault && time < budgetSeconds) {
@@ -167,6 +180,17 @@ final class HiveRouteMovementSimulator {
         "%s %s: %s; %.2fs, %.2fin, %d/%d stages, %d feed estimate, %d synthetic tips; final (%.2f, %.2f)",
         alliance, dryRun ? "driving-only" : "synthetic live timing", outcome, time, distance,
         completedStages, route.stages().size(), inventory.getTotalFed(), confirmedTips, current.getX(), current.getY());
+  }
+
+  void printPickupTimings() {
+    for (StageTiming timing : stageTimings) {
+      if (!timing.stage.isPickup()) { continue; }
+      System.out.printf(java.util.Locale.US,
+          "  PICKUP %s: start %.2fs; approach %.2fs; creep %.2fs; dwell %.2fs; total %.2fs; completed %.2fs%n",
+          timing.stage, timing.started, timing.approachEnded - timing.started,
+          timing.creepEnded - timing.approachEnded, timing.completed - timing.creepEnded,
+          timing.completed - timing.started, timing.completed);
+    }
   }
 
   private double scoringDeadline() {
