@@ -45,6 +45,8 @@ public class HiveAutoRoute {
   public StartLocation start() {
     return alliance == Alliance.RED ? StartLocation.RED_B1_AUDIENCE : StartLocation.BLUE_E6_FAR;
   }
+  public Waypoint startingPose(BiobuzzFieldMap field) { return field.startPose(start()); }
+  public String startLabel() { return start().toString(); }
 
   protected static double shootingY() { return HiveNavigationConfig.BUMPER_SHOOT_Y_INCHES; }
 

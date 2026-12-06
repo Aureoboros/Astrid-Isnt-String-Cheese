@@ -75,7 +75,7 @@ final class HiveRouteMovementSimulator {
     this.budgetSeconds = budgetSeconds;
     this.legTimeoutSeconds = legTimeoutSeconds;
     skipStalledSteps = route instanceof PreloadedHiveAutoRoute && Double.isInfinite(budgetSeconds);
-    current = field.startPose(route.start());
+    current = route.startingPose(field);
     samples.add(current);
   }
 

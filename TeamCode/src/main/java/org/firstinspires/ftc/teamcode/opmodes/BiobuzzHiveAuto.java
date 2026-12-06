@@ -91,6 +91,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   protected boolean usesSingleShooter() { return false; }
   protected boolean mechanismsEnabled() { return !HiveAutoConfig.DRY_RUN; }
   protected boolean usesGateFeeder() { return false; }
+  protected boolean stowsFlowerServo() { return mechanismsEnabled() && usesGateFeeder(); }
   protected boolean continueAfterStageErrors() { return false; }
   protected boolean skipStalledSteps() { return false; }
   protected double pickupDrivePower() { return HiveAutoConfig.PICKUP_DRIVE_POWER; }
@@ -131,7 +132,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
       };
       pinpoint = ((PinpointLocalizer) follower.getPoseTracker().getLocalizer()).getPinpoint();
       follower.setMaxPower(HiveAutoConfig.MAX_DRIVE_POWER);
-      follower.setStartingPose(pose(field.startPose(route.start())));
+      follower.setStartingPose(pose(route.startingPose(field)));
       if (mechanismsEnabled() && canRunRoute()) {
         if (usesSingleShooter()) {
           singleShooter = new SingleShooterSubsystem(hardwareMap);
@@ -144,7 +145,6 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         if (usesGateFeeder()) {
           autoIntake = new IntakeSubsystem(hardwareMap, true); // Configure only; HOLD begins at Play.
           gateMotor = new GateMotorSubsystem(hardwareMap);
-          flowerServo = new FlowerServoSubsystem(hardwareMap);
         } else {
           pickupIntake = hardwareMap.get(DcMotor.class, RobotConfig.Hardware.INTAKE);
           pickupIntake.setPower(0);
@@ -158,6 +158,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         else { pan = new LimelightPanController(hardwareMap, tags); }
         tags.start();
       }
+      if (stowsFlowerServo() && canRunRoute()) { flowerServo = new FlowerServoSubsystem(hardwareMap); }
       while (opModeInInit()) {
         Alliance next = !allowAllianceSelection() ? alliance
             : (gamepad1.dpad_right || gamepad2.dpad_right) ? Alliance.BLUE
@@ -168,15 +169,18 @@ public class BiobuzzHiveAuto extends LinearOpMode {
           alliance = next;
           route = createRoute(alliance);
           confirmed = false;
-          follower.setPose(pose(field.startPose(route.start())));
+          follower.setPose(pose(route.startingPose(field)));
         } else if (requiresPlacementConfirmation() && a && !oldA) {
           confirmed = true;
-          follower.setPose(pose(field.startPose(route.start())));
+          follower.setPose(pose(route.startingPose(field)));
         }
         oldA = a;
         follower.updatePose();
         if (tags != null) { tags.update(); }
-        telemetry.addData("Alliance / Required Start", "%s / %s", alliance, route.start());
+        telemetry.addData("Alliance / Required Start", "%s / %s", alliance, route.startLabel());
+        Waypoint requiredStart = route.startingPose(field);
+        telemetry.addData("Required start center pose", "X %.2f Y %.2f in; heading %.1f deg",
+            requiredStart.getX(), requiredStart.getY(), requiredStart.getHeadingDegrees());
         if (requiresPlacementConfirmation()) {
           telemetry.addData("Placement Confirmed", confirmed);
         } else {
@@ -217,7 +221,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
       }
       holdMechanisms(); // Capture intake/gate positions once before autonomous movement.
       if (flowerServo != null) { flowerServo.stow(); }
-      follower.setPose(pose(field.startPose(route.start())));
+      follower.setPose(pose(route.startingPose(field)));
       follower.updatePose();
       routeStarted = true;
       if (mechanismsEnabled() && tags != null && !tags.isConnected() && !continueAfterStageErrors()) {

@@ -3,6 +3,11 @@
 Java file links below open the current sources. Settings apply only to the OpModes
 that use them; controller buttons are not one universal map.
 
+Park tests: **ParkB** starts at Blue park (61,−48,180°), drives forward 24 inches and
+returns; **ParkR** mirrors it from (−61,48,0°). `ParkReturnAutoRoute.java` sets
+the distance; `ParkReturnAutoBase.java` sets the one-inch arrival tolerance.
+Both stow flowerServo at 0.83 at Play. See [park test details](PARK_RETURN_AUTO.md).
+
 ## Hardware, movement, and tuning
 
 | Change | File and setting |
