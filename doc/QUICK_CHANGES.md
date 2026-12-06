@@ -265,11 +265,11 @@ the tile-edge alignment and `RobotConfig.Autonomous.START_LENGTH_INCHES` /
 `OneTipAutoRoute` and `BackupHiveAutoRoute` all use it. General field presets and
 the park-only / ParkB / ParkR test starts are unchanged.
 
-## 9R: forward twelve inches near Red parking
+## 9R: forward fifteen inches near Red parking
 
 [NineRedAuto.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/opmodes/NineRedAuto.java)
 registers **9R**. `NineRedAutoRoute.SIDE_WALL_CLEARANCE_INCHES = 6` measures
-chassis-to-Red-wall clearance; `FORWARD_DISTANCE_INCHES = 12` sets the only leg.
-With an 18 × 18-inch robot: start **(−57, 63, −90°)**, end **(−57, 51, −90°)**.
+chassis-to-Red-wall clearance; `FORWARD_DISTANCE_INCHES = 15` sets the only leg.
+With an 18 × 18-inch robot: start **(−57, 63, −90°)**, end **(−57, 48, −90°)**.
 Rear touches the far wall; drive only at 70%, flowerServo stows at 0.83, then stop
 and brake. See [placement details](NINE_RED_AUTO.md).

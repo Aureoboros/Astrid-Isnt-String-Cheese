@@ -13,7 +13,7 @@ Place the robot facing into the field (−90°), rear touching the far wall, wit
 | Robot-center pose, inches | X | Y | Heading |
 | --- | --- | --- | --- |
 | Start, 18 × 18-inch robot | −57 | 63 | −90° |
-| After forward 12 inches | −57 | 51 | −90° |
+| After forward 15 inches | −57 | 48 | −90° |
 
 One forward leg runs at the shared 70% maximum drive power using Pedro and
 Pinpoint. Arrival tolerance is one inch / five degrees. The robot stops and
@@ -25,5 +25,5 @@ movement. FlowerServo stows at 0.83 at Play. Shooter, intake, gate, turret and
 Limelight remain disabled. The actual end pose is saved for Red teleop navigation.
 
 `NineRedAuto.java` enables the entry; `NineRedAutoRoute.java` sets the six-inch
-side clearance and twelve-inch travel. `BiobuzzFieldMap.redParkingApproachStartPose()`
+side clearance and fifteen-inch travel. `BiobuzzFieldMap.redParkingApproachStartPose()`
 calculates the start from the measured robot width and length in `RobotConfig.Autonomous`.

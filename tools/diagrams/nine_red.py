@@ -68,16 +68,16 @@ label(60, 885, "Red park zone shown in pale red (nominal).", 21)
 
 # Enlarged corner. The footprint at each endpoint is shown independently.
 def zoom(x, y):
-    return 810 + (x + 74) * 18, 205 + (74 - y) * 18
+    return 810 + (x + 74) * 17, 205 + (74 - y) * 17
 
 
-draw.rectangle([zoom(-74, 74), zoom(-37, 40)], fill="white", outline="#d5dde7", width=2)
-draw.rectangle([zoom(-72, 48), zoom(-61, 40)], fill="#fee2e2", outline="#b91c1c", width=2)
-for v in [48, end[1], start[1], 72]:
+draw.rectangle([zoom(-74, 74), zoom(-37, 37)], fill="white", outline="#d5dde7", width=2)
+draw.rectangle([zoom(-72, 48), zoom(-61, 37)], fill="#fee2e2", outline="#b91c1c", width=2)
+for v in sorted({48, end[1], start[1], 72}):
     draw.line([zoom(-72, v), zoom(-37, v)], fill="#e2e8f0", width=1)
     label(zoom(-37, v)[0] + 7, zoom(-37, v)[1], f"Y {v:g}", 17, anchor="lm")
 draw.line([zoom(-72, 72), zoom(-37, 72)], fill="#334155", width=6)
-draw.line([zoom(-72, 72), zoom(-72, 40)], fill="#b91c1c", width=6)
+draw.line([zoom(-72, 72), zoom(-72, 37)], fill="#b91c1c", width=6)
 
 
 def robot(center, fill, outline):

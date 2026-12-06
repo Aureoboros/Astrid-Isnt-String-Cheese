@@ -5,10 +5,10 @@ import java.util.List;
 import org.firstinspires.ftc.teamcode.config.RobotConfig;
 import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
 
-/** Rear against the far wall, six inches clear of the Red wall; forward twelve inches and stop. */
+/** Rear against the far wall, six inches clear of the Red wall; forward fifteen inches and stop. */
 public final class NineRedAutoRoute extends HiveAutoRoute {
   public static final double SIDE_WALL_CLEARANCE_INCHES = 6;
-  public static final double FORWARD_DISTANCE_INCHES = 12;
+  public static final double FORWARD_DISTANCE_INCHES = 15;
 
   public NineRedAutoRoute() { super(Alliance.RED); }
   @Override public List<Stage> stages() { return Collections.emptyList(); }
@@ -16,7 +16,7 @@ public final class NineRedAutoRoute extends HiveAutoRoute {
     return field.redParkingApproachStartPose(SIDE_WALL_CLEARANCE_INCHES);
   }
   @Override public String startLabel() { return "RED: rear on far wall, 6-inch clearance from Red wall"; }
-  @Override public String description() { return "Red wall approach: forward 12 inches -> stop and brake"; }
+  @Override public String description() { return "Red wall approach: forward 15 inches -> stop and brake"; }
   @Override public List<Waypoint> approach(Stage stage) {
     throw new IllegalArgumentException("9R has no scoring stages");
   }
