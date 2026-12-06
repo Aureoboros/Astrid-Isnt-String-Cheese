@@ -96,3 +96,11 @@ and telemetry updates remain nonblocking during spin-up.
 Flower 1 approach uses `flowerServo` **0.90** and a **5.5-in shorter approach**;
 Play and post-pickup commands are **0.83**. Garden remains stowed. Shared flower
 pickup geometry and servo deployment match the primary autos.
+
+## Pinpoint recovery
+
+Both backup entries use the same bounded stationary Pinpoint retry and parking-only
+recovery as the primary Red/Blue autos. See
+[Pinpoint recovery and parking](BIOBUZZ_PRELOADED_HIVE_AUTO.md#pinpoint-recovery-and-parking).
+The older frozen-position watchdog still aborts a backup when READY pose stops
+changing; recovery here handles invalid status/data or I2C read faults.

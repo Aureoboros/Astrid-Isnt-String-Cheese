@@ -48,4 +48,14 @@ public final class Constants {
         .pathConstraints(pathConstraints)
         .build();
   }
+
+  /** Autonomous-only sensor validation; tournament teleop retains its existing follower. */
+  public static Follower createRecoveryFollower(HardwareMap hardwareMap) {
+    return new FollowerBuilder(followerConstants, hardwareMap)
+        .setLocalizer(new org.firstinspires.ftc.teamcode.localization.CheckedPinpointLocalizer(
+            hardwareMap, pinpointConstants()))
+        .setDrivetrain(new RobotMecanum(hardwareMap, mecanumConstants))
+        .pathConstraints(pathConstraints)
+        .build();
+  }
 }

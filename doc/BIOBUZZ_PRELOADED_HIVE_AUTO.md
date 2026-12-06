@@ -54,8 +54,8 @@ of nectar or tipping. `Failed actions / last failure` telemetry preserves errors
 Set `PreloadedHiveAutoConfig.CONTINUE_AFTER_STAGE_ERRORS` to `false` to restore
 stopping scoring and attempting parking on the first action failure.
 
-Driver Station STOP, invalid/nonfinite pose, and Pinpoint not READY still stop
-driving. Missing hardware, invalid configuration, and out-of-field route footprints
+Driver Station STOP still aborts. Invalid/nonfinite pose and Pinpoint not READY
+stop driving immediately, then trigger the bounded recovery described below. Missing hardware, invalid configuration, and out-of-field route footprints
 remain startup blockers. Movement arrival tolerances remain 3 inches / 5 degrees,
 or 1 inch / 5 degrees for pickup. Movement deadlines remain disabled: an unreachable
 waypoint can keep correcting while making progress; five seconds without progress skips the stage. Feed/batch fault deadlines still end
@@ -68,7 +68,8 @@ Gate encoder advance, shot-state/pulse progress and improving shooter speed rene
 the shooting deadline. Stage errors are logged, mechanisms return to HOLD/OFF,
 and the next stage is attempted. Recovery goes through the outer corridor from
 the actual robot pose, rather than assuming the skipped target was reached.
-Driver Station STOP and unusable Pinpoint pose still halt movement.
+Driver Station STOP halts movement. Unusable Pinpoint pose triggers stationary
+retries; only a verified recovery permits driving directly to park.
 
 If a strafe freezes X/Y, run **Test: Odometry Wheels**, then move the robot by hand
 sideways or rotate the lateral pod manually. Check **Strafe Pod Ticks**, physical
@@ -289,3 +290,34 @@ Parking is attempted after all seven stages. A stalled intermediate parking
 waypoint is skipped after five seconds and the next parking waypoint is attempted.
 A stalled final parking leg stops after five seconds; telemetry does not claim
 arrival. Failed/partial stages leave the pollen count UNKNOWN.
+
+## Pinpoint recovery and parking
+
+Primary Red/Blue four-batch autos and AutoRBackup/AutoBBackup now stop driving and
+stop all mechanisms on a mid-run Pinpoint status, pose/velocity or I2C read fault.
+They abandon the remaining scoring stages and retry the existing Pinpoint driver.
+There are **three retry windows of up to two seconds**, shared across the entire
+run, with reads spaced at least 0.1 seconds apart. SDK I2C transaction time can
+extend the wall-clock wait; a late read cannot authorize parking.
+
+Each window checks the device identity/firmware and restores the configured pod
+offsets, encoder resolution and directions without resetting pose or recalibrating
+the IMU. Four consecutive READY readings spanning at least 0.3 seconds must have
+finite pose/velocity, a positive device loop time, correct offset readback and a
+robot footprint inside the field. The pose must remain within six inches and
+15 degrees of the last trusted field pose, and within one inch/three degrees
+during stability verification. A large discontinuity, including an origin reset
+far from the last pose, is rejected. These checks establish continuity, not an
+independent absolute field measurement. No stale pose or Limelight fallback is used.
+
+On success Pedro is synchronized to the recovered reading, the flower servo
+retracts, and the parking corridor is rebuilt from that actual pose. Shooter,
+intake and gate stay off. Another Pinpoint failure during parking uses only the
+remaining retry windows. STOP/time-budget expiry always cancels recovery, and
+unresolved failures invalidate the pose handoff to teleop. Permanent cable/pod
+faults, a reboot that loses the field frame, and drive-hub/motor failures can still
+prevent parking. This recovery does not apply to legacy autos or park-only `8`.
+
+Telemetry shows `Pinpoint recovery`, retries used/limit, stable recovery samples
+and `Recovery parking only`. Tune `PINPOINT_RECOVERY_*` in
+[PreloadedHiveAutoConfig.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/config/PreloadedHiveAutoConfig.java).

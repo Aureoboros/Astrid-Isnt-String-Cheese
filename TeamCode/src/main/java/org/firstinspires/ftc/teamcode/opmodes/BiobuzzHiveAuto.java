@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import java.util.List;
 import org.firstinspires.ftc.teamcode.config.HiveAutoConfig;
 import org.firstinspires.ftc.teamcode.config.RobotConfig;
@@ -20,6 +21,8 @@ import org.firstinspires.ftc.teamcode.config.CameraPanConfig;
 import org.firstinspires.ftc.teamcode.control.GateFeedProgress;
 import org.firstinspires.ftc.teamcode.control.AutoStageRecovery;
 import org.firstinspires.ftc.teamcode.control.AutoStepProgress;
+import org.firstinspires.ftc.teamcode.control.PinpointRecovery;
+import org.firstinspires.ftc.teamcode.localization.CheckedPinpointLocalizer;
 import org.firstinspires.ftc.teamcode.control.OdometryMotionWatchdog;
 import org.firstinspires.ftc.teamcode.control.GateJamRecoveryController;
 import org.firstinspires.ftc.teamcode.localization.CameraMountPose;
@@ -76,6 +79,10 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   private Waypoint target;
   private int confirmedTips;
   private boolean movementFault;
+  private boolean pinpointFault, parkingAfterRecovery;
+  private int pinpointRecoveryAttempts;
+  private Pose lastGoodPose;
+  private String pinpointRecoveryStatus = "Not needed";
   private AutoStageRecovery recovery;
   private final PollenBatchInventory inventory = new PollenBatchInventory();
   private Stage currentStage;
@@ -92,6 +99,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   protected boolean usesGateFeeder() { return false; }
   protected boolean continueAfterStageErrors() { return false; }
   protected boolean skipStalledSteps() { return false; }
+  protected boolean recoverPinpoint() { return usesGateFeeder(); }
   protected double pickupDrivePower() { return HiveAutoConfig.PICKUP_DRIVE_POWER; }
   protected double autoBudgetSeconds() { return HiveAutoConfig.AUTO_BUDGET_SECONDS; }
   protected double legTimeoutSeconds() { return HiveAutoConfig.LEG_TIMEOUT_SECONDS; }
@@ -121,7 +129,8 @@ public class BiobuzzHiveAuto extends LinearOpMode {
     HiveAutoRoute route = createRoute(alliance);
     boolean confirmed = false, oldA = false, routeStarted = false;
     try {
-      follower = Constants.createFollower(hardwareMap);
+      follower = recoverPinpoint() ? Constants.createRecoveryFollower(hardwareMap)
+          : Constants.createFollower(hardwareMap);
       driveMotors = new DcMotor[] {
           hardwareMap.get(DcMotor.class, RobotConfig.Hardware.FRONT_LEFT),
           hardwareMap.get(DcMotor.class, RobotConfig.Hardware.BACK_LEFT),
@@ -219,6 +228,10 @@ public class BiobuzzHiveAuto extends LinearOpMode {
       follower.setPose(pose(field.startPose(route.start())));
       follower.updatePose();
       routeStarted = true;
+      if (recoverPinpoint()) {
+        ((CheckedPinpointLocalizer) follower.getPoseTracker().getLocalizer()).enableChecks();
+      }
+      healthy(); // Record the initial trusted pose if calibration completed.
       if (mechanismsEnabled() && tags != null && !tags.isConnected() && !continueAfterStageErrors()) {
         status = "NO MOVEMENT: Limelight is disconnected"; show(); return;
       }
@@ -239,6 +252,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
       boolean previousStepFailed = false;
       for (Stage stage : route.stages()) {
         currentStage = stage;
+        if (pinpointFault || movementFault) { break; }
         if (pan != null) {
           pan.setTrackingEnabled(!stage.isPickup());
           if (!stage.isPickup()) { pan.setTargetIdRange(route.tagMin(stage), route.tagMin(stage) + 3); }
@@ -289,12 +303,10 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         if (!recovery.mayContinue(completed, !movementFault && healthy(), stage.name(), status)) { break; }
       }
       finishActionMechanisms();
-      if (!movementFault && healthy()) {
-        List<Waypoint> parking = route.parkFrom(waypoint(follower.getPose()));
-        if (validate(field, parking) && moveAll(parking, true)) {
-          status = !mechanismsEnabled() ? "Driving-only route finished; parked, no tips claimed"
-              : "At nominal loading-zone park pose; vision-confirmed transitions: " + confirmedTips;
-        }
+      if (attemptParking(field, route)) {
+        status = parkingAfterRecovery ? "Pinpoint recovered; parked after abandoning scoring"
+            : !mechanismsEnabled() ? "Driving-only route finished; parked, no tips claimed"
+            : "At nominal loading-zone park pose; vision-confirmed transitions: " + confirmedTips;
       }
       follower.breakFollowing();
       show();
@@ -305,7 +317,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         try {
           if (follower != null) {
             follower.breakFollowing();
-            if (routeStarted && pinpoint != null
+            if (routeStarted && !movementFault && !pinpointFault && pinpoint != null
                 && pinpoint.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY) {
               AutoPoseHandoff.save(waypoint(follower.getPose()), alliance);
             } else { AutoPoseHandoff.clear(); }
@@ -387,7 +399,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
     int encoderXAtStart = pinpoint.getEncoderX(), encoderYAtStart = pinpoint.getEncoderY();
     try {
       while (opModeIsActive()) {
-        follower.update();
+        if (!updateFollower()) { return false; }
         updateTags();
         if (!healthy()) { return false; }
         double now = clock.seconds();
@@ -469,7 +481,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
     try {
       while (opModeIsActive() && fix.getFrameCount() < HiveAutoConfig.RELOCALIZE_FRAMES
           && clock.seconds() - started < HiveAutoConfig.RELOCALIZE_TIMEOUT_SECONDS) {
-        follower.update();
+        if (!updateFollower()) { fixStatus = "SKIPPED: Pinpoint fault"; return; }
         updateTags();
         if (!healthy()) { fixStatus = "SKIPPED: STOP/Pinpoint fault"; return; }
         Pose p = follower.getPose();
@@ -519,7 +531,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
     follower.holdPoint(pose(target), false);
     try {
       while (opModeIsActive() && clock.seconds() < scoringDeadline()) {
-        follower.update(); // Drive/heading hold continues while the feeder waits; no sleeps/worker threads.
+        if (!updateFollower()) { return false; } // Sensor validation precedes Pedro's motor outputs.
         if (pan != null) { pan.setTrackingEnabled(shot.getState() == HiveShotController.State.WAIT_HIGH); }
         updateTags();
         if (!healthy()) { return false; }
@@ -633,7 +645,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         if (arrived) {
           follower.holdPoint(pose(destination), false);
           while (opModeIsActive() && !gardenWindow.expired(clock.seconds())) {
-            follower.update();
+            if (!updateFollower()) { return false; }
             updateTags();
             if (!healthy() || clock.seconds() >= scoringDeadline()) { return false; }
             telemetry.addData("Garden intake time remaining", "%.2f s", gardenWindow.remaining(clock.seconds()));
@@ -653,7 +665,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         follower.holdPoint(pose(destination), false);
         double started = clock.seconds();
         while (opModeIsActive() && clock.seconds() - started < HiveAutoConfig.PICKUP_HOLD_SECONDS) {
-          follower.update();
+          if (!updateFollower()) { return false; }
           updateTags();
           if (!healthy() || clock.seconds() >= scoringDeadline()) {
             status = "Pickup interrupted; no refill assumed: " + actionFailureNextStep(); return false;
@@ -684,15 +696,157 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   }
 
   private boolean healthy() {
+    if (!opModeIsActive() || clock.seconds() >= autoBudgetSeconds()) {
+      movementFault = true; status = "ABORTED: STOP or time budget"; return false;
+    }
+    if (pinpointFault) { return false; } // Only the stationary recovery gate can clear this latch.
     Pose p = follower.getPose();
-    boolean ready = opModeIsActive() && clock.seconds() < autoBudgetSeconds()
-        && pinpoint.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY
+    boolean ready = pinpoint.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY
         && Double.isFinite(p.getX()) && Double.isFinite(p.getY()) && Double.isFinite(p.getHeading());
     if (!ready) {
-      movementFault = true;
-      status = "ABORTED: STOP, time budget or Pinpoint fault";
-    }
+      pinpointFault = movementFault = true;
+      status = "Pinpoint fault: stopped; recovery required before parking";
+    } else if (!movementFault) { lastGoodPose = new Pose(p.getX(), p.getY(), p.getHeading()); }
     return ready;
+  }
+
+  private boolean updateFollower() {
+    if (!healthy() || movementFault) { return false; }
+    try { follower.update(); }
+    catch (CheckedPinpointLocalizer.ReadFailure fault) {
+      pinpointFault = movementFault = true;
+      pinpointRecoveryStatus = fault.getMessage();
+      status = "Pinpoint read failed: stopping before retry";
+      follower.breakFollowing();
+      return false;
+    }
+    return healthy();
+  }
+
+  /** A recovered sensor never resumes scoring or the interrupted path. */
+  private boolean attemptParking(BiobuzzFieldMap field, HiveAutoRoute route) {
+    while (opModeIsActive() && clock.seconds() < autoBudgetSeconds()) {
+      if (pinpointFault) {
+        if (!recoverPinpoint()) { return false; }
+        int used = pinpointRecoveryAttempts;
+        if (!retryPinpoint(field)) {
+          if (opModeIsActive() && lastGoodPose != null && pinpointRecoveryAttempts > used
+              && pinpointRecoveryAttempts < PreloadedHiveAutoConfig.PINPOINT_RECOVERY_ATTEMPTS) { continue; }
+          return false;
+        }
+      }
+      if (movementFault) { return false; }
+      if (!healthy()) { continue; }
+      List<Waypoint> parking = route.parkFrom(waypoint(follower.getPose()));
+      if (!validate(field, parking)) { status = "Cannot park: invalid parking route"; return false; }
+      if (moveAll(parking, true)) { return true; }
+      if (!pinpointFault) { return false; } // A parking stall remains bounded by the existing guard.
+    }
+    return false;
+  }
+
+  private boolean retryPinpoint(BiobuzzFieldMap field) {
+    parkingAfterRecovery = true;
+    inventory.invalidate();
+    follower.breakFollowing();
+    // No follower.update()/holdPoint while localization is unavailable.
+    for (DcMotor motor : driveMotors) {
+      motor.setPower(0);
+      motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+    }
+    stopMechanisms();
+    int remaining = PreloadedHiveAutoConfig.PINPOINT_RECOVERY_ATTEMPTS - pinpointRecoveryAttempts;
+    if (remaining <= 0 || lastGoodPose == null) {
+      pinpointRecoveryStatus = remaining <= 0 ? "Retry limit exhausted" : "No trusted field pose to recover";
+      status = "Cannot park: " + pinpointRecoveryStatus; return false;
+    }
+    PinpointRecovery retry = new PinpointRecovery(clock.seconds(), remaining,
+        PreloadedHiveAutoConfig.PINPOINT_RECOVERY_ATTEMPT_SECONDS,
+        PreloadedHiveAutoConfig.PINPOINT_RECOVERY_READ_SECONDS,
+        PreloadedHiveAutoConfig.PINPOINT_RECOVERY_STABLE_SECONDS,
+        PreloadedHiveAutoConfig.PINPOINT_RECOVERY_STABLE_SAMPLES,
+        lastGoodPose.getX(), lastGoodPose.getY(), FieldHeading.fromRadians(lastGoodPose.getHeading()),
+        PreloadedHiveAutoConfig.PINPOINT_RECOVERY_MAX_JUMP_INCHES,
+        PreloadedHiveAutoConfig.PINPOINT_RECOVERY_MAX_HEADING_JUMP_DEGREES);
+    int usedBefore = pinpointRecoveryAttempts;
+    int configuredAttempt = 0;
+    while (retry.getState() == PinpointRecovery.State.RETRYING) {
+      boolean active = opModeIsActive() && clock.seconds() < autoBudgetSeconds();
+      if (retry.readDue(clock.seconds(), active)) {
+        boolean ready = false;
+        Pose candidate = lastGoodPose;
+        try {
+          // DEVICE_ID/VERSION are direct I2C reads, not a cached READY flag.
+          boolean connected = pinpoint.getDeviceID() == 1 && pinpoint.getDeviceVersion() > 0;
+          if (connected && configuredAttempt != retry.getAttempts()) {
+            pinpoint.setOffsets(RobotConfig.Pinpoint.FORWARD_POD_Y_INCHES,
+                RobotConfig.Pinpoint.STRAFE_POD_X_INCHES, DistanceUnit.INCH);
+            pinpoint.setEncoderResolution(RobotConfig.Pinpoint.TICKS_PER_INCH, DistanceUnit.INCH);
+            pinpoint.setEncoderDirections(RobotConfig.Pinpoint.FORWARD_DIRECTION, RobotConfig.Pinpoint.STRAFE_DIRECTION);
+            configuredAttempt = retry.getAttempts();
+          }
+          follower.updatePose(); // Sensor-only; never issues drive commands.
+          candidate = follower.getPose();
+          ready = connected && pinpoint.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY
+              && Math.abs(pinpoint.getXOffset(DistanceUnit.INCH) - RobotConfig.Pinpoint.FORWARD_POD_Y_INCHES) < .05
+              && Math.abs(pinpoint.getYOffset(DistanceUnit.INCH) - RobotConfig.Pinpoint.STRAFE_POD_X_INCHES) < .05
+              && field.footprintInsideField(waypoint(candidate));
+          pinpointRecoveryStatus = ready ? "Verifying stable field pose" : "Waiting for READY and valid field pose";
+        } catch (RuntimeException fault) {
+          pinpointRecoveryStatus = fault.getClass().getSimpleName() + ": " + fault.getMessage();
+        }
+        if (!opModeIsActive() || clock.seconds() >= autoBudgetSeconds()) {
+          retry.readDue(clock.seconds(), false);
+        } else {
+          retry.sample(clock.seconds(), ready, candidate.getX(), candidate.getY(),
+              FieldHeading.fromRadians(candidate.getHeading()));
+        }
+      }
+      pinpointRecoveryAttempts = usedBefore + retry.getAttempts();
+      telemetry.addData("Pinpoint recovery", "%s: %s", retry.getState(), pinpointRecoveryStatus);
+      telemetry.addData("Pinpoint retry attempt / limit", "%d / %d", pinpointRecoveryAttempts,
+          PreloadedHiveAutoConfig.PINPOINT_RECOVERY_ATTEMPTS);
+      telemetry.addData("Stable recovery samples", retry.getStableSamples());
+      telemetry.addLine("Drive and mechanisms stopped; recovery success goes directly to park");
+      OdometryTelemetry.add(telemetry);
+      telemetry.update();
+      idle();
+    }
+    if (retry.getState() != PinpointRecovery.State.RECOVERED || !opModeIsActive()
+        || clock.seconds() >= autoBudgetSeconds()) {
+      pinpointRecoveryStatus = "Recovery " + retry.getState() + "; no verified localization";
+      status = "Cannot park: " + pinpointRecoveryStatus; return false;
+    }
+    // Use the actual re-read pose, never the stale last-known position or selected start.
+    // This synchronizes Pedro's heading history without resetting/recalibrating the Pinpoint IMU.
+    try { follower.setPose(new Pose(retry.getX(), retry.getY(), Math.toRadians(retry.getHeading()))); }
+    catch (RuntimeException fault) {
+      pinpointFault = movementFault = true;
+      status = "Pinpoint failed while synchronizing recovered field pose"; return false;
+    }
+    pinpointFault = movementFault = false;
+    if (!updateRecoveredPose(retry)) { return false; }
+    if (flowerServo != null) { flowerServo.stow(); }
+    follower.setMaxPower(HiveAutoConfig.MAX_DRIVE_POWER);
+    pinpointRecoveryStatus = "Recovered stable pose; scoring abandoned, parking only";
+    status = pinpointRecoveryStatus;
+    return true;
+  }
+
+  private boolean updateRecoveredPose(PinpointRecovery expected) {
+    try { follower.updatePose(); }
+    catch (CheckedPinpointLocalizer.ReadFailure fault) {
+      pinpointFault = movementFault = true;
+      status = "Pinpoint failed again while confirming recovered pose"; return false;
+    }
+    Pose p = follower.getPose();
+    double angle = p.getHeading() - Math.toRadians(expected.getHeading());
+    if (Math.hypot(p.getX()-expected.getX(), p.getY()-expected.getY()) > 1
+        || Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle))) > Math.toRadians(3)) {
+      pinpointFault = movementFault = true;
+      status = "Pinpoint recovered pose changed unexpectedly; retry required"; return false;
+    }
+    return healthy();
   }
 
   private void recordCompletedFeed() {
@@ -761,7 +915,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   }
 
   private void finishActionMechanisms() {
-    if (opModeIsActive() && !movementFault) { holdMechanisms(); }
+    if (opModeIsActive() && !movementFault && !parkingAfterRecovery) { holdMechanisms(); }
     else { stopMechanisms(); }
   }
 
@@ -778,6 +932,10 @@ public class BiobuzzHiveAuto extends LinearOpMode {
 
   private void show() {
     telemetry.addData("Status", status);
+    telemetry.addData("Pinpoint recovery", pinpointRecoveryStatus);
+    telemetry.addData("Pinpoint retries used / limit", "%d / %d", pinpointRecoveryAttempts,
+        PreloadedHiveAutoConfig.PINPOINT_RECOVERY_ATTEMPTS);
+    telemetry.addData("Recovery parking only", parkingAfterRecovery);
     telemetry.addData("Continue after stage errors", continueAfterStageErrors());
     if (recovery != null) {
       telemetry.addData("Failed actions / last failure", "%d / %s", recovery.getFailures(), recovery.getLastFailure());

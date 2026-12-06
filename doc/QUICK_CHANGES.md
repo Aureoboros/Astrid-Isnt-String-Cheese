@@ -225,3 +225,15 @@ up failed stages and continues; `HiveAutoRoute.recoverToApproach()` routes the
 next stage through the outer corridor from the measured current pose. Parking
 is attempted at the end; stalled parking waypoints advance toward the final
 parking target. TeleTourney and TeleTourneyDouble are unchanged.
+
+## Autonomous Pinpoint recovery
+
+`PreloadedHiveAutoConfig.PINPOINT_RECOVERY_*` sets three two-second retry windows,
+0.1-second read spacing, four stable samples over 0.3 seconds, and the six-inch /
+15-degree continuity limits. [PinpointRecovery.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/control/PinpointRecovery.java)
+controls retry/stability deadlines. [CheckedPinpointLocalizer.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/localization/CheckedPinpointLocalizer.java)
+rejects invalid readings before Pedro calculates motor powers.
+`BiobuzzHiveAuto.retryPinpoint()` stops hardware, reapplies pod settings and
+verifies the preserved field frame; `attemptParking()` abandons scoring and rebuilds
+the parking route after recovery. Primary Red/Blue and backups enable this via
+`recoverPinpoint()`; teleop and legacy autos retain their existing localizers.

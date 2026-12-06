@@ -7,9 +7,17 @@ public final class PreloadedHiveAutoConfig {
   public static final boolean ROUTE_VERIFIED = true;
   public static final boolean DRY_RUN = false;
   public static final boolean MECHANISMS_ENABLED = !DRY_RUN;
-  // Attempt every stage even after a failed batch/pickup; STOP and positioning faults still abort.
+  // Attempt every stage after a failed batch/pickup; Pinpoint recovery switches to parking only.
   public static final boolean CONTINUE_AFTER_STAGE_ERRORS = true;
   public static final double STEP_STUCK_SECONDS = 5;
+  // Mid-run sensor fault: stop scoring, retry stationary reads, then attempt parking only.
+  public static final int PINPOINT_RECOVERY_ATTEMPTS = 3; // Shared across the entire run.
+  public static final double PINPOINT_RECOVERY_ATTEMPT_SECONDS = 2;
+  public static final double PINPOINT_RECOVERY_READ_SECONDS = 0.1;
+  public static final double PINPOINT_RECOVERY_STABLE_SECONDS = 0.3;
+  public static final int PINPOINT_RECOVERY_STABLE_SAMPLES = 4;
+  public static final double PINPOINT_RECOVERY_MAX_JUMP_INCHES = 6;
+  public static final double PINPOINT_RECOVERY_MAX_HEADING_JUMP_DEGREES = 15;
   // Legacy/backup frozen-position guard; primary four-batch modes use STEP_STUCK_SECONDS.
   public static final double NO_POSITION_CHANGE_SECONDS = 2;
   public static final double MIN_POSITION_CHANGE_INCHES = 0.1;

@@ -32,6 +32,7 @@ public final class PreloadedHiveAutoStartTest {
       assertTrue(backup.mechanismsEnabled());
       assertTrue(backup.usesSingleShooter()); assertTrue(backup.usesGateFeeder());
       assertTrue(backup.continueAfterStageErrors());
+      assertTrue(backup.recoverPinpoint());
       assertEquals(Double.POSITIVE_INFINITY,backup.autoBudgetSeconds(),0);
       assertEquals(Double.POSITIVE_INFINITY,backup.legTimeoutSeconds(),0);
       assertEquals(3,backup.positionToleranceInches(),0);
@@ -45,11 +46,13 @@ public final class PreloadedHiveAutoStartTest {
       assertTrue(auto.usesGateFeeder());
       assertTrue(auto.usesSingleShooter());
       assertTrue(auto.skipStalledSteps());
+      assertTrue(auto.recoverPinpoint());
       assertEquals(0.70, auto.pickupDrivePower(), 0);
       assertTrue(auto.canRunRoute());
     }
     assertFalse(new BiobuzzHiveAuto().mechanismsEnabled());
     assertFalse(new BiobuzzHiveAuto().usesGateFeeder());
+    assertFalse(new BiobuzzHiveAuto().recoverPinpoint());
   }
   @Test public void practicePathsHaveNoPedroEndCorrectionTimerButOldAutoRemainsTimed() {
     for (BiobuzzHiveAuto auto : new BiobuzzHiveAuto[] {new BluePreloadedHiveAuto(), new RedPreloadedHiveAuto()}) {
