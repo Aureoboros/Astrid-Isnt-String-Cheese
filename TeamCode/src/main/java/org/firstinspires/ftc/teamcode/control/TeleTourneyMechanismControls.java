@@ -14,11 +14,18 @@ public class TeleTourneyMechanismControls {
   private boolean turretLeft, turretRight;
   private boolean previousLeftBumper, previousRightBumper;
   private double turretPresetRequested = Double.NaN;
-  private final double gateRpm = clamp(RobotConfig.TeleTourney.GATE_RPM, RobotConfig.GateMotor.MAX_RPM);
+  private final double gateRpm;
   private double shooterRpm = clamp(RobotConfig.TeleTourney.SHOOTER_INITIAL_RPM, 6000);
 
   public TeleTourneyMechanismControls() { this(false); }
-  public TeleTourneyMechanismControls(boolean intakeStartsOn) { intakeEnabled = intakeStartsOn; }
+  public TeleTourneyMechanismControls(boolean intakeStartsOn) {
+    this(intakeStartsOn, RobotConfig.TeleTourney.GATE_RPM);
+  }
+  public TeleTourneyMechanismControls(boolean intakeStartsOn, double gateRpm) {
+    if (!Double.isFinite(gateRpm)) { throw new IllegalArgumentException("Gate RPM must be finite"); }
+    intakeEnabled = intakeStartsOn;
+    this.gateRpm = clamp(gateRpm, RobotConfig.GateMotor.MAX_RPM);
+  }
 
   public void update(Gamepad first, Gamepad second) {
     boolean y = first.y || second.y, x = first.x || second.x;
