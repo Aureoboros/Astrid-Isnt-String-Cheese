@@ -9,5 +9,6 @@ import org.firstinspires.ftc.teamcode.navigation.NineRedAutoRoute;
 @Autonomous(name = "9R", group = "Competition")
 public final class NineRedAuto extends ParkReturnAutoBase {
   @Override protected Alliance initialAlliance() { return Alliance.RED; }
+  @Override protected boolean brakeAfterMovement() { return true; }
   @Override protected HiveAutoRoute createRoute(Alliance alliance) { return new NineRedAutoRoute(); }
 }

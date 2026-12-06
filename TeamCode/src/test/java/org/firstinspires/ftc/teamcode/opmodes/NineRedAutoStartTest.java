@@ -17,6 +17,8 @@ public final class NineRedAutoStartTest {
     assertTrue(auto.canRunRoute()); assertFalse(auto.mechanismsEnabled());
     assertFalse(auto.usesGateFeeder()); assertTrue(auto.stowsFlowerServo());
     assertEquals(1, auto.positionToleranceInches(), 0);
+    assertTrue(auto.brakeAfterMovement());
+    assertFalse(new OneTipRedAuto().brakeAfterMovement());
     assertEquals(-57, auto.createRoute(Alliance.RED).startingPose(new BiobuzzFieldMap(18, 18)).getX(), 0);
   }
 }

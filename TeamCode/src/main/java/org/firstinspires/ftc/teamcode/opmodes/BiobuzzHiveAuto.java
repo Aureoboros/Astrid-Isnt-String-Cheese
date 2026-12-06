@@ -97,6 +97,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   protected boolean stowsFlowerServo() { return mechanismsEnabled() && usesGateFeeder(); }
   protected boolean continueAfterStageErrors() { return false; }
   protected boolean skipStalledSteps() { return false; }
+  protected boolean brakeAfterMovement() { return false; }
   protected double pickupDrivePower() { return HiveAutoConfig.PICKUP_DRIVE_POWER; }
   protected double autoBudgetSeconds() { return HiveAutoConfig.AUTO_BUDGET_SECONDS; }
   protected double legTimeoutSeconds() { return HiveAutoConfig.LEG_TIMEOUT_SECONDS; }
@@ -457,7 +458,10 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         show(); idle();
       }
       return false;
-    } finally { follower.breakFollowing(); }
+    } finally {
+      if (brakeAfterMovement()) { AutonomousDriveStop.stop(follower::breakFollowing, driveMotors); }
+      else { follower.breakFollowing(); }
+    }
   }
 
   /**
