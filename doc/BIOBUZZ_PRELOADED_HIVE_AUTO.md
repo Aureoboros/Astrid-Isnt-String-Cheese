@@ -97,24 +97,26 @@ rotated 180 degrees. With an 18-inch starting length:
 | --- | --- | --- |
 | Start | (-36, -63, 90°), RED_B1_AUDIENCE | (36, 63, −90°), BLUE_E6_FAR |
 | Batches 1 and 2, side 1 | (-16, -45, 90°) | (16, 45, −90°) |
-| Garden pickup | (-57, -57, −90°) | (57, 57, 90°) |
+| Garden pickup | (-57, -60, −90°) | (57, 60, 90°) |
 | Flower 1 pickup | (-52.93, -24, 180°) | (52.93, 24, 0°) |
 | Batches 3 and 4, side 2 | (-16, 45, −90°) | (16, -45, 90°) |
 | Flower 2 pickup | (-24, 52.93, 90°) | (24, -52.93, −90°) |
 | Park center: nearest inner corner | (-61, 48, 180°) | (61, -48, 0°) |
 
 Garden approach ends at Red (−57, −52, −90°), mirrored for Blue. It uses an
-5-inch intake creep to the garden pickup and reverses back to the approach before
+8-inch intake creep to the garden pickup and reverses back to the approach before
 turning in the outer corridor. This new garden leg needs physical reach/clearance
 verification.
 
 Garden transit now separates the initial strafe from the 180° turn. Blue goes
 from the first shot `(16, 45, −90°)` to `(44, 45, −90°)`, turns in place to
 `(44, 45, 90°)`, then travels to `(44, 52, 90°)`, `(57, 52, 90°)` and the garden
-pickup `(57, 57, 90°)`. `GARDEN_PICKUP_STANDOFF_INCHES = 3` stops three inches
-short of the original pickup pose to account for stored nectar depth.
+pickup `(57, 60, 90°)`. `GARDEN_PICKUP_STANDOFF_INCHES = 0` advances the pickup three inches
+from its previous Y=±57 target to Y=±60. Final creep plus hold is capped at
+`GARDEN_PICKUP_MAX_SECONDS = 2`, starting when intake turns on; auto continues
+from its actual pose even if the creep finishes short. Collected count is unknown.
 Return travel also strafes to the corridor before turning
-in place. Red mirrors each pose by 180°. Shooting endpoints retain their existing field-frame coordinates. `GARDEN_STRAFE_BACKOFF_INCHES = 3` shortens the lateral garden approach from X=±60 to X=±57, including the pickup and retreat; it is independent of the 3-inch Y standoff for stored nectar depth.
+in place. Red mirrors each pose by 180°. Shooting endpoints retain their existing field-frame coordinates. `GARDEN_STRAFE_BACKOFF_INCHES = 3` shortens the lateral garden approach from X=±60 to X=±57, including the pickup and retreat; garden Y standoff is now zero.
 `Approach waypoint` and `Move signed field error X / Y` telemetry identify which
 leg is active and whether the position error is decreasing. Pinpoint pod offsets remain −2 inches back and −1 inch right in `RobotConfig.Pinpoint`.
 
@@ -273,3 +275,12 @@ its batch timing and shooter-readiness gate. Changing RPM using teleop buttons
 does not persist to the next autonomous run; auto uses the shared defaults.
 A regression in `PreloadedHiveAutoStartTest` compares auto with both teleop
 control defaults.
+
+Garden pickups in the primary and backup routes now run intake for a maximum
+of **2 seconds total**, including the final 8-inch creep and any remaining
+hold. They do not add the flower pickup's separate 1.5-second dwell. On budget
+expiry, intake returns to HOLD and auto proceeds to the next shooting stage
+from its actual pose, even without reaching the garden target. Inventory remains
+UNKNOWN after this uncounted pickup; the enabled best-effort policy permits
+the following batch attempt. Flowers retain their existing arrival and dwell
+logic. Driver Station STOP and localization/drive faults still abort.

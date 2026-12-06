@@ -7,6 +7,7 @@ import org.firstinspires.ftc.teamcode.config.RobotConfig;
 import org.firstinspires.ftc.teamcode.config.PreloadedHiveAutoConfig;
 import org.firstinspires.ftc.teamcode.control.HiveShotController;
 import org.firstinspires.ftc.teamcode.control.PollenBatchInventory;
+import org.firstinspires.ftc.teamcode.control.GardenPickupWindow;
 import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
 import org.firstinspires.ftc.teamcode.navigation.HiveAutoRoute.Stage;
 
@@ -85,9 +86,16 @@ final class HiveRouteMovementSimulator {
       double approachEnded = time, creepEnded = time;
       if (stage.isPickup()) {
         if (!inventory.canPickup()) { throw new AssertionError("Pickup with nonempty inventory"); }
-        if (!move(route.pickupTarget(stage), HiveAutoConfig.PICKUP_DRIVE_POWER, false)) { break; }
+        GardenPickupWindow garden = stage == Stage.GARDEN_PICKUP
+            && (route instanceof PreloadedHiveAutoRoute || route instanceof BackupHiveAutoRoute)
+            ? new GardenPickupWindow(time, PreloadedHiveAutoConfig.GARDEN_PICKUP_MAX_SECONDS) : null;
+        boolean reached = move(route.pickupTarget(stage), HiveAutoConfig.PICKUP_DRIVE_POWER, false, garden);
+        if (!reached && (garden == null || !garden.expired(time) || movementFault || reserveReached)) { break; }
         creepEnded = time;
-        if (!dryRun && !dwell(HiveAutoConfig.PICKUP_HOLD_SECONDS)) { inventory.invalidate(); break; }
+        if (garden != null) {
+          if (!dwell(garden.remaining(time))) { inventory.invalidate(); break; }
+        } else if (!dryRun && !dwell(HiveAutoConfig.PICKUP_HOLD_SECONDS)) { inventory.invalidate(); break; }
+        // Synthetic inventory assumes four available; real timed garden pickup reports count UNKNOWN.
         inventory.recordPickup();
       } else if (dryRun) {
         inventory.recordFed(4);
@@ -109,6 +117,10 @@ final class HiveRouteMovementSimulator {
   }
 
   private boolean move(Waypoint to, double power, boolean parking) {
+    return move(to, power, parking, null);
+  }
+
+  private boolean move(Waypoint to, double power, boolean parking, GardenPickupWindow garden) {
     Waypoint from = current;
     double length = Math.hypot(to.getX() - from.getX(), to.getY() - from.getY());
     double angle = ((to.getHeadingDegrees() - from.getHeadingDegrees() + 540) % 360) - 180;
@@ -132,6 +144,7 @@ final class HiveRouteMovementSimulator {
         movementFault = true; outcome = "AUTO_BUDGET_ABORT"; return false;
       }
       if (!parking && time >= scoringDeadline()) { reserveReached = true; return false; }
+      if (garden != null && garden.expired(time)) { return false; }
       // Conservative: settle at the exact endpoint, instead of accepting 1.5in/5deg early.
       if (progress == 1) {
         if (atPoseSince < 0) { atPoseSince = time; }
@@ -147,6 +160,7 @@ final class HiveRouteMovementSimulator {
     double started = time;
     while (time - started < duration) {
       time += DT;
+      if (time >= stopAtSeconds) { movementFault = true; outcome = "DRIVER_STOP_ABORT"; return false; }
       if (time >= scoringDeadline()) { reserveReached = true; return false; }
     }
     return true;

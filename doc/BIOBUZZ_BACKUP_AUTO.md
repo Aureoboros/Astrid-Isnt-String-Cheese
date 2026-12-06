@@ -17,13 +17,13 @@ It does not visit flower 2 or shoot at hive 2.
 | --- | --- | --- |
 | Start | (36, 63, −90°) | (−36, −63, 90°) |
 | Hive 1, all three batches | (16, 45, −90°) | (−16, −45, 90°) |
-| Garden pickup, 3-inch standoff | (57, 57, 90°) | (−57, −57, −90°) |
+| Garden pickup, 2-second attempt | (57, 60, 90°) | (−57, −60, −90°) |
 | Flower 1 pickup | (52.93, 24, 0°) | (−52.93, −24, 180°) |
 | Park | (61, −48, 0°) | (−61, 48, 180°) |
 
 Coordinates are inches from field center; headings follow the existing field
 map. Approaches use the existing outer corridor, separated garden strafe/turn,
-five-inch garden creep, flower-1 depth adjustment and corner parking. The final
+eight-inch garden creep, flower-1 depth adjustment and corner parking. The final
 flower return backs out, turns in the corridor and returns to hive 1.
 
 **Current mode is live:** `PreloadedHiveAutoConfig.DRY_RUN = false`.

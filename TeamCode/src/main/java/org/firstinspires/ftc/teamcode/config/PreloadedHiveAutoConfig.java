@@ -31,7 +31,9 @@ public final class PreloadedHiveAutoConfig {
   public static final double FLOWER_CREEP_INCHES = 8;
   public static final double FLOWER_PICKUP_EXTRA_REACH_INCHES = 0;
   public static final double FLOWER_2_ADDITIONAL_REACH_INCHES = 0;
-  public static final double GARDEN_PICKUP_STANDOFF_INCHES = 3;
+  public static final double GARDEN_PICKUP_STANDOFF_INCHES = 0;
+  /** Total intake-on budget for the final garden creep plus any hold at the target. */
+  public static final double GARDEN_PICKUP_MAX_SECONDS = 2;
   /** Shorten the lateral garden approach toward the alliance-side wall by this distance. */
   public static final double GARDEN_STRAFE_BACKOFF_INCHES = 3;
   public static final double PICKUP_POSITION_TOLERANCE_INCHES = 1;
@@ -84,6 +86,7 @@ public final class PreloadedHiveAutoConfig {
         && Double.isFinite(HiveAutoConfig.FEED_PULSE_SECONDS) && HiveAutoConfig.FEED_PULSE_SECONDS > 0
         && HiveAutoConfig.FEED_PULSE_SECONDS <= .5 && CameraPanConfig.travelReady()
         && Double.isFinite(FEED_PROGRESS_FAULT_SECONDS) && FEED_PROGRESS_FAULT_SECONDS > 0
-        && Double.isFinite(SHOOT_BATCH_TIMEOUT_SECONDS) && SHOOT_BATCH_TIMEOUT_SECONDS > 0;
+        && Double.isFinite(SHOOT_BATCH_TIMEOUT_SECONDS) && SHOOT_BATCH_TIMEOUT_SECONDS > 0
+        && Double.isFinite(GARDEN_PICKUP_MAX_SECONDS) && GARDEN_PICKUP_MAX_SECONDS > 0;
   }
 }

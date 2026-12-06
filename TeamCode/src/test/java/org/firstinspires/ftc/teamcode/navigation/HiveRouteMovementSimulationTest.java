@@ -8,6 +8,28 @@ import org.junit.Test;
 
 /** Illustrative speed profiles, NOT measured robot velocities or a test of Pedro PID dynamics. */
 public final class HiveRouteMovementSimulationTest {
+  @Test public void primaryAndBackupGardenIntakeIsBoundedAndSlowPartialApproachStillParks() {
+    for (Alliance alliance : Alliance.values()) {
+      for (HiveAutoRoute route : java.util.Arrays.asList(new PreloadedHiveAutoRoute(alliance),
+          new BackupHiveAutoRoute(alliance))) {
+        for (double speed : new double[] {100, 20}) {
+          HiveRouteMovementSimulator sim = new HiveRouteMovementSimulator(route, speed, speed * 3.6, false,
+              PreloadedHiveAutoConfig.autoBudgetSeconds(), PreloadedHiveAutoConfig.legTimeoutSeconds()).run();
+          assertTrue(sim.parked);
+          assertEquals("FULL_ROUTE_PARKED", sim.outcome);
+          HiveRouteMovementSimulator.StageTiming garden = sim.stageTimings.get(1);
+          assertEquals(HiveAutoRoute.Stage.GARDEN_PICKUP, garden.stage);
+          assertEquals(2, garden.completed - garden.approachEnded, 0.021);
+          if (speed == 20) {
+            assertEquals(garden.creepEnded, garden.completed, 0); // Creep uses entire budget; no extra dwell.
+          } else {
+            assertTrue(garden.completed > garden.creepEnded); // Early arrival holds for remainder only.
+          }
+        }
+      }
+    }
+  }
+
   @Test public void simulatedLiveRedBlueRoutesCompleteAllBatchesAndParkAtNominalAndSlowSpeeds() {
     for (double linear : new double[] {100, 20}) {
       HiveRouteMovementSimulator red = new HiveRouteMovementSimulator(Alliance.RED, linear, linear * 3.6, false,
@@ -75,7 +97,7 @@ public final class HiveRouteMovementSimulationTest {
 
   @Test public void individualLegCanExceedThirtySecondsWithoutAbortingRoute() {
     for (Alliance a : Alliance.values()) {
-      HiveRouteMovementSimulator s = new HiveRouteMovementSimulator(a, 5, 18, true,
+      HiveRouteMovementSimulator s = new HiveRouteMovementSimulator(a, 2, 7.2, true,
           PreloadedHiveAutoConfig.autoBudgetSeconds(), PreloadedHiveAutoConfig.legTimeoutSeconds()).run();
       assertEquals("FULL_ROUTE_PARKED", s.outcome);
       assertTrue(s.time > 200);

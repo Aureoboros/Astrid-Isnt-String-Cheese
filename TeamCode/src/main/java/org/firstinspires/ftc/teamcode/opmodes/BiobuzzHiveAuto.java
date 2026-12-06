@@ -25,6 +25,7 @@ import org.firstinspires.ftc.teamcode.localization.CameraMountPose;
 import org.firstinspires.ftc.teamcode.localization.PanPoseGate;
 import org.firstinspires.ftc.teamcode.localization.LimelightPipelineConfiguration;
 import org.firstinspires.ftc.teamcode.control.HiveShotController;
+import org.firstinspires.ftc.teamcode.control.GardenPickupWindow;
 import org.firstinspires.ftc.teamcode.control.PollenBatchInventory;
 import org.firstinspires.ftc.teamcode.control.LimelightPanController;
 import org.firstinspires.ftc.teamcode.telemetry.CameraPanTelemetry;
@@ -346,6 +347,11 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   }
 
   private boolean move(Waypoint p, boolean parking, double toleranceInches, boolean turnInPlace) {
+    return move(p, parking, toleranceInches, turnInPlace, null);
+  }
+
+  private boolean move(Waypoint p, boolean parking, double toleranceInches, boolean turnInPlace,
+      GardenPickupWindow gardenWindow) {
     target = p;
     if (!healthy()) { return false; }
     Pose from = follower.getPose();
@@ -368,6 +374,10 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         updateTags();
         if (!healthy()) { return false; }
         double now = clock.seconds();
+        if (gardenWindow != null && gardenWindow.expired(now)) {
+          status = "Garden pickup budget reached; continue from current pose";
+          return false; // Expected partial approach, not a movement fault.
+        }
         if (!parking && now >= scoringDeadline()) {
           status = "Parking reserve reached: interrupt scoring route"; return false;
         }
@@ -577,9 +587,33 @@ public class BiobuzzHiveAuto extends LinearOpMode {
     boolean accounted = false;
     try {
       follower.setMaxPower(HiveAutoConfig.PICKUP_DRIVE_POWER);
+      GardenPickupWindow gardenWindow = currentStage == Stage.GARDEN_PICKUP && usesGateFeeder()
+          ? new GardenPickupWindow(clock.seconds(), PreloadedHiveAutoConfig.GARDEN_PICKUP_MAX_SECONDS) : null;
       if (autoIntake != null) { autoIntake.setState(true, IntakeSubsystem.Direction.FORWARD); }
       if (pickupIntake != null) { pickupIntake.setPower(HiveAutoConfig.PICKUP_INTAKE_POWER); }
-      if (!move(destination, false, pickupPositionToleranceInches())) { return false; }
+      boolean arrived = move(destination, false, pickupPositionToleranceInches(), false, gardenWindow);
+      if (gardenWindow != null) {
+        if (!healthy() || movementFault || clock.seconds() >= scoringDeadline()) { return false; }
+        if (!arrived && !gardenWindow.expired(clock.seconds())) { return false; }
+        if (arrived) {
+          follower.holdPoint(pose(destination), false);
+          while (opModeIsActive() && !gardenWindow.expired(clock.seconds())) {
+            follower.update();
+            updateTags();
+            if (!healthy() || clock.seconds() >= scoringDeadline()) { return false; }
+            telemetry.addData("Garden intake time remaining", "%.2f s", gardenWindow.remaining(clock.seconds()));
+            status = "Garden pickup: collect within 2-second budget; count unmeasured";
+            show(); idle();
+          }
+        }
+        if (!healthy()) { return false; }
+        // This short best-effort pickup has no counting sensor; do not claim four were collected.
+        inventory.invalidate();
+        accounted = true;
+        status = "Garden pickup finished: continue with collected pollen; count unknown";
+        return true;
+      }
+      if (!arrived) { return false; }
       if (mechanismsEnabled()) {
         follower.holdPoint(pose(destination), false);
         double started = clock.seconds();

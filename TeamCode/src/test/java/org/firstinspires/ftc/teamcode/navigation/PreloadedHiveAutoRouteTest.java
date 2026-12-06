@@ -147,17 +147,17 @@ public final class PreloadedHiveAutoRouteTest {
     }
   }
 
-  @Test public void gardenBacksOffBothWallsWithFiveInchCreepAndReturnBacksOutBeforeTurning() {
+  @Test public void gardenAdvancesThreeInchesWithEightInchCreepAndRetreatsBeforeTurning() {
     for (Alliance a : Alliance.values()) {
       PreloadedHiveAutoRoute r=new PreloadedHiveAutoRoute(a);
       Waypoint from=last(r.approach(Stage.GARDEN_PICKUP)), to=r.pickupTarget(Stage.GARDEN_PICKUP);
       double h=Math.toRadians(to.getHeadingDegrees());
-      assertEquals(5,(to.getX()-from.getX())*Math.cos(h)+(to.getY()-from.getY())*Math.sin(h),1e-9);
+      assertEquals(8,(to.getX()-from.getX())*Math.cos(h)+(to.getY()-from.getY())*Math.sin(h),1e-9);
       Waypoint original = new HiveAutoRoute(a).pickupTarget(Stage.GARDEN_PICKUP);
-      assertEquals(3, (original.getX()-to.getX())*Math.cos(h)
+      assertEquals(0, (original.getX()-to.getX())*Math.cos(h)
           + (original.getY()-to.getY())*Math.sin(h), 1e-9);
       assertEquals(a == Alliance.RED ? -57 : 57, to.getX(), 1e-9);
-      assertEquals(a == Alliance.RED ? -57 : 57, to.getY(), 1e-9);
+      assertEquals(a == Alliance.RED ? -60 : 60, to.getY(), 1e-9);
       Waypoint retreat=r.approach(Stage.FIRST_REFILL_SHOT).get(0);
       assertEquals(from.getX(),retreat.getX(),0); assertEquals(from.getY(),retreat.getY(),0);
       assertEquals(to.getHeadingDegrees(),retreat.getHeadingDegrees(),0);

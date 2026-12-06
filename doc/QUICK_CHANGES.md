@@ -159,7 +159,11 @@ adds the 5.5-in correction to flower wall distance exactly once.
 
 Garden lateral clearance: `PreloadedHiveAutoConfig.GARDEN_STRAFE_BACKOFF_INCHES=3`
 changes approach/pickup/retreat X from ±60 to ±57 for both alliances and backups.
-`GARDEN_PICKUP_STANDOFF_INCHES=3` separately controls the Y pickup standoff.
+`GARDEN_PICKUP_STANDOFF_INCHES=0` puts garden Y at ±60, three inches forward
+from its former ±57 position. `GARDEN_PICKUP_MAX_SECONDS=2` caps final creep +
+hold with intake on; transit to the garden approach is outside this budget.
+`GardenPickupWindow` shares the same deadline across approach and hold. Auto
+continues from its actual pose and reports the timed pickup count as unknown.
 
 ## Shared autonomous and bumper shooting targets
 

@@ -10,7 +10,7 @@ toward the Blue side; +Y points away from the audience. Heading 0° faces +X,
 | Position | X (in) | Y (in) | Heading |
 | --- | ---: | ---: | ---: |
 | Blue start | 36 | 63 | −90° |
-| Garden pickup | 57 | 57 | 90° |
+| Garden pickup | 57 | 60 | 90° |
 | Hive side 1, batches 1 and 2 | 16 | 45 | −90° |
 | Flower 1 pickup | 52.93 | 24 | 0° |
 | Hive side 2, batches 3 and 4 | 16 | −45 | 90° |
@@ -22,9 +22,10 @@ Sequence: start → hive side 1 → garden → hive side 1 → flower 1 → hive
 waypoints; do not drive straight between all named destinations.
 
 Garden transit: `(16, 45, −90°)` → `(44, 45, −90°)` → **turn in place**
-to `(44, 45, 90°)` → `(44, 52, 90°)` → `(57, 52, 90°)` → `(57, 57, 90°)`.
-The pickup now stops three inches back from the original garden pose to account
-for stored nectar depth (`GARDEN_PICKUP_STANDOFF_INCHES = 3`).
+to `(44, 45, 90°)` → `(44, 52, 90°)` → `(57, 52, 90°)` → `(57, 60, 90°)`.
+Garden pickup advances three inches to Y=60 (`GARDEN_PICKUP_STANDOFF_INCHES = 0`).
+Intake runs for at most two seconds across final creep and hold, then auto
+continues from the actual pose; no four-pollen pickup count is guaranteed.
 The initial strafe is 28 inches left relative to the robot at heading −90°.
 The return also separates strafing and the half turn.
 

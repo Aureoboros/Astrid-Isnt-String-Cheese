@@ -18,7 +18,7 @@ Coordinates are field-center inches and describe the **robot center**. Heading
 
 | Target | Red: X, Y, heading | Blue: X, Y, heading |
 | --- | --- | --- |
-| Garden pickup | −57, −57, −90° | 57, 57, 90° |
+| Garden pickup | −57, −60, −90° | 57, 57, 90° |
 | Flower 1 pickup | −52.93, −24, 180° | 52.93, 24, 0° |
 | Flower 2 pickup | −24, 52.93, 90° | 24, −52.93, −90° |
 | Park | −61, 48, 180° | 61, −48, 0° |
@@ -59,7 +59,7 @@ supplied TU06 edition; it does not establish whether a newer Team Update exists.
 | --- | --- | --- |
 | Field and audience | §9.2 p.64; Figures 9-4/9-5 p.67; §9.5 p.68 | Nominal 144 × 144 in, 24-in tiles, audience at row 1; red on the left. Our field-center origin, +X right and +Y away from the audience agree with this orientation. The numeric origin and heading convention are team choices. |
 | Hive placement | Figure 9-2 p.65; §9.6 p.69; Figure 9-17 p.77 | **Previous drawing was wrong:** hives are side by side in X, not one above the other in Y. Red occupies the central C3/C4 area; blue D3/D4. Each hive has two cells along Y. The PNG is corrected. |
-| Garden | Figures 9-2/9-3 pp.65–66; §10.3.1 p.83 | Red garden is at A1 / audience-left corner; blue at F6 / far-right corner. Current pickup targets (−57,−57,−90°) and (57,57,90°) approach the corresponding garden. Official garden strip is approximately 23 × 2 in; robot-center stand-off/reach is team-tuned. |
+| Garden | Figures 9-2/9-3 pp.65–66; §10.3.1 p.83 | Red garden is at A1 / audience-left corner; blue at F6 / far-right corner. Current pickup targets (−57,−60,−90°) and (57,60,90°) approach the corresponding garden. Official garden strip is approximately 23 × 2 in; robot-center stand-off/reach is team-tuned. |
 | Flower 1 | Figures 9-2/9-5 pp.65/67 | Red route approaches the left-wall flower at nominal seam Y=−24; blue approaches the right-wall flower at Y=24. Current targets (−52.93,−24,180°) and (52.93,24,0°) line up with those nominal wall anchors. |
 | Flower 2 | Figures 9-2/9-5 pp.65/67 | Red route approaches the far-wall flower at nominal seam X=−24; blue the audience-wall flower at X=24. Current targets (−24,52.93,90°) and (24,−52.93,−90°) line up with those nominal wall anchors. |
 | Parking | Figures 9-2/9-3 pp.65–66; §10.5.4 p.90 | Red loading zone lies in A5; blue in F2. Approximately 11 in deep into the field and 23 in along the wall. Park (−61,48,180°) / (61,−48,0°) is the nominal inner corner, based on 24-in seams and 11-in depth. PARK requires part of the robot within the zone, not its center at a particular coordinate. |
