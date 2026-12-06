@@ -29,6 +29,11 @@ Drive power is 70%, with the existing garden approach, corridor, arrival toleran
 and autonomous-to-teleop pose handoff. Existing four-batch/backup autos retain their
 two-second feed setting.
 
+Parking is the terminal destination; there is no move-out leg after it. The shared
+autonomous cleanup explicitly zeros all drive powers and restores BRAKE after
+Pedro's `breakFollowing()` sets FLOAT, including repeated final cleanup. This
+reduces coasting after arrival without actively driving back to a holding point.
+
 Quick edits: `opmodes/OneTipRedAuto.java` / `OneTipBlueAuto.java` register the names;
 `OneTipAutoBase.java` supplies shared live settings; `navigation/OneTipAutoRoute.java`
 sets the sequence and `SHOOT_FEED_SECONDS = 5`. Geometry is shared with

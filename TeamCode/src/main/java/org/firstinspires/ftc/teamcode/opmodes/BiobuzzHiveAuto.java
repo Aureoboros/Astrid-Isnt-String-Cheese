@@ -19,6 +19,7 @@ import org.firstinspires.ftc.teamcode.config.PreloadedHiveAutoConfig;
 import org.firstinspires.ftc.teamcode.config.CameraPanConfig;
 import org.firstinspires.ftc.teamcode.control.GateFeedProgress;
 import org.firstinspires.ftc.teamcode.control.AutoStageRecovery;
+import org.firstinspires.ftc.teamcode.control.AutonomousDriveStop;
 import org.firstinspires.ftc.teamcode.control.AutoStepProgress;
 import org.firstinspires.ftc.teamcode.control.OdometryMotionWatchdog;
 import org.firstinspires.ftc.teamcode.control.GateJamRecoveryController;
@@ -305,7 +306,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
               : "At nominal loading-zone park pose; vision-confirmed transitions: " + confirmedTips;
         }
       }
-      follower.breakFollowing();
+      AutonomousDriveStop.stop(follower::breakFollowing, driveMotors);
       show();
     } finally {
       try {
@@ -313,7 +314,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
       } finally {
         try {
           if (follower != null) {
-            follower.breakFollowing();
+            AutonomousDriveStop.stop(follower::breakFollowing, driveMotors);
             if (routeStarted && pinpoint != null
                 && pinpoint.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY) {
               AutoPoseHandoff.save(waypoint(follower.getPose()), alliance);
