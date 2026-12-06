@@ -120,7 +120,7 @@ footprint/frame clearance and full primary/backup simulations; they cannot
 validate camera calibration, successful pickup or feeding on the real robot.
 
 
-For primary and backup autos, flowerServo starts at 0.83, deploys to 0.90 before
+For primary and backup autos, flowerServo starts at 0.83, deploys to 0.92 before
 each flower approach, and retracts to 0.83 afterward. The 5.5-in extension is
 included once in the shown robot-center targets; garden approaches, pickups and retreats use X=±57, three inches farther from the alliance-side wall.
 

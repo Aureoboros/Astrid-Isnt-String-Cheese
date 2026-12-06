@@ -10,7 +10,7 @@ not update the active hardware configuration.
 
 Select **Test: Flower Servo Quick**. At Play it enables `flowerServo` and commands
 **0.83** immediately. D-pad **left decreases** and **right increases** by **0.005
-per press**, clamped to **0.83–0.92**. Holding does not repeat: release and press
+per press**, clamped to **0.83–0.93**. Holding does not repeat: release and press
 again for another step. Either gamepad works. Opposing inputs cancel.
 Telemetry reports the position command. INIT and STOP disable this servo port's PWM.
 
@@ -32,7 +32,7 @@ Initial settings in
 | --- | --- |
 | Minimum | 0.83 |
 | Center | 0.875 |
-| Maximum | 0.92 |
+| Maximum | 0.93 |
 | Start | 0.83 |
 
 These are normalized servo commands, not angles or measured feedback. The initial
@@ -82,7 +82,7 @@ The flower servo settings are independent of the turret's `CameraPanConfig`.
 
 Primary Red/Blue four-batch autos and `AutoBBackup` / `AutoRBackup` use
 `FlowerServoSubsystem` on the same Control Hub servo port 1. INIT disables PWM;
-**Play commands 0.83**. Before a flower approach, it commands **0.90** and stays
+**Play commands 0.83**. Before a flower approach, it commands **0.92** and stays
 there through the approach, final intake creep and pickup dwell. Completion or
 a failed pickup with healthy active driving restores **0.83** before the next
 stage. Garden pickup, shooting and parking keep the arm stowed. STOP or a drive
@@ -98,7 +98,7 @@ robot-center targets **5.5 inches back** along their approach headings:
 | Flower 2 | (−24, 52.93, 90°) | (24, −52.93, −90°) |
 
 This assumes the requested additional 5.5-inch forward extension at position
-0.90. It is added once to the existing footprint/depth/clearance calculation;
+0.92. It is added once to the existing footprint/depth/clearance calculation;
 there is no second correction applied by the runtime. Both final creeps remain
 8 inches. Telemetry reports flower servo PWM and commanded position.
 
