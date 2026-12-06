@@ -42,6 +42,7 @@ public class TeleTourney extends LinearOpMode {
   private Alliance handoffAlliance;
   protected double getDrivePowerLimit() { return RobotConfig.TeleTourney.MAX_DRIVE_POWER; }
   protected TeleTourneyMechanismControls createMechanismControls() { return new TeleTourneyMechanismControls(); }
+  protected boolean gateHoldsWhenIdle() { return true; }
   protected Pose awaitStartingPose() {
     Pose start = selectDefaultStartingPose();
     while (opModeInInit()) {
@@ -111,7 +112,7 @@ public class TeleTourney extends LinearOpMode {
       shooter = new SingleShooterSubsystem(hardwareMap);
       shooter.setState(false, mechanisms.isShooterReversed(), mechanisms.getShooterRpm());
       intake = new IntakeSubsystem(hardwareMap, true);
-      gateMotor = new GateMotorSubsystem(hardwareMap);
+      gateMotor = new GateMotorSubsystem(hardwareMap, gateHoldsWhenIdle());
       flowerServo = new FlowerServoSubsystem(hardwareMap);
       PowerTelemetry power = new PowerTelemetry(hardwareMap);
       telemetry.setMsTransmissionInterval(50);
@@ -122,7 +123,7 @@ public class TeleTourney extends LinearOpMode {
       telemetry.addLine("Y: intake START/HOLD (preserves selected direction)");
       telemetry.addLine("Intake HOLD requires its encoder | B: reverse intake | A: absolute LL pose reset");
       telemetry.addLine("Back: Shoot1 ON/OFF (starts ON at Play) | D-pad up/down: +/-50 RPM");
-      telemetry.addData("X: gateMotor START/HOLD", "%s | Either gamepad",
+      telemetry.addData("X: gateMotor START/" + (gateMotor.holdsWhenIdle() ? "HOLD" : "STOP"), "%s | Either gamepad",
           mechanisms.isGateReversed() ? "REVERSE" : "FORWARD");
       telemetry.addLine("D-pad left/right: turret pan left/right | Release: automatic tag tracking");
       telemetry.addLine("Flower servo: holds 0.83 throughout teleop after Play");
@@ -384,9 +385,11 @@ boolean bumperNavActive = bumperNavigation.isActive();
             telemetry.addData("Intake hold target / error", "%d / %d ticks",
                 intake.getHoldPositionTicks(), intake.getHoldErrorTicks());
           }
-          telemetry.addData("Gate requested", "%s / %s", mechanisms.isGateEnabled() ? "RUN" : "HOLD",
+          String gateIdleLabel = gateMotor.holdsWhenIdle() ? "HOLD" : "STOP";
+          telemetry.addData("Gate requested", "%s / %s", mechanisms.isGateEnabled() ? "RUN" : gateIdleLabel,
               mechanisms.isGateReversed() ? "REVERSE" : "FORWARD");
-          telemetry.addData("Gate mode", gateMotor.isHolding() ? "HOLD POSITION" : "VELOCITY / RECOVERY");
+          telemetry.addData("Gate mode", gateMotor.isHolding() ? "HOLD POSITION"
+              : (!gateMotor.holdsWhenIdle() && !gateMotor.isActive() ? "STOP" : "VELOCITY / RECOVERY"));
           telemetry.addData("Gate hub mode", gateMotor.getRunMode());
           if (gateMotor.isHolding()) {
             telemetry.addData("Gate hold target / error", "%d / %d ticks",
@@ -399,9 +402,10 @@ boolean bumperNavActive = bumperNavigation.isActive();
           telemetry.addData("Gate applied RPM", "%.0f", gateMotor.getOutputRpm());
           telemetry.addData("Gate recovery / retries", "%s / %d", gateMotor.getRecoveryState(), gateMotor.getRecoveryAttempts());
           if (gateMotor.getRecoveryState() == GateJamRecoveryController.State.FAULT) {
-            telemetry.addLine("Gate jam fault: clear obstruction, then X HOLD and X START to retry");
+            telemetry.addLine("Gate jam fault: clear obstruction, then X " + gateIdleLabel + " and X START to retry");
           }
-          telemetry.addLine("Y: intake START/HOLD | X: gate START/HOLD | B: intake reverse | Back: shooter ON/OFF");
+          telemetry.addLine("Y: intake START/HOLD | X: gate START/" + gateIdleLabel
+              + " | B: intake reverse | Back: shooter ON/OFF");
           telemetry.addData("A: absolute pose reset", poseReset.getStatus());
           if (lastAbsoluteReset != null) {
             telemetry.addData("Last applied A pose", "X %.2f Y %.2f in; heading %.1f deg; %.1f s ago",

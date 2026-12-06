@@ -11,13 +11,15 @@ import org.firstinspires.ftc.teamcode.control.GateJamRecoveryController;
 /**
  * Isolated gate test with closed-loop encoder velocity: RPM targets are converted to encoder
  * ticks/s using the motor's counts per output revolution, and actual RPM is measured the same way.
- * Inactive feeding holds its last encoder position; stop() removes motor power.
+ * Inactive feeding holds its last encoder position by default; an optional STOP policy
+ * removes motor power instead. stop() always removes motor power.
  * Requires the gate motor's encoder cable to be connected.
  */
 public final class GateMotorSubsystem {
   private final DcMotorEx motor;
   private final double maxRpm;
   private final double ticksPerRevolution;
+  private final boolean holdWhenIdle;
   private double targetRpm;
   private boolean active, reversed;
   private boolean holding;
@@ -25,12 +27,21 @@ public final class GateMotorSubsystem {
   private final GateJamRecoveryController jam;
 
   public GateMotorSubsystem(HardwareMap hardwareMap) {
+    this(hardwareMap, true);
+  }
+
+  public GateMotorSubsystem(HardwareMap hardwareMap, boolean holdWhenIdle) {
     this(hardwareMap.get(DcMotorEx.class, RobotConfig.Hardware.GATE_MOTOR),
         RobotConfig.GateMotor.MAX_RPM, RobotConfig.GateMotor.TICKS_PER_REVOLUTION,
-        RobotConfig.GateMotor.TEST_INITIAL_RPM);
+        RobotConfig.GateMotor.TEST_INITIAL_RPM, holdWhenIdle);
   }
 
   GateMotorSubsystem(DcMotorEx motor, double maxRpm, double ticksPerRevolution, double initialRpm) {
+    this(motor, maxRpm, ticksPerRevolution, initialRpm, true);
+  }
+
+  GateMotorSubsystem(DcMotorEx motor, double maxRpm, double ticksPerRevolution,
+      double initialRpm, boolean holdWhenIdle) {
     if (!Double.isFinite(maxRpm) || maxRpm <= 0) {
       throw new IllegalArgumentException("Gate rated RPM must be finite and positive");
     }
@@ -48,6 +59,7 @@ public final class GateMotorSubsystem {
     this.motor = motor;
     this.maxRpm = maxRpm;
     this.ticksPerRevolution = ticksPerRevolution;
+    this.holdWhenIdle = holdWhenIdle;
     this.targetRpm = clampRpm(initialRpm);
     jam = new GateJamRecoveryController(ticksPerRevolution,
         RobotConfig.GateMotor.JAM_STARTUP_GRACE_SECONDS,
@@ -79,7 +91,7 @@ public final class GateMotorSubsystem {
     setState(active, reversed, targetRpm);
   }
 
-  /** Feeding uses encoder velocity; inactive/zero-RPM feeding holds the captured position. */
+  /** Feeding uses encoder velocity; inactive/zero-RPM feeding uses the selected HOLD/STOP policy. */
   public void setState(boolean active, boolean reversed, double requestedRpm) {
     setState(active, reversed, requestedRpm, System.nanoTime() / 1e9);
   }
@@ -94,6 +106,10 @@ public final class GateMotorSubsystem {
     this.reversed = reversed;
     double command = getCommandedRpm();
     if (command == 0) {
+      if (!holdWhenIdle) {
+        stop();
+        return;
+      }
       jam.stop(); // HOLD cancels recovery and clears the retry latch as OFF did previously.
       if (!holding) {
         // Cut feeding power before capturing the lock point and changing control mode.
@@ -121,6 +137,7 @@ public final class GateMotorSubsystem {
 
   public boolean isActive() { return active; }
   public boolean isHolding() { return holding; }
+  public boolean holdsWhenIdle() { return holdWhenIdle; }
   public int getHoldPositionTicks() { return holdPositionTicks; }
   public long getHoldErrorTicks() { return (long) holdPositionTicks - motor.getCurrentPosition(); }
   public boolean isReversed() { return reversed; }

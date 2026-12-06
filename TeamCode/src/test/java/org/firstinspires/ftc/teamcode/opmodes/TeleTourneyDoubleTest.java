@@ -20,16 +20,16 @@ public final class TeleTourneyDoubleTest {
       auto.gamepad2.dpad_left = true; auto.updateInitControls();
       auto.gamepad1.dpad_left = true; auto.updateInitControls();
       auto.gamepad2.dpad_left = false; auto.updateInitControls();
-      assertEquals(110, auto.createMechanismControls().getGateRpm(), 0);
-      assertEquals(110, active.getGateRpm(), 0);
+      assertEquals(70, auto.createMechanismControls().getGateRpm(), 0);
+      assertEquals(70, active.getGateRpm(), 0);
       assertEquals(80, new TeleTourney().createMechanismControls().getGateRpm(), 0);
       assertEquals(Alliance.BLUE, auto.getNavigationAlliance());
       auto.gamepad1.dpad_left = false; auto.updateInitControls();
       auto.gamepad1.dpad_right = true; auto.updateInitControls();
-      assertEquals(120, auto.createMechanismControls().getGateRpm(), 0);
+      assertEquals(80, auto.createMechanismControls().getGateRpm(), 0);
       auto.gamepad1.dpad_right = false; auto.updateInitControls();
       auto.gamepad2.dpad_right = true; auto.updateInitControls();
-      assertEquals(130, auto.createMechanismControls().getGateRpm(), 0);
+      assertEquals(90, auto.createMechanismControls().getGateRpm(), 0);
       auto.gamepad1.left_bumper = true; auto.updateInitControls();
       assertEquals(Alliance.RED, auto.getNavigationAlliance());
       auto.freezeGateRpm(); // Play freezes the same controls created before INIT.
@@ -37,23 +37,26 @@ public final class TeleTourneyDoubleTest {
       auto.gamepad1.dpad_left = auto.gamepad1.x = true;
       active.update(auto.gamepad1, auto.gamepad2);
       assertTrue(active.isTurretLeftRequested()); assertTrue(active.isGateEnabled());
-      assertEquals(130, active.getGateRpm(), 0);
+      assertEquals(90, active.getGateRpm(), 0);
       auto.gamepad1.dpad_left = false; auto.gamepad2.dpad_right = true;
       active.update(auto.gamepad1, auto.gamepad2);
       assertTrue(active.isTurretRightRequested());
-      assertEquals(130, active.getGateRpm(), 0);
+      assertEquals(90, active.getGateRpm(), 0);
     } finally { AutoPoseHandoff.clear(); }
   }
 
-  @Test public void adjustableModeUses120RpmAndRetainsDriveAndControls() {
+  @Test public void adjustableModeUses80RpmStopPolicyAndRetainsDriveAndControls() {
     TeleTourney normal = new TeleTourney();
     TeleTourneyDouble doubled = new TeleTourneyDouble();
     assertEquals("TeleTourneyDouble", TeleTourneyDouble.class.getAnnotation(TeleOp.class).name());
+    assertTrue(normal.gateHoldsWhenIdle());
+    assertTrue(new TeleOpTourney().gateHoldsWhenIdle());
+    assertFalse(doubled.gateHoldsWhenIdle());
     assertEquals(normal.getDrivePowerLimit(), doubled.getDrivePowerLimit(), 0);
     TeleTourneyMechanismControls standard = normal.createMechanismControls();
     TeleTourneyMechanismControls fast = doubled.createMechanismControls();
     assertEquals(80, standard.getGateRpm(), 0);
-    assertEquals(120, fast.getGateRpm(), 0);
+    assertEquals(80, fast.getGateRpm(), 0);
     assertEquals(standard.isShooterEnabled(), fast.isShooterEnabled());
     assertEquals(standard.isGateEnabled(), fast.isGateEnabled());
     assertEquals(standard.isIntakeEnabled(), fast.isIntakeEnabled());
@@ -73,7 +76,7 @@ public final class TeleTourneyDoubleTest {
       assertEquals(standard.isOdometryResetRequested(), fast.isOdometryResetRequested());
       assertEquals(standard.isTurretRightRequested(), fast.isTurretRightRequested());
       assertEquals(standard.getTurretPresetRequested(), fast.getTurretPresetRequested(), 0);
-      assertEquals(120, fast.getGateRpm(), 0);
+      assertEquals(80, fast.getGateRpm(), 0);
     }
   }
 }

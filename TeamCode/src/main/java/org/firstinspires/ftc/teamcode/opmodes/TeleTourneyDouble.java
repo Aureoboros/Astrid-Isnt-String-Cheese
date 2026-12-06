@@ -7,13 +7,15 @@ import org.firstinspires.ftc.teamcode.control.TeleTourneyMechanismControls;
 import org.firstinspires.ftc.teamcode.control.GateRpmSelection;
 import org.firstinspires.ftc.teamcode.localization.FieldHeading;
 
-/** TeleTourney with a 120-RPM gate default, adjustable in INIT and frozen at Play. */
+/** TeleTourney with an 80-RPM START/STOP gate, adjustable in INIT and frozen at Play. */
 @TeleOp(name = "TeleTourneyDouble", group = "Competition")
 public final class TeleTourneyDouble extends TeleTourney {
-  private static final double INITIAL_GATE_RPM = 120;
+  private static final double INITIAL_GATE_RPM = 80;
   private final GateRpmSelection gateSelection = new GateRpmSelection(
       INITIAL_GATE_RPM, 10, RobotConfig.GateMotor.MAX_RPM);
   private double gateRpmAtPlay = Double.NaN;
+
+  @Override protected boolean gateHoldsWhenIdle() { return false; }
 
   @Override protected Pose awaitStartingPose() {
     Pose start = selectDefaultStartingPose();
@@ -48,7 +50,7 @@ public final class TeleTourneyDouble extends TeleTourney {
   private void addInitControlsTelemetry() {
     telemetry.addData("Gate selected RPM", "%.0f (frozen at Play)", gateSelection.getRpm());
     telemetry.addLine("INIT: D-pad left/right −/+10 RPM per press; left/right bumper RED/BLUE");
-    telemetry.addLine("After Play: D-pad left/right pans turret; X gate START/HOLD at selected RPM");
+    telemetry.addLine("After Play: D-pad left/right pans turret; X gate START/STOP at selected RPM");
   }
 
   protected void freezeGateRpm() { gateRpmAtPlay = gateSelection.getRpm(); }

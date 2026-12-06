@@ -101,6 +101,46 @@ public final class GateMotorSubsystemTest {
     assertEquals(0, gate.getOutputRpm(), 0);
   }
 
+  @Test public void stopPolicyCutsPowerWithoutPositionHoldAndRestartsAtSelectedReverseRpm() {
+    GateMotorSubsystem gate = new GateMotorSubsystem(motor(), 435, 384.5, 80, false);
+    assertFalse(gate.holdsWhenIdle());
+    gate.setState(false, true, 80, 0);
+    gate.setState(true, true, 80, .1);
+    assertEquals(-80 * 384.5 / 60, velocities.get(velocities.size() - 1), 1e-9);
+    position = 123;
+    commands.clear();
+    gate.setState(false, true, 80, .2);
+    assertEquals(Arrays.asList("power:0.0", "velocity:0.0"), commands);
+    position = 117;
+    gate.setState(false, true, 80, .3);
+    assertFalse(gate.isActive()); assertFalse(gate.isHolding());
+    assertEquals(0, power, 0); assertEquals(0, targetWrites);
+    assertEquals(DcMotor.RunMode.RUN_USING_ENCODER, mode);
+    assertEquals(DcMotor.ZeroPowerBehavior.BRAKE, zeroPower);
+    assertEquals(0, gate.getOutputRpm(), 0);
+    assertEquals(80, gate.getTargetRpm(), 0);
+    gate.setState(true, true, 80, .4);
+    assertTrue(gate.isActive()); assertFalse(gate.isHolding());
+    assertEquals(-80, gate.getOutputRpm(), 0);
+  }
+
+  @Test public void stopPolicyCancelsRecoveryAndRetainsJamDetectionAfterRestart() {
+    GateMotorSubsystem gate = new GateMotorSubsystem(motor(), 435, 384.5, 80, false);
+    gate.setState(true, true, 80, 0);
+    gate.setState(true, true, 80, .91);
+    gate.setState(true, true, 80, 1.02);
+    assertEquals(GateJamRecoveryController.State.REVERSING, gate.getRecoveryState());
+    gate.setState(false, true, 80, 1.03);
+    assertEquals(GateJamRecoveryController.State.OFF, gate.getRecoveryState());
+    assertEquals(0, gate.getRecoveryAttempts());
+    assertEquals(0, power, 0); assertFalse(gate.isHolding());
+    gate.setState(true, true, 80, 1.1);
+    gate.setState(true, true, 80, 2.02);
+    assertEquals(GateJamRecoveryController.State.STOPPING, gate.getRecoveryState());
+    assertEquals(1, gate.getRecoveryAttempts());
+    assertEquals(0, targetWrites);
+  }
+
   @Test public void runToHoldCutsFeedPowerBeforeLockingPositionAndNeverRestartsOnHeldState() {
     GateMotorSubsystem gate = new GateMotorSubsystem(motor(), 435, 384.5, 60);
     gate.setState(true, false, 60, 0);

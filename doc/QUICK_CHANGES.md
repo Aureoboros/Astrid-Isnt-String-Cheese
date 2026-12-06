@@ -3,6 +3,11 @@
 Java file links below open the current sources. Settings apply only to the OpModes
 that use them; controller buttons are not one universal map.
 
+Voltage/current diagnostics: `telemetry/PowerTelemetry.java` samples hub voltage,
+hub current and individual motor amps every 0.5 seconds in tournament teleops
+and the shared autos. It retains the minimum voltage and nearby load/state.
+See [power diagnostics](POWER_DIAGNOSTICS.md) for isolating battery sag and loads.
+
 Park tests: **ParkB** starts at Blue park (61,−48,180°), drives forward 24 inches and
 returns; **ParkR** mirrors it from (−61,48,0°). `ParkReturnAutoRoute.java` sets
 the distance; `ParkReturnAutoBase.java` sets the one-inch arrival tolerance.
@@ -198,7 +203,7 @@ selects Red/Blue; Play confirms placement. Parking coordinates come from
 ## TeleTourneyDouble
 
 Driver Station **TeleTourneyDouble** inherits TeleTourney's full implementation.
-Gate speed defaults to **120 RPM reverse** (`TeleTourneyDouble.INITIAL_GATE_RPM`)
+Gate speed defaults to **80 RPM reverse** (`TeleTourneyDouble.INITIAL_GATE_RPM`)
 and is adjustable before Play. During INIT, D-pad left/right
 decreases/increases gate RPM by **10 per press**, from either gamepad; holding
 a button does not repeat, and opposing directions cancel. Selection is bounded
@@ -207,17 +212,19 @@ from 0 to the motor rating of 435 RPM and shown in INIT telemetry.
 In this mode, **INIT left/right bumper selects Red/Blue** because D-pad is
 used for gate tuning. A saved autonomous pose still supplies its alliance.
 At Play, gate speed freezes at the selected value. D-pad left/right resumes
-turret panning and bumpers resume shooting-position navigation. X still toggles
-gate START/HOLD at the selected speed. Drive stays at 70%, shooter
+turret panning and bumpers resume shooting-position navigation. X toggles
+gate START/STOP at the selected speed. STOP removes motor power without holding
+the encoder position; passive BRAKE remains enabled. Drive stays at 70%, shooter
 starts at 3200 RPM reverse, and flowerServo holds 0.83. Controls, bumper
-navigation, Limelight tracking, telemetry, gate hold and jam recovery remain
-shared. TeleTourney, TeleOpTourney and auto keep the shared 80-RPM gate default.
+navigation, Limelight tracking, telemetry and jam recovery remain
+shared. TeleTourney, TeleOpTourney and auto keep the shared 80-RPM gate default and START/HOLD behavior.
 
 `opmodes/TeleTourneyDouble.java` supplies its INIT controls and telemetry, then
 freezes the chosen RPM at Play. `GateRpmSelection.java` handles press edges and
 bounds. The mode overrides `awaitStartingPose()` and `getGateRpm()` in its own
 controls, so the controls created before INIT receive the selected speed.
-`TeleTourney.java` retains its original implementation. Live gate
+`TeleTourney.java` defaults to HOLD; only Double overrides `gateHoldsWhenIdle()`
+to select STOP. Live gate
 target/actual telemetry shows the selected speed. Default TeleTourney and
 TeleOpTourney INIT mappings remain unchanged.
 
