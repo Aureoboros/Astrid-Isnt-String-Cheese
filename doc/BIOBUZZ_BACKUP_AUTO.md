@@ -93,6 +93,6 @@ backup batches. Pickups and parking keep Shoot1 off. Movement, gate recovery
 and telemetry updates remain nonblocking during spin-up.
 
 
-Flower 1 approach uses `flowerServo` **0.91** and a **5.5-in shorter approach**;
+Flower 1 approach uses `flowerServo` **0.90** and a **5.5-in shorter approach**;
 Play and post-pickup commands are **0.83**. Garden remains stowed. Shared flower
 pickup geometry and servo deployment match the primary autos.

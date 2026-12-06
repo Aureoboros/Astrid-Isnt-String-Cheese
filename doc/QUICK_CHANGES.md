@@ -151,7 +151,7 @@ source-frame maps clockwise 90°; never feed its output back into it. See
 ## Flower arm in autonomous
 
 `FlowerServoConfig.java`: min/max **0.83/0.92**, start/stow **0.83**,
-`AUTO_PICKUP_POSITION=0.91`, `DEPLOYED_EXTENSION_INCHES=5.5`. These values are
+`AUTO_PICKUP_POSITION=0.90`, `DEPLOYED_EXTENSION_INCHES=5.5`. These values are
 shared with the flower tests. `FlowerServoSubsystem.java` commands deployment;
 `BiobuzzHiveAuto.java` deploys before flower approaches and retracts in stage
 cleanup. Both primary and backup Red/Blue modes inherit it. `HiveAutoRoute`

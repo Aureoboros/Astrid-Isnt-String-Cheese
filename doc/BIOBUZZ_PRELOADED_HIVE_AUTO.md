@@ -253,7 +253,7 @@ and telemetry updates remain nonblocking during spin-up.
 ## Flower servo deployment
 
 At Play, `flowerServo` on Control Hub servo port 1 moves to **0.83**. Before
-each flower approach it moves to **0.91** and remains deployed throughout the
+each flower approach it moves to **0.90** and remains deployed throughout the
 pickup. Stage cleanup retracts it to **0.83** before continuing. Garden pickup
 keeps it stowed. STOP/fault disables PWM; dry run commands no servo. The shared
 5.5-in extension correction shifts both flower targets back once. See
