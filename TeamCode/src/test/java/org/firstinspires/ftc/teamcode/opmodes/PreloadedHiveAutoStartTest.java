@@ -44,6 +44,8 @@ public final class PreloadedHiveAutoStartTest {
       assertTrue(auto.mechanismsEnabled());
       assertTrue(auto.usesGateFeeder());
       assertTrue(auto.usesSingleShooter());
+      assertTrue(auto.skipStalledSteps());
+      assertEquals(0.70, auto.pickupDrivePower(), 0);
       assertTrue(auto.canRunRoute());
     }
     assertFalse(new BiobuzzHiveAuto().mechanismsEnabled());

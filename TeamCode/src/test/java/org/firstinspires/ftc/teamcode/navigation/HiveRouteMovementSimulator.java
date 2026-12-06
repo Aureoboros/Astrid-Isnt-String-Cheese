@@ -8,6 +8,7 @@ import org.firstinspires.ftc.teamcode.config.PreloadedHiveAutoConfig;
 import org.firstinspires.ftc.teamcode.control.HiveShotController;
 import org.firstinspires.ftc.teamcode.control.PollenBatchInventory;
 import org.firstinspires.ftc.teamcode.control.GardenPickupWindow;
+import org.firstinspires.ftc.teamcode.control.AutoStepProgress;
 import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
 import org.firstinspires.ftc.teamcode.navigation.HiveAutoRoute.Stage;
 
@@ -41,6 +42,12 @@ final class HiveRouteMovementSimulator {
   double time, distance;
   double stopAtSeconds = Double.POSITIVE_INFINITY; // Synthetic DS STOP, not an OpMode timeout.
   int completedStages, confirmedTips;
+  int attemptedStages, skippedStages;
+  boolean inventoryUnknown, skipStalledSteps;
+  final java.util.Set<Stage> stalledMovementStages = java.util.EnumSet.noneOf(Stage.class);
+  final java.util.Set<Stage> stalledShotStages = java.util.EnumSet.noneOf(Stage.class);
+  private Stage activeStage;
+  private boolean previousStepFailed;
   boolean parked, movementFault, reserveReached;
   String outcome = "INIT";
 
@@ -66,54 +73,77 @@ final class HiveRouteMovementSimulator {
     this.dryRun = dryRun;
     this.budgetSeconds = budgetSeconds;
     this.legTimeoutSeconds = legTimeoutSeconds;
+    skipStalledSteps = route instanceof PreloadedHiveAutoRoute && Double.isInfinite(budgetSeconds);
     current = field.startPose(route.start());
     samples.add(current);
   }
 
   HiveRouteMovementSimulator run() {
     for (Stage stage : route.stages()) {
+      activeStage = stage;
       if (time >= scoringDeadline()) { reserveReached = true; break; }
+      attemptedStages++;
       double stageStarted = time;
       boolean arrived = true;
+      if (skipStalledSteps && previousStepFailed) {
+        for (Waypoint p : route.recoverToApproach(current, stage)) {
+          if (!move(p, HiveAutoConfig.MAX_DRIVE_POWER, false)) { arrived = false; break; }
+        }
+      }
+      if (!arrived) { if (skipFailedStage(stage)) { continue; } break; }
       for (Waypoint p : route.approach(stage)) {
         if (!move(p, HiveAutoConfig.MAX_DRIVE_POWER, false)) { arrived = false; break; }
       }
-      if (!arrived) { break; }
+      if (!arrived) { if (skipFailedStage(stage)) { continue; } break; }
       if (stage == Stage.PRELOAD_SHOT && !dryRun && HiveAutoConfig.RELOCALIZE_AT_HIVE) {
         // Default tag map is unmeasured: the fix is skipped; executor still re-holds this pose.
         if (!move(current, HiveAutoConfig.MAX_DRIVE_POWER, false)) { break; }
       }
       double approachEnded = time, creepEnded = time;
       if (stage.isPickup()) {
-        if (!inventory.canPickup()) { throw new AssertionError("Pickup with nonempty inventory"); }
+        if (!inventoryUnknown && !inventory.canPickup()) { throw new AssertionError("Pickup with nonempty inventory"); }
         GardenPickupWindow garden = stage == Stage.GARDEN_PICKUP
             && (route instanceof PreloadedHiveAutoRoute || route instanceof BackupHiveAutoRoute)
             ? new GardenPickupWindow(time, PreloadedHiveAutoConfig.GARDEN_PICKUP_MAX_SECONDS) : null;
-        boolean reached = move(route.pickupTarget(stage), HiveAutoConfig.PICKUP_DRIVE_POWER, false, garden);
-        if (!reached && (garden == null || !garden.expired(time) || movementFault || reserveReached)) { break; }
+        double pickupPower = route instanceof PreloadedHiveAutoRoute || route instanceof BackupHiveAutoRoute
+            ? HiveAutoConfig.MAX_DRIVE_POWER : HiveAutoConfig.PICKUP_DRIVE_POWER;
+        boolean reached = move(route.pickupTarget(stage), pickupPower, false, garden);
+        if (!reached && (garden == null || !garden.expired(time) || movementFault || reserveReached)) {
+          if (skipFailedStage(stage)) { continue; } break;
+        }
         creepEnded = time;
         if (garden != null) {
           if (!dwell(garden.remaining(time))) { inventory.invalidate(); break; }
         } else if (!dryRun && !dwell(HiveAutoConfig.PICKUP_HOLD_SECONDS)) { inventory.invalidate(); break; }
         // Synthetic inventory assumes four available; real timed garden pickup reports count UNKNOWN.
-        inventory.recordPickup();
+        if (!inventoryUnknown) { inventory.recordPickup(); }
       } else if (dryRun) {
-        inventory.recordFed(4);
+        if (!inventoryUnknown) { inventory.recordFed(4); }
       } else if (!shoot(stage)) {
+        if (skipFailedStage(stage)) { continue; }
         inventory.invalidate(); break;
       }
       completedStages++;
+      previousStepFailed = false;
       stageTimings.add(new StageTiming(stage, stageStarted, approachEnded, creepEnded, time));
       events.add(String.format(java.util.Locale.US, "%.2fs %s", time, stage));
     }
     if (!movementFault && time < budgetSeconds) {
       parked = true;
       for (Waypoint p : route.parkFrom(current)) {
-        if (!move(p, HiveAutoConfig.MAX_DRIVE_POWER, true)) { parked = false; break; }
+        parked = move(p, HiveAutoConfig.MAX_DRIVE_POWER, true);
+        if (!parked && (!skipStalledSteps || movementFault)) { break; }
       }
     }
     if (parked) { outcome = reserveReached ? "PARKED_AFTER_SCORING_CUTOFF" : "FULL_ROUTE_PARKED"; }
     return this;
+  }
+
+  private boolean skipFailedStage(Stage stage) {
+    if (!skipStalledSteps || movementFault || reserveReached) { return false; }
+    inventoryUnknown = true; previousStepFailed = true; skippedStages++;
+    events.add(String.format(java.util.Locale.US, "%.2fs SKIPPED %s", time, stage));
+    return true;
   }
 
   private boolean move(Waypoint to, double power, boolean parking) {
@@ -126,8 +156,11 @@ final class HiveRouteMovementSimulator {
     double angle = ((to.getHeadingDegrees() - from.getHeadingDegrees() + 540) % 360) - 180;
     double travel = length == 0 ? 0 : fullPowerInchesPerSecond == 0
         ? Double.POSITIVE_INFINITY : length / (fullPowerInchesPerSecond * power);
-    double duration = Math.max(travel, Math.abs(angle) / (fullPowerDegreesPerSecond * power));
+    double duration = !parking && stalledMovementStages.contains(activeStage) ? Double.POSITIVE_INFINITY
+        : Math.max(travel, Math.abs(angle) / (fullPowerDegreesPerSecond * power));
     double started = time, atPoseSince = -1;
+    AutoStepProgress progressGuard = skipStalledSteps
+        ? new AutoStepProgress(time, PreloadedHiveAutoConfig.STEP_STUCK_SECONDS) : null;
     while (true) {
       double before = Math.hypot(current.getX() - from.getX(), current.getY() - from.getY());
       time += DT;
@@ -145,13 +178,19 @@ final class HiveRouteMovementSimulator {
       }
       if (!parking && time >= scoringDeadline()) { reserveReached = true; return false; }
       if (garden != null && garden.expired(time)) { return false; }
+      if (progressGuard != null) {
+        double error = Math.hypot(to.getX()-current.getX(), to.getY()-current.getY());
+        double headingError = Math.abs(((to.getHeadingDegrees()-current.getHeadingDegrees()+540)%360)-180);
+        progressGuard.movement(time, error, headingError);
+        if (progressGuard.expired(time)) { return false; }
+      }
       // Conservative: settle at the exact endpoint, instead of accepting 1.5in/5deg early.
       if (progress == 1) {
         if (atPoseSince < 0) { atPoseSince = time; }
         else if (time - atPoseSince >= 0.1) { return true; }
       }
       if (time - started >= legTimeoutSeconds) {
-        movementFault = true; outcome = "LEG_TIMEOUT_ABORT"; return false;
+        movementFault = !skipStalledSteps; outcome = "LEG_TIMEOUT_ABORT"; return false;
       }
     }
   }
@@ -167,6 +206,10 @@ final class HiveRouteMovementSimulator {
   }
 
   private boolean shoot(Stage stage) {
+    if (stalledShotStages.contains(stage)) {
+      dwell(PreloadedHiveAutoConfig.STEP_STUCK_SECONDS);
+      return false;
+    }
     double started = time, fourthPulseAt = -1;
     HiveShotController shot = new HiveShotController(started, HiveAutoConfig.FEED_PULSE_SECONDS,
         4, route.requiresTip(stage), PreloadedHiveAutoConfig.SHOOT_BATCH_TIMEOUT_SECONDS,
@@ -181,7 +224,7 @@ final class HiveRouteMovementSimulator {
         if (shot.getState() != HiveShotController.State.COMPLETE || shot.getCompletedPulses() != 4) {
           outcome = "SYNTHETIC_SHOT_FAILED"; return false;
         }
-        inventory.recordFed(4);
+        if (!inventoryUnknown) { inventory.recordFed(4); }
         if (shot.isTipConfirmed()) { confirmedTips++; }
         return true;
       }

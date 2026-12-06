@@ -12,7 +12,7 @@ public final class HiveRouteMovementSimulationTest {
     for (Alliance alliance : Alliance.values()) {
       for (HiveAutoRoute route : java.util.Arrays.asList(new PreloadedHiveAutoRoute(alliance),
           new BackupHiveAutoRoute(alliance))) {
-        for (double speed : new double[] {100, 20}) {
+        for (double speed : new double[] {100, 2}) {
           HiveRouteMovementSimulator sim = new HiveRouteMovementSimulator(route, speed, speed * 3.6, false,
               PreloadedHiveAutoConfig.autoBudgetSeconds(), PreloadedHiveAutoConfig.legTimeoutSeconds()).run();
           assertTrue(sim.parked);
@@ -20,13 +20,45 @@ public final class HiveRouteMovementSimulationTest {
           HiveRouteMovementSimulator.StageTiming garden = sim.stageTimings.get(1);
           assertEquals(HiveAutoRoute.Stage.GARDEN_PICKUP, garden.stage);
           assertEquals(2, garden.completed - garden.approachEnded, 0.021);
-          if (speed == 20) {
+          if (speed == 2) {
             assertEquals(garden.creepEnded, garden.completed, 0); // Creep uses entire budget; no extra dwell.
           } else {
             assertTrue(garden.completed > garden.creepEnded); // Early arrival holds for remainder only.
           }
         }
       }
+    }
+  }
+
+  @Test public void stalledMovementAndTagWaitsSkipTheirStagesAndStillAttemptEveryStageAndPark() {
+    for (Alliance alliance : Alliance.values()) {
+      for (HiveAutoRoute.Stage stalled : HiveAutoRoute.Stage.values()) {
+        PreloadedHiveAutoRoute route = new PreloadedHiveAutoRoute(alliance);
+        if (!route.stages().contains(stalled)) { continue; }
+        HiveRouteMovementSimulator sim = new HiveRouteMovementSimulator(route, 20, 72, false,
+            PreloadedHiveAutoConfig.autoBudgetSeconds(), PreloadedHiveAutoConfig.legTimeoutSeconds());
+        sim.stalledMovementStages.add(stalled);
+        sim.run();
+        assertEquals(7, sim.attemptedStages);
+        assertEquals(1, sim.skippedStages);
+        assertTrue(sim.parked); assertFalse(sim.movementFault);
+        assertTrue(sim.inventoryUnknown);
+        for (Waypoint p : sim.samples) {
+          assertTrue(sim.field.footprintInsideField(p));
+          double radius = Math.hypot(9, 9);
+          assertFalse("Skipped-stage recovery crosses nominal hive frame",
+              Math.abs(p.getX()) < 49.46/2+radius && Math.abs(p.getY()) < 38.95/2+radius);
+        }
+      }
+      HiveRouteMovementSimulator sim = new HiveRouteMovementSimulator(alliance, 20, 72, false,
+          PreloadedHiveAutoConfig.autoBudgetSeconds(), PreloadedHiveAutoConfig.legTimeoutSeconds());
+      for (HiveAutoRoute.Stage stage : sim.route.stages()) {
+        if (!stage.isPickup()) { sim.stalledShotStages.add(stage); }
+      }
+      sim.run();
+      assertEquals(7, sim.attemptedStages);
+      assertEquals(4, sim.skippedStages);
+      assertTrue(sim.parked); assertFalse(sim.movementFault);
     }
   }
 
@@ -132,7 +164,7 @@ public final class HiveRouteMovementSimulationTest {
 
   @Test public void slowerDrivingReachesScoringDeadlineAndParksWithoutFinishingAllStages() {
     for (Alliance a : Alliance.values()) {
-      HiveRouteMovementSimulator s = simulate(a, 50, 180, true);
+      HiveRouteMovementSimulator s = simulate(a, 30, 108, true);
       assertTrue(s.reserveReached); assertTrue(s.parked);
       assertTrue(s.completedStages < 7);
       assertEquals("PARKED_AFTER_SCORING_CUTOFF", s.outcome);

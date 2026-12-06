@@ -60,6 +60,16 @@ public class HiveAutoRoute {
   public Waypoint firstShootingTarget() { return points(redFirstShootingTarget()).get(0); }
   public Waypoint secondShootingTarget() { return points(redSecondShootingTarget()).get(0); }
 
+  /** After a skipped step, reach the next approach through the outside corridor from the actual pose. */
+  public List<Waypoint> recoverToApproach(Waypoint current, Stage nextStage) {
+    Waypoint next = approach(nextStage).get(0);
+    double corridorX = alliance == Alliance.RED ? -HiveNavigationConfig.OUTER_X_INCHES
+        : HiveNavigationConfig.OUTER_X_INCHES;
+    return Collections.unmodifiableList(Arrays.asList(
+        new Waypoint(corridorX, current.getY(), current.getHeadingDegrees()),
+        new Waypoint(corridorX, next.getY(), current.getHeadingDegrees())));
+  }
+
   public List<Waypoint> firstApproach() {
     return points(new Waypoint(-36, -51, 90), new Waypoint(-36, -shootingY(), 90),
         redFirstShootingTarget());

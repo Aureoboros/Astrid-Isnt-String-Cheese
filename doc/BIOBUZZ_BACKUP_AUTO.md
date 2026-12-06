@@ -28,9 +28,10 @@ flower return backs out, turns in the corridor and returns to hive 1.
 
 **Current mode is live:** `PreloadedHiveAutoConfig.DRY_RUN = false`.
 Intake, gate, Shoot1 and camera operate. Both backup entries use the same auto
-route drive power (**70%**), final pickup creep (**15%**), PID/localizer tuning,
+route drive power (**70%**), final pickup approach (**70%**), PID/localizer tuning,
 tolerances, unlimited movement budget, action-error continuation and
-frozen-position/STOP checks as the primary autos.
+STOP checks. Backup routes retain their previous frozen-position fault behavior;
+the new five-second skip-on-stall policy applies to the primary four-batch modes.
 
 Backup shots use fixed four-feed batches at the
 existing **3200-RPM reverse Shoot1 / 40-RPM reverse gate** settings. They wait

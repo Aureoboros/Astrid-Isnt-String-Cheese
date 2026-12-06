@@ -9,7 +9,8 @@ public final class PreloadedHiveAutoConfig {
   public static final boolean MECHANISMS_ENABLED = !DRY_RUN;
   // Attempt every stage even after a failed batch/pickup; STOP and positioning faults still abort.
   public static final boolean CONTINUE_AFTER_STAGE_ERRORS = true;
-  // Frozen odometry is a positioning fault, even in untimed/continue-after-errors testing.
+  public static final double STEP_STUCK_SECONDS = 5;
+  // Legacy/backup frozen-position guard; primary four-batch modes use STEP_STUCK_SECONDS.
   public static final double NO_POSITION_CHANGE_SECONDS = 2;
   public static final double MIN_POSITION_CHANGE_INCHES = 0.1;
   public static final double MIN_TRANSLATION_COMMAND = 0.08;

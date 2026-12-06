@@ -13,8 +13,8 @@ There are no controller commands after Play; Driver Station STOP aborts.
 `PreloadedHiveAutoConfig.DRY_RUN = false` enables intake, gate, Shoot1 and Limelight;
 `MECHANISMS_ENABLED` derives from it. Shoot1 runs at **3200 RPM reverse**, with
 **40 RPM reverse** gate feeding. Primary shooting retains high-tag and tip checks.
-Both routes use `HiveAutoConfig.MAX_DRIVE_POWER = 0.70`; final pickup creep retains
-its separate **0.15** limit. Movement budgets remain unlimited and existing
+Both routes use `HiveAutoConfig.MAX_DRIVE_POWER = 0.70` for travel and final
+pickup approaches. The former **0.15** slow-creep power is removed from these modes. Movement budgets remain unlimited and existing
 positioning, jam recovery and action-failure handling remain active.
 Set `PreloadedHiveAutoConfig.DRY_RUN = true` to return these modes and the backup
 modes to simulated mechanisms. `HiveAutoConfig.DRY_RUN` applies only to the older
@@ -58,17 +58,17 @@ Driver Station STOP, invalid/nonfinite pose, and Pinpoint not READY still stop
 driving. Missing hardware, invalid configuration, and out-of-field route footprints
 remain startup blockers. Movement arrival tolerances remain 3 inches / 5 degrees,
 or 1 inch / 5 degrees for pickup. Movement deadlines remain disabled: an unreachable
-waypoint can keep correcting indefinitely. Feed/batch fault deadlines still end
+waypoint can keep correcting while making progress; five seconds without progress skips the stage. Feed/batch fault deadlines still end
 the affected action before continuing to the next stage.
 
-Frozen-feedback exception: while commanding substantial translation outside arrival
-tolerance, less than 0.1 inch of reported XY motion for 2 seconds aborts driving
-and mechanisms with `ABORTED: no position change ...`; parking is not attempted.
-This detects unusable position feedback or a physically stuck robot, not a general
-leg deadline. Pure turns, arrivals and low/no translation commands are exempt.
-Thresholds are `NO_POSITION_CHANGE_SECONDS`, `MIN_POSITION_CHANGE_INCHES` and
-`MIN_TRANSLATION_COMMAND` in `PreloadedHiveAutoConfig`. Telemetry shows the
-translation command and raw pod tick deltas since each leg began.
+Four-batch stuck-step policy: translation, rotation or shooting with no meaningful
+progress for **5 seconds** ends only the current stage. Movement progress means
+closing position error by at least 0.1 inch or heading error by at least 1 degree.
+Gate encoder advance, shot-state/pulse progress and improving shooter speed renew
+the shooting deadline. Stage errors are logged, mechanisms return to HOLD/OFF,
+and the next stage is attempted. Recovery goes through the outer corridor from
+the actual robot pose, rather than assuming the skipped target was reached.
+Driver Station STOP and unusable Pinpoint pose still halt movement.
 
 If a strafe freezes X/Y, run **Test: Odometry Wheels**, then move the robot by hand
 sideways or rotate the lateral pod manually. Check **Strafe Pod Ticks**, physical
@@ -125,7 +125,7 @@ use the same nominal wall-distance calculation: **robot half-length + 3.57-in
 retrieval depth + 1-in clearance + 5.5-in deployed flower arm − configured intake reach**. For an
 18-in robot with zero added reach, the center is 19.07 in from the wall, yielding
 Flower 1 at Red (−52.93,−24) / Blue (52.93,24), and Flower 2 at Red (−24,52.93) /
-Blue (24,−52.93). Both final creeps are **8 inches** at reduced drive power.
+Blue (24,−52.93). Both final intake approaches are **8 inches** at normal 70% drive power.
 
 The previous 6-in depth, 3-in extra reach and additional 4-in flower-2 reach are
 removed. The nominal depth comes from TU06 Figure 9-12's retrieval opening; it is
@@ -284,3 +284,8 @@ from its actual pose, even without reaching the garden target. Inventory remains
 UNKNOWN after this uncounted pickup; the enabled best-effort policy permits
 the following batch attempt. Flowers retain their existing arrival and dwell
 logic. Driver Station STOP and localization/drive faults still abort.
+
+Parking is attempted after all seven stages. A stalled intermediate parking
+waypoint is skipped after five seconds and the next parking waypoint is attempted.
+A stalled final parking leg stops after five seconds; telemetry does not claim
+arrival. Failed/partial stages leave the pollen count UNKNOWN.
