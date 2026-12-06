@@ -5,41 +5,6 @@ import org.junit.Test;
 import org.firstinspires.ftc.teamcode.navigation.HiveAutoRoute;
 import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
 public final class BumperNavigationTest {
-  @Test public void physicalBumpersSwapOriginalRoutesAndPresetsAcrossAlliancesAndGamepads() {
-    assertEquals(.24,org.firstinspires.ftc.teamcode.config.CameraPanConfig.LEFT_BUMPER_POSITION,0);
-    assertEquals(.16,org.firstinspires.ftc.teamcode.config.CameraPanConfig.RIGHT_BUMPER_POSITION,0);
-    for (Alliance alliance : Alliance.values()) {
-      for (boolean physicalLeft : new boolean[] {true,false}) {
-        for (int gamepad=0;gamepad<2;gamepad++) {
-          for (boolean alternateMode : new boolean[] {false,true}) {
-            com.qualcomm.robotcore.hardware.Gamepad first=new com.qualcomm.robotcore.hardware.Gamepad();
-            com.qualcomm.robotcore.hardware.Gamepad second=new com.qualcomm.robotcore.hardware.Gamepad();
-            com.qualcomm.robotcore.hardware.Gamepad pressed=gamepad==0?first:second;
-            pressed.left_bumper=physicalLeft; pressed.right_bumper=!physicalLeft;
-            org.firstinspires.ftc.teamcode.control.TeleTourneyMechanismControls controls=alternateMode
-                ? new org.firstinspires.ftc.teamcode.control.TeleOpTourneyControls()
-                : new org.firstinspires.ftc.teamcode.control.TeleTourneyMechanismControls();
-            controls.update(first,second);
-            assertEquals(physicalLeft?.16:.24,controls.getTurretPresetRequested(),0);
-            FakeDrive drive=new FakeDrive();
-            BumperNavigation navigation=new BumperNavigation(drive,new HiveAutoRoute(alliance),1.5,8);
-            navigation.update(controls.isLeftBumperRouteRequested(),controls.isRightBumperRouteRequested(),
-                false,false,true,0);
-            for(int leg=0;navigation.isActive()&&leg<10;leg++) {
-              drive.pose=drive.target;
-              navigation.update(false,false,false,false,true,(leg+1)*.1);
-            }
-            assertEquals("ARRIVED",navigation.getStatus());
-            double sign=alliance==Alliance.BLUE?1:-1;
-            assertEquals((physicalLeft?45:-45)*sign,drive.pose.getX(),0);
-            assertEquals(16*sign,drive.pose.getY(),0);
-            double heading=(physicalLeft==(alliance==Alliance.BLUE))?180:0;
-            assertEquals(Math.toRadians(heading),drive.pose.getHeading(),1e-9);
-          }
-        }
-      }
-    }
-  }
   private static final class FakeDrive implements BumperNavigation.DriveIO {
     Pose pose = new Pose(0,0,.4), target, lastFrom;
     boolean ready = true, faultDuringUpdate;

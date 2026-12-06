@@ -120,8 +120,8 @@ public class TeleTourney extends LinearOpMode {
       telemetry.addData("X: gateMotor START/HOLD", "%s | Either gamepad",
           mechanisms.isGateReversed() ? "REVERSE" : "FORWARD");
       telemetry.addLine("D-pad left/right: turret pan left/right | Release: automatic tag tracking");
-      telemetry.addLine("Bumpers: Blue L (45,16,180); R (-45,16,0); Red mirrored");
-      telemetry.addLine("Turret presets: left bumper 0.16 | right bumper 0.24 | D-pad clears preset");
+      telemetry.addLine("Bumpers: Blue L (-45,16,0); R (45,16,180); Red mirrored");
+      telemetry.addLine("Turret presets: left bumper 0.24 | right bumper 0.16 | D-pad clears preset");
       telemetry.addLine("Known field pose required | Any stick/trigger input cancels");
       telemetry.addLine("A reset requires a mapped tag and neutral drive");
       telemetry.addLine("Camera pan: horizontal image tracking; robot-space poses need calibration");
@@ -195,8 +195,8 @@ if (!wasBumperNavActive) {
 
 // Now navigation reads the latest available Pinpoint position.
 bumperNavigation.update(
-    mechanisms.isLeftBumperRouteRequested(),
-    mechanisms.isRightBumperRouteRequested(),
+    gamepad1.left_bumper || gamepad2.left_bumper,
+    gamepad1.right_bumper || gamepad2.right_bumper,
     command.isActive(),
     poseReset.isActive() || mechanisms.isOdometryResetRequested(),
     fieldFrameKnown,
@@ -327,14 +327,14 @@ boolean bumperNavActive = bumperNavigation.isActive();
           telemetry.addData("Position recovery", pushTuna.getState());
           telemetry.addData("Bumper hive navigation", bumperNavigation.getStatus());
           telemetry.addData("Bumper navigation alliance", getNavigationAlliance());
-          Waypoint leftTarget = bumperNavigation.getDestination(false);
-          Waypoint rightTarget = bumperNavigation.getDestination(true);
+          Waypoint leftTarget = bumperNavigation.getDestination(true);
+          Waypoint rightTarget = bumperNavigation.getDestination(false);
           telemetry.addData("LB final target", "X %.1f Y %.1f in, %.0f deg; turret %.2f",
               leftTarget.getX(), leftTarget.getY(), leftTarget.getHeadingDegrees(),
-              CameraPanConfig.RIGHT_BUMPER_POSITION);
+              CameraPanConfig.LEFT_BUMPER_POSITION);
           telemetry.addData("RB final target", "X %.1f Y %.1f in, %.0f deg; turret %.2f",
               rightTarget.getX(), rightTarget.getY(), rightTarget.getHeadingDegrees(),
-              CameraPanConfig.LEFT_BUMPER_POSITION);
+              CameraPanConfig.RIGHT_BUMPER_POSITION);
           telemetry.addData("LB current position / heading error", "%.1f in / %.1f deg",
               Math.hypot(leftTarget.getX()-pose.getX(),leftTarget.getY()-pose.getY()),
               FieldHeading.degrees(leftTarget.getHeadingDegrees()-FieldHeading.fromRadians(pose.getHeading())));
