@@ -34,7 +34,7 @@ STOP checks. Backup routes retain their previous frozen-position fault behavior;
 the new five-second skip-on-stall policy applies to the primary four-batch modes.
 
 Backup shots use fixed four-feed batches at the
-existing **3200-RPM reverse Shoot1 / 40-RPM reverse gate** settings. They wait
+existing **3200-RPM reverse Shoot1 / 80-RPM reverse gate** settings. They wait
 for shooter RPM and robot pose, retain gate jam/feed fault checks, and credit
 feed pulses from gate encoder movement. They do not require a visible high tag
 or end a batch on a high-to-low tip. This lets the third batch be attempted even
@@ -69,7 +69,7 @@ Before driving toward each shooting position, Shoot1 starts at 3200 RPM reverse
 and intake starts forward while the gate holds. Shoot1 stays spinning throughout
 the shooting batch, including tag waits and gaps between feed pulses.
 The gate stays in position HOLD until the existing RPM/pose/tag checks permit
-each feed pulse, then runs at 40 RPM in reverse. During a feed pulse, intake holds if gate
+each feed pulse, then runs at 80 RPM in reverse. During a feed pulse, intake holds if gate
 feedback is too slow or jam recovery is stopping/reversing/restarting; it resumes
 when gate motion is healthy. Between pulses, intake and gate hold while Shoot1 keeps spinning. After the
 batch, Shoot1 stops and intake/gate hold again. Gate progress counting and recovery remain active.
@@ -81,7 +81,7 @@ and hold target/error. STOP, positioning faults and final OpMode cleanup release
 holding torque and stop all mechanisms. Dry run still initializes no mechanisms.
 
 Gate speed and direction follow the validated TeleTourney settings through
-`RobotConfig.TeleTourney.GATE_RPM` (40) and `RobotConfig.GateMotor.START_REVERSED`
+`RobotConfig.TeleTourney.GATE_RPM` (80) and `RobotConfig.GateMotor.START_REVERSED`
 (true). Auto feed-progress counting treats negative encoder travel as feeding;
 jam recovery travels in the opposite direction and must regain that travel
 before crediting feed progress.
@@ -93,6 +93,6 @@ backup batches. Pickups and parking keep Shoot1 off. Movement, gate recovery
 and telemetry updates remain nonblocking during spin-up.
 
 
-Flower 1 approach uses `flowerServo` **0.92** and a **5.5-in shorter approach**;
+Flower 1 approach uses `flowerServo` **0.91** and a **5.5-in shorter approach**;
 Play and post-pickup commands are **0.83**. Garden remains stowed. Shared flower
 pickup geometry and servo deployment match the primary autos.

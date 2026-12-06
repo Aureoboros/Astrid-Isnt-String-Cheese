@@ -11,7 +11,7 @@ public final class PreloadedHiveAutoConfigTest {
     assertTrue(PreloadedHiveAutoConfig.MECHANISMS_ENABLED);
     assertEquals(.70, HiveAutoConfig.MAX_DRIVE_POWER, 0);
     assertEquals(.15, HiveAutoConfig.PICKUP_DRIVE_POWER, 0);
-    assertEquals(40, PreloadedHiveAutoConfig.GATE_RPM, 0);
+    assertEquals(80, PreloadedHiveAutoConfig.GATE_RPM, 0);
     assertTrue(PreloadedHiveAutoConfig.GATE_REVERSED);
     org.firstinspires.ftc.teamcode.control.TeleTourneyMechanismControls tele =
         new org.firstinspires.ftc.teamcode.control.TeleTourneyMechanismControls();

@@ -7,11 +7,12 @@ import org.firstinspires.ftc.teamcode.control.TeleTourneyMechanismControls;
 import org.firstinspires.ftc.teamcode.control.GateRpmSelection;
 import org.firstinspires.ftc.teamcode.localization.FieldHeading;
 
-/** TeleTourney with a doubled default gate RPM, adjustable in INIT and frozen at Play. */
+/** TeleTourney with a 120-RPM gate default, adjustable in INIT and frozen at Play. */
 @TeleOp(name = "TeleTourneyDouble", group = "Competition")
 public final class TeleTourneyDouble extends TeleTourney {
+  private static final double INITIAL_GATE_RPM = 120;
   private final GateRpmSelection gateSelection = new GateRpmSelection(
-      2 * RobotConfig.TeleTourney.GATE_RPM, 10, RobotConfig.GateMotor.MAX_RPM);
+      INITIAL_GATE_RPM, 10, RobotConfig.GateMotor.MAX_RPM);
   private double gateRpmAtPlay = Double.NaN;
 
   @Override protected Pose awaitStartingPose() {

@@ -158,7 +158,7 @@ credits pulse progress from encoder travel. Shoot1 is 2900 RPM, reverse. See
 ## Tournament controls
 
 Both TeleTourney and TeleOpTourney initialize gateMotor unpowered, then hold its
-position at Play. **X** toggles START/HOLD at a fixed **40 RPM reverse** on either
+position at Play. **X** toggles START/HOLD at a fixed **80 RPM reverse** on either
 controller (`RobotConfig.TeleTourney.GATE_RPM`). D-pad LEFT/RIGHT pans the turret
 left/right while held; release resumes automatic tag tracking. A fresh
 X HOLD then X START clears a latched recovery fault. Existing automatic jam

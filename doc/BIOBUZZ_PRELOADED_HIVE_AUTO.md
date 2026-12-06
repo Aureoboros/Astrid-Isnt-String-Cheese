@@ -12,7 +12,7 @@ There are no controller commands after Play; Driver Station STOP aborts.
 **Current setting: live autonomous at 70% route drive power.**
 `PreloadedHiveAutoConfig.DRY_RUN = false` enables intake, gate, Shoot1 and Limelight;
 `MECHANISMS_ENABLED` derives from it. Shoot1 runs at **3200 RPM reverse**, with
-**40 RPM reverse** gate feeding. Primary shooting retains high-tag and tip checks.
+**80 RPM reverse** gate feeding. Primary shooting retains high-tag and tip checks.
 Both routes use `HiveAutoConfig.MAX_DRIVE_POWER = 0.70` for travel and final
 pickup approaches. The former **0.15** slow-creep power is removed from these modes. Movement budgets remain unlimited and existing
 positioning, jam recovery and action-failure handling remain active.
@@ -150,7 +150,7 @@ on the taped corner.
 
 The following behavior applies when `PreloadedHiveAutoConfig.DRY_RUN = false`.
 Both Driver Station entries then enable real intake pickups, Shoot1 and gateMotor.
-Shoot1 is set to **3200 RPM, reverse**; gateMotor uses **40 RPM, reverse**.
+Shoot1 is set to **3200 RPM, reverse**; gateMotor uses **80 RPM, reverse**.
 TeleTourney and the older autonomous entries retain their existing defaults.
 
 The intake runs at the shared pickup power during each final garden/flower approach and
@@ -226,7 +226,7 @@ Before driving toward each shooting position, Shoot1 starts at 3200 RPM reverse
 and intake starts forward while the gate holds. Shoot1 stays spinning throughout
 the shooting batch, including tag waits and gaps between feed pulses.
 The gate stays in position HOLD until the existing RPM/pose/tag checks permit
-each feed pulse, then runs at 40 RPM in reverse. During a feed pulse, intake holds if gate
+each feed pulse, then runs at 80 RPM in reverse. During a feed pulse, intake holds if gate
 feedback is too slow or jam recovery is stopping/reversing/restarting; it resumes
 when gate motion is healthy. Between pulses, intake and gate hold while Shoot1 keeps spinning. After the
 batch, Shoot1 stops and intake/gate hold again. Gate progress counting and recovery remain active.
@@ -238,7 +238,7 @@ and hold target/error. STOP, positioning faults and final OpMode cleanup release
 holding torque and stop all mechanisms. Dry run still initializes no mechanisms.
 
 Gate speed and direction follow the validated TeleTourney settings through
-`RobotConfig.TeleTourney.GATE_RPM` (40) and `RobotConfig.GateMotor.START_REVERSED`
+`RobotConfig.TeleTourney.GATE_RPM` (80) and `RobotConfig.GateMotor.START_REVERSED`
 (true). Auto feed-progress counting treats negative encoder travel as feeding;
 jam recovery travels in the opposite direction and must regain that travel
 before crediting feed progress.
@@ -253,7 +253,7 @@ and telemetry updates remain nonblocking during spin-up.
 ## Flower servo deployment
 
 At Play, `flowerServo` on Control Hub servo port 1 moves to **0.83**. Before
-each flower approach it moves to **0.92** and remains deployed throughout the
+each flower approach it moves to **0.91** and remains deployed throughout the
 pickup. Stage cleanup retracts it to **0.83** before continuing. Garden pickup
 keeps it stowed. STOP/fault disables PWM; dry run commands no servo. The shared
 5.5-in extension correction shifts both flower targets back once. See
@@ -262,7 +262,7 @@ keeps it stowed. STOP/fault disables PWM; dry run commands no servo. The shared
 ## Shooter and gate parity with teleop
 
 Primary Red/Blue and backup autos use the same defaults as TeleTourney and
-TeleOpTourney: Shoot1 **3200 RPM, reverse**; gateMotor **40 RPM, reverse**.
+TeleOpTourney: Shoot1 **3200 RPM, reverse**; gateMotor **80 RPM, reverse**.
 `PreloadedHiveAutoConfig` references the shared `RobotConfig` defaults directly.
 Both modes use `SingleShooterSubsystem` and `GateMotorSubsystem`, so RPM
 conversion, gate velocity PIDF, 0.25 maximum gate holding power and jam recovery

@@ -17,12 +17,12 @@ Buttons act once per press; overlapping presses on both controllers count once.
 | Left bumper | Hive waypoint route: Blue (16, −45, 90°); Red (−16, 45, −90°) |
 | Right bumper | Hive waypoint route: Blue (16, 45, −90°); Red (−16, −45, 90°) |
 
-The gate starts in HOLD at Play with 40 RPM reverse selected. Its existing jam
+The gate starts in HOLD at Play with 80 RPM reverse selected. Its existing jam
 recovery remains active while feeding. Selected speeds survive mechanism toggles. Motors remain unpowered during INIT and stop on Driver Station STOP.
 Automatic camera tracking runs alongside driving and mechanism controls. Manual
 D-pad panning takes priority while held; opposing left/right inputs hold position.
 Travel stays within 0.10–0.30, with 0.005 steps every 0.1 seconds. Tournament
-gate feeding is fixed at 40 RPM (`RobotConfig.TeleTourney.GATE_RPM`).
+gate feeding is fixed at 80 RPM (`RobotConfig.TeleTourney.GATE_RPM`).
 
 Intake running speed defaults to **435 RPM** in both tournament entries and
 **Test: Intake** (`RobotConfig.Mechanisms.INTAKE_TARGET_RPM`). The confirmed
@@ -383,8 +383,8 @@ shows `Flower servo: HOLD / 0.830`. Shared code is in `TeleTourney.java`, using
 ## TeleTourneyDouble
 
 Driver Station **TeleTourneyDouble** inherits TeleTourney's full implementation.
-Gate speed defaults to **80 RPM reverse**, twice `RobotConfig.TeleTourney.GATE_RPM`
-(currently 40), and is adjustable before Play. During INIT, D-pad left/right
+Gate speed defaults to **120 RPM reverse** (`TeleTourneyDouble.INITIAL_GATE_RPM`)
+and is adjustable before Play. During INIT, D-pad left/right
 decreases/increases gate RPM by **10 per press**, from either gamepad; holding
 a button does not repeat, and opposing directions cancel. Selection is bounded
 from 0 to the motor rating of 435 RPM and shown in INIT telemetry.
@@ -396,7 +396,7 @@ turret panning and bumpers resume shooting-position navigation. X still toggles
 gate START/HOLD at the selected speed. Drive stays at 70%, shooter
 starts at 3200 RPM reverse, and flowerServo holds 0.83. Controls, bumper
 navigation, Limelight tracking, telemetry, gate hold and jam recovery remain
-shared. TeleTourney, TeleOpTourney and auto keep their normal 40-RPM gate defaults.
+shared. TeleTourney, TeleOpTourney and auto keep the shared 80-RPM gate default.
 
 `opmodes/TeleTourneyDouble.java` supplies its INIT controls and telemetry, then
 freezes the chosen RPM at Play. `GateRpmSelection.java` handles press edges and

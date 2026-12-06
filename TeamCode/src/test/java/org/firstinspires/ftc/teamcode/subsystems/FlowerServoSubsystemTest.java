@@ -40,7 +40,7 @@ public final class FlowerServoSubsystemTest {
           assertEquals(0.83, servo.getCommandedPosition(), 0);
           servo.prepareStage(stage); // Happens before driving any approach waypoint.
           boolean flower = stage == Stage.FLOWER_1_PICKUP || stage == Stage.FLOWER_2_PICKUP;
-          assertEquals(flower ? 0.92 : 0.83, servo.getCommandedPosition(), 0);
+          assertEquals(flower ? 0.91 : 0.83, servo.getCommandedPosition(), 0);
           int events = io.events.size();
           servo.prepareStage(stage); // Repeated updates hold rather than repeatedly re-enabling PWM.
           assertEquals(events, io.events.size());
@@ -64,6 +64,6 @@ public final class FlowerServoSubsystemTest {
     assertEquals(events + 1, io.events.size());
     assertEquals("disable", io.events.get(events));
     assertFalse(servo.isEnabled());
-    assertEquals(0.92, servo.getCommandedPosition(), 0);
+    assertEquals(0.91, servo.getCommandedPosition(), 0);
   }
 }
