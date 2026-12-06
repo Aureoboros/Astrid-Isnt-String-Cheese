@@ -115,6 +115,15 @@ public final class BiobuzzFieldMap {
         : new Waypoint(centerX, centerY, -90);
   }
 
+  /** Red parking approach: rear on the far wall, right chassis edge clear of the Red wall. */
+  public Waypoint redParkingApproachStartPose(double sideWallClearanceInches) {
+    if (!Double.isFinite(sideWallClearanceInches) || sideWallClearanceInches < 0) {
+      throw new IllegalArgumentException("Side wall clearance must be finite and nonnegative");
+    }
+    return new Waypoint(-HALF_FIELD_INCHES + robotWidthInches / 2.0 + sideWallClearanceInches,
+        HALF_FIELD_INCHES - robotLengthInches / 2.0, -90);
+  }
+
   /** Adds a programmed destination. Duplicate names are rejected to avoid silently changing routes. */
   public void registerLocation(String name, Waypoint pose) {
     if (name == null || name.trim().isEmpty() || pose == null
