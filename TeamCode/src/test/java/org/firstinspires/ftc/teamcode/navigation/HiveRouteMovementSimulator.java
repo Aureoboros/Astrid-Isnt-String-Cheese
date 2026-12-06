@@ -5,7 +5,7 @@ import java.util.List;
 import org.firstinspires.ftc.teamcode.config.HiveAutoConfig;
 import org.firstinspires.ftc.teamcode.config.RobotConfig;
 import org.firstinspires.ftc.teamcode.config.PreloadedHiveAutoConfig;
-import org.firstinspires.ftc.teamcode.control.HiveShotController;
+import org.firstinspires.ftc.teamcode.control.ContinuousAutoShot;
 import org.firstinspires.ftc.teamcode.control.PollenBatchInventory;
 import org.firstinspires.ftc.teamcode.control.GardenPickupWindow;
 import org.firstinspires.ftc.teamcode.control.AutoStepProgress;
@@ -43,6 +43,7 @@ final class HiveRouteMovementSimulator {
   double stopAtSeconds = Double.POSITIVE_INFINITY; // Synthetic DS STOP, not an OpMode timeout.
   int completedStages, confirmedTips;
   int attemptedStages, skippedStages;
+  int shootingAttempts, completedShootingPhases;
   boolean inventoryUnknown, skipStalledSteps;
   final java.util.Set<Stage> stalledMovementStages = java.util.EnumSet.noneOf(Stage.class);
   final java.util.Set<Stage> stalledShotStages = java.util.EnumSet.noneOf(Stage.class);
@@ -206,26 +207,25 @@ final class HiveRouteMovementSimulator {
   }
 
   private boolean shoot(Stage stage) {
+    shootingAttempts++;
     if (stalledShotStages.contains(stage)) {
       dwell(PreloadedHiveAutoConfig.STEP_STUCK_SECONDS);
       return false;
     }
-    double started = time, fourthPulseAt = -1;
-    HiveShotController shot = new HiveShotController(started, HiveAutoConfig.FEED_PULSE_SECONDS,
-        4, route.requiresTip(stage), PreloadedHiveAutoConfig.SHOOT_BATCH_TIMEOUT_SECONDS,
-        route.requiresHighTagForShot(stage));
+    ContinuousAutoShot shot = new ContinuousAutoShot(time,
+        PreloadedHiveAutoConfig.CONTINUOUS_SHOOT_FEED_SECONDS, PreloadedHiveAutoConfig.SHOOT_BATCH_TIMEOUT_SECONDS);
     while (time < scoringDeadline()) {
       time += DT;
-      // Synthetic vision: stable high after .3s; required tip .4s after pulse 4 completes.
-      if (shot.getCompletedPulses() == 4 && fourthPulseAt < 0) { fourthPulseAt = time; }
-      boolean tipped = route.requiresTip(stage) && fourthPulseAt >= 0 && time - fourthPulseAt >= 0.4;
-      shot.update(time, true, time - started >= 0.3 && !tipped, tipped, tipped, true, true);
+      if (time >= stopAtSeconds) { movementFault = true; outcome = "DRIVER_STOP_ABORT"; return false; }
+      // Ideal RPM/pose readiness and gate travel. No tag evidence is required to feed.
+      shot.update(time, true, true, shot.feederOn() ? DT : 0, false);
       if (shot.isDone()) {
-        if (shot.getState() != HiveShotController.State.COMPLETE || shot.getCompletedPulses() != 4) {
+        if (shot.getState() != ContinuousAutoShot.State.COMPLETE) {
           outcome = "SYNTHETIC_SHOT_FAILED"; return false;
         }
-        if (!inventoryUnknown) { inventory.recordFed(4); }
-        if (shot.isTipConfirmed()) { confirmedTips++; }
+        completedShootingPhases++;
+        inventoryUnknown = true;
+        inventory.invalidate(); // Timed continuous feed cannot prove four nectars or a tip.
         return true;
       }
     }

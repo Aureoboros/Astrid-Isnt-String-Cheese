@@ -4,6 +4,17 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 public final class AutoStepProgressTest {
+  @Test public void continuousFeedProgressRenewsDeadlineButRpmNoiseAndStoppedGateDoNot() {
+    AutoStepProgress progress = new AutoStepProgress(0, 5);
+    progress.continuousShooting(0, false, 0, 3200);
+    progress.continuousShooting(1, true, 0, 0);
+    progress.continuousShooting(2, true, .5, 10);
+    assertFalse(progress.expired(6.99));
+    progress.continuousShooting(7, true, .5, 0);
+    assertTrue(progress.expired(7));
+    progress.continuousShooting(7.1, true, .6, 0);
+    assertFalse(progress.expired(7.1));
+  }
   @Test public void flickeringTagsCannotKeepRestartingTheShootingWait() {
     AutoStepProgress progress = new AutoStepProgress(0, 5);
     progress.shooting(0, HiveShotController.State.WAIT_HIGH, 0, 0);

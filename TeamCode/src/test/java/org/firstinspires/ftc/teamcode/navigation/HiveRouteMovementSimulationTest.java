@@ -8,6 +8,22 @@ import org.junit.Test;
 
 /** Illustrative speed profiles, NOT measured robot velocities or a test of Pedro PID dynamics. */
 public final class HiveRouteMovementSimulationTest {
+  @Test public void eachFailedShootingPhaseStillAllowsEveryLaterShootingPhaseAndParking() {
+    for (Alliance alliance : Alliance.values()) {
+      PreloadedHiveAutoRoute route = new PreloadedHiveAutoRoute(alliance);
+      for (HiveAutoRoute.Stage failed : route.stages()) {
+        if (failed.isPickup()) { continue; }
+        HiveRouteMovementSimulator sim = new HiveRouteMovementSimulator(route, 20, 72, false,
+            PreloadedHiveAutoConfig.autoBudgetSeconds(), PreloadedHiveAutoConfig.legTimeoutSeconds());
+        sim.stalledShotStages.add(failed);
+        sim.run();
+        assertEquals(4, sim.shootingAttempts);
+        assertEquals(3, sim.completedShootingPhases);
+        assertEquals(1, sim.skippedStages);
+        assertTrue(sim.inventoryUnknown); assertTrue(sim.parked); assertFalse(sim.movementFault);
+      }
+    }
+  }
   @Test public void primaryAndBackupGardenIntakeIsBoundedAndSlowPartialApproachStillParks() {
     for (Alliance alliance : Alliance.values()) {
       for (HiveAutoRoute route : java.util.Arrays.asList(new PreloadedHiveAutoRoute(alliance),
@@ -74,8 +90,9 @@ public final class HiveRouteMovementSimulationTest {
         for (String event : s.events) { System.out.println("  " + event); }
         s.printPickupTimings();
         assertEquals("FULL_ROUTE_PARKED", s.outcome);
-        assertEquals(7, s.completedStages); assertEquals(16, s.inventory.getTotalFed());
-        assertEquals(2, s.confirmedTips); assertTrue(s.parked);
+        assertEquals(7, s.completedStages); assertEquals(0, s.inventory.getTotalFed());
+        assertEquals(4, s.shootingAttempts); assertEquals(4, s.completedShootingPhases);
+        assertTrue(s.inventoryUnknown); assertEquals(0, s.confirmedTips); assertTrue(s.parked);
         assertFalse(s.reserveReached); assertFalse(s.movementFault);
         assertEquals(a == Alliance.RED ? -61 : 61, s.current.getX(), 1e-6);
         assertEquals(a == Alliance.RED ? 48 : -48, s.current.getY(), 1e-6);

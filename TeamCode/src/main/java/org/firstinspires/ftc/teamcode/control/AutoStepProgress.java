@@ -7,6 +7,7 @@ public final class AutoStepProgress {
   private double bestHeadingError = Double.POSITIVE_INFINITY;
   private double bestRpmError = Double.POSITIVE_INFINITY;
   private int bestShotPhase = -1, completedPulses;
+  private double bestContinuousFeed;
 
   public AutoStepProgress(double now, double maxStuckSeconds) {
     if (!Double.isFinite(now) || !Double.isFinite(maxStuckSeconds) || maxStuckSeconds <= 0) {
@@ -27,6 +28,13 @@ public final class AutoStepProgress {
     }
     // Flickering high-tag evidence can bounce WAIT_HIGH/SPIN_UP without advancing the batch.
     if (state.ordinal() > bestShotPhase) { bestShotPhase = state.ordinal(); progress(now); }
+    if (rpmError <= bestRpmError - 50) { bestRpmError = rpmError; progress(now); }
+  }
+
+  public void continuousShooting(double now, boolean feeding, double fedSeconds, double rpmError) {
+    int phase = feeding ? 1 : 0;
+    if (phase > bestShotPhase) { bestShotPhase = phase; progress(now); }
+    if (fedSeconds > bestContinuousFeed + .01) { bestContinuousFeed = fedSeconds; progress(now); }
     if (rpmError <= bestRpmError - 50) { bestRpmError = rpmError; progress(now); }
   }
 }

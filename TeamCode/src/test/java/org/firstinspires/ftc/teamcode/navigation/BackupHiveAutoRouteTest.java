@@ -44,7 +44,8 @@ public final class BackupHiveAutoRouteTest {
           System.out.println("BACKUP full-power " + speed + " in/s: " + sim.summary(sim == blue ? Alliance.BLUE : Alliance.RED));
           sim.printPickupTimings();
           assertEquals("FULL_ROUTE_PARKED",sim.outcome); assertEquals(5,sim.completedStages);
-          assertEquals(12,sim.inventory.getTotalFed()); assertEquals(0,sim.confirmedTips);
+          assertEquals(dry ? 12 : 0,sim.inventory.getTotalFed()); assertEquals(0,sim.confirmedTips);
+          if (!dry) { assertEquals(3,sim.completedShootingPhases); assertTrue(sim.inventoryUnknown); }
           assertTrue(sim.parked); assertFalse(sim.movementFault); assertFalse(sim.reserveReached);
           assertEquals(sim==blue?61:-61,sim.current.getX(),1e-9);
           assertEquals(sim==blue?-48:48,sim.current.getY(),1e-9);

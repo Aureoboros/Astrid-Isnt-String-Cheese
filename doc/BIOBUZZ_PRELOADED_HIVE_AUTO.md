@@ -12,7 +12,7 @@ There are no controller commands after Play; Driver Station STOP aborts.
 **Current setting: live autonomous at 70% route drive power.**
 `PreloadedHiveAutoConfig.DRY_RUN = false` enables intake, gate, Shoot1 and Limelight;
 `MECHANISMS_ENABLED` derives from it. Shoot1 runs at **3200 RPM reverse**, with
-**80 RPM reverse** gate feeding. Primary shooting retains high-tag and tip checks.
+**80 RPM reverse** gate feeding. All shooting phases use continuous feeding; tag/tip observations are telemetry only.
 Both routes use `HiveAutoConfig.MAX_DRIVE_POWER = 0.70` for travel and final
 pickup approaches. The former **0.15** slow-creep power is removed from these modes. Movement budgets remain unlimited and existing
 positioning, jam recovery and action-failure handling remain active.
@@ -64,7 +64,7 @@ the affected action before continuing to the next stage.
 Four-batch stuck-step policy: translation, rotation or shooting with no meaningful
 progress for **5 seconds** ends only the current stage. Movement progress means
 closing position error by at least 0.1 inch or heading error by at least 1 degree.
-Gate encoder advance, shot-state/pulse progress and improving shooter speed renew
+Gate encoder advance, continuous-feed progress and improving shooter speed renew
 the shooting deadline. Stage errors are logged, mechanisms return to HOLD/OFF,
 and the next stage is attempted. Recovery goes through the outer corridor from
 the actual robot pose, rather than assuming the skipped target was reached.
@@ -148,37 +148,31 @@ on the taped corner.
 
 ## Live mechanism operation
 
-The following behavior applies when `PreloadedHiveAutoConfig.DRY_RUN = false`.
-Both Driver Station entries then enable real intake pickups, Shoot1 and gateMotor.
-Shoot1 is set to **3200 RPM, reverse**; gateMotor uses **80 RPM, reverse**.
-TeleTourney and the older autonomous entries retain their existing defaults.
+Primary Red/Blue and backup shooting phases use continuous feed. Each phase starts
+fresh, resets the previous gate jam fault via HOLD, and commands Shoot1 at
+**3200 RPM reverse**. Gate starts at **80 RPM reverse** after measured shooter
+speed is within 150 RPM of target and the shooting pose is ready for 0.25 seconds.
+Intake runs forward at **435 RPM**, including spin-up. Once feeding starts, gate
+and intake run continuously; there are no programmed pulse gaps and an RPM dip
+does not restart spin-up. Intake pauses while gate jam recovery stops/reverses the
+gate, then resumes when the gate returns to RUNNING.
 
-The intake runs at the shared pickup power during each final garden/flower approach and
-the 1.5-second pickup dwell. At the hive, the gate and intake feed only during the
-four-pulse batch. The intake pauses while the gate is stopped, reversing, or below
-its movement threshold. Feeding resumes after jam recovery. A persistent gate fault
-aborts the batch, stops the mechanisms and invalidates expected inventory. With
-continuation enabled, the robot attempts the next stage; in strict mode it attempts
-parking if the drivetrain is healthy and blocks further pickups with unknown inventory.
+`PreloadedHiveAutoConfig.CONTINUOUS_SHOOT_FEED_SECONDS = 2` sets the feed duration.
+This is credited from forward gate encoder travel at the configured speed;
+reverse recovery travel must be regained and stopped travel does not count.
+This timing does not prove that four nectars were fired. Inventory becomes UNKNOWN
+and the enabled continuation policy allows the next pickup/shooting phase anyway.
+Gate/shot timing and retry state are fresh for each phase. Missing tags, an already
+latched tip, unknown inventory, or an earlier failed shot do not block later shots.
+Each phase still needs a reached shooting pose and working drivetrain/localization.
 
-Each 0.15-second feed pulse is credited from encoder travel at the selected gate
-speed, rather than elapsed wall time during a jam. Reverse travel must be regained
-before additional feed progress is credited. Four feeds/four picked-up nectars remain
-**estimates**, without a counting sensor. STOP stops the mechanisms; none spin in INIT.
-
-The camera servo holds **center 0.20** during these autos. The known center mount
-is configured on pipeline 0 in INIT; fresh matching frames after servo settling
-are required before robot-space observations are published. This avoids the
-uncalibrated moving-pan mode, which withholds tag-height measurements. Live shots
-still require visible high-tag evidence, a settled robot pose and Shoot1 RPM readiness.
-Low-tag evidence stops feeding immediately. Batches 2 and 4 require a confirmed
-high-to-low transition; batches 1 and 3 do not.
-
-The shot controller allows 20 seconds of batch-control time for visibility and
-flywheel spin-up. Gate stalls/reversal do not advance a feed pulse. An individual
-feed with no sufficient progress aborts after 10 seconds of real time; jam recovery
-also retains its three-retry limit. These are mechanism fault guards, separate from
-the disabled movement deadlines.
+The camera holds center 0.20. Tag observations and newly observed tip transitions
+are telemetry only for continuous shots; they do not stop feeding or suppress a
+later phase. No tag visibility is required to run a timed batch. The route still
+attempts parking after its stages. STOP/unusable Pinpoint halts movement.
+Five seconds without shooting progress skips the phase; persistent gate fault or
+the 20-second overall shot timeout also ends that phase. Stage cleanup stops Shoot1
+and returns intake/gate to HOLD. Pickups and parking keep Shoot1 off.
 
 ## Files for quick changes
 
@@ -188,10 +182,11 @@ the disabled movement deadlines.
   gate RPM/direction, route reach/backoff and arrival tolerances.
 - `opmodes/BiobuzzHiveAuto.java`: shared executor, centered camera setup,
   pickup/feed coordination and cleanup.
-- `control/GateFeedProgress.java`: encoder-based pulse progress and reverse repayment.
+- `control/ContinuousAutoShot.java`: fresh continuous-feed phase and RPM startup gate.
+- `control/GateFeedProgress.java`: encoder-based feed progress and reverse repayment.
 - `subsystems/GateMotorSubsystem.java` and `control/GateJamRecoveryController.java`:
   gate motor commands and nonblocking jam recovery.
-- `config/HiveAutoConfig.java`: shared feed/pickup power, pulse/dwell durations and
+- `config/HiveAutoConfig.java`: legacy feed settings, pickup dwell durations and
   tag height bands. Its `DRY_RUN = true` still applies to the older entries;
   Red/Blue use their separate mechanism-enable setting.
 - `navigation/PreloadedHiveAutoRoute.java`: mirrored route and stage sequence.
@@ -217,38 +212,13 @@ gated batches and jam behavior. These do not reproduce physical nectar flow.
 
 ## Intake and gate coordination
 
-Primary Red/Blue and backup autos initialize the intake encoder controller without
-running it during INIT. At Play, intake and gate capture their current positions
-and HOLD; they keep holding through route travel and between batches. Intake
-uses the shared 435-RPM motor profile and forward target.
-
-Before driving toward each shooting position, Shoot1 starts at 3200 RPM reverse
-and intake starts forward while the gate holds. Shoot1 stays spinning throughout
-the shooting batch, including tag waits and gaps between feed pulses.
-The gate stays in position HOLD until the existing RPM/pose/tag checks permit
-each feed pulse, then runs at 80 RPM in reverse. During a feed pulse, intake holds if gate
-feedback is too slow or jam recovery is stopping/reversing/restarting; it resumes
-when gate motion is healthy. Between pulses, intake and gate hold while Shoot1 keeps spinning. After the
-batch, Shoot1 stops and intake/gate hold again. Gate progress counting and recovery remain active.
-
-Pickups run the same intake subsystem forward at 435 RPM, then return it to HOLD.
-Hold captures the encoder target once per transition; repeated commands do not
-follow an external push. Intake telemetry shows RUN/HOLD, commanded/measured RPM
-and hold target/error. STOP, positioning faults and final OpMode cleanup release
-holding torque and stop all mechanisms. Dry run still initializes no mechanisms.
-
-Gate speed and direction follow the validated TeleTourney settings through
-`RobotConfig.TeleTourney.GATE_RPM` (80) and `RobotConfig.GateMotor.START_REVERSED`
-(true). Auto feed-progress counting treats negative encoder travel as feeding;
-jam recovery travels in the opposite direction and must regain that travel
-before crediting feed progress.
-
-Gate feeding starts only at the shooting pose, after measured Shoot1 RPM is
-within 150 RPM of the signed 3200-RPM target for 0.25 seconds and applicable tag
-checks pass. Spin-up starts on every shooting approach, including refills and
-backup batches. Pickups and parking keep Shoot1 off. Movement, gate recovery
-and telemetry updates remain nonblocking during spin-up.
-
+At Play intake and gate capture their current positions and HOLD. Before each
+shooting approach, Shoot1 spins up and intake starts forward while the gate holds.
+At the shooting pose, continuous feeding follows the RPM startup gate described
+above. Jam recovery remains nonblocking and pauses intake until gate motion resumes.
+After each phase, Shoot1 stops and intake/gate return to HOLD. STOP/fault/final cleanup
+releases holding torque and stops the mechanisms. Pickups use the same forward
+435-RPM intake target as teleop. Gate speed/direction use the shared teleop settings.
 
 ## Flower servo deployment
 

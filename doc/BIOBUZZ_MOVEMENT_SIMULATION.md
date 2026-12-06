@@ -11,8 +11,8 @@ corridor from the actual pose. All seven stages are attempted before parking.
 Stalled intermediate parking waypoints are skipped; a stalled final leg stops
 without claiming arrival. STOP or an unusable Pinpoint pose still stops driving.
 
-The build and all **478 tests passed**. Simulations inject a movement stall into
-each primary stage for both alliances, plus failed tag waits at all four shooting
+The build and all **488 tests passed**. Simulations inject a movement stall into
+each primary stage for both alliances, plus failed shooting waits at all four shooting
 stages. Every such run attempts all seven stages and parks. Sampled recovery
 paths pass nominal hive-frame/field-clearance checks. Progress-timer tests also
 cover long successful moves, stalled turns and flickering tags.
@@ -26,14 +26,15 @@ It does not model Pedro dynamics, friction, acceleration, actual feeding, servo
 transit or camera latency. Actual robot times require measured speed/load data.
 
 Garden final approach and hold share a **2-second intake budget**. Flowers retain
-their 1.5-second pickup hold. The simulator assumes four available per pickup
-for synthetic shot testing; real garden count remains UNKNOWN. Twenty-ms model
+their 1.5-second pickup hold. Live simulations use the production continuous-shot controller, ideal RPM/gate
+feedback, and a two-second feed duration. Nectar counts and tip outcomes remain
+UNKNOWN; the explicit driving-only simulator still uses hypothetical four-count inventory. Twenty-ms model
 steps can make a 1.5-second hold appear as 1.52 seconds.
 
 | Pickup | Faster travel to approach | Final approach | Hold | Total | Slower travel to approach | Final approach | Hold | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Garden | 1.94 s | 0.24 s | 1.78 s | **3.96 s** | 7.54 s | 0.70 s | 1.32 s | **9.56 s** |
-| Flower 1 | 1.12 s | 0.24 s | 1.52 s | **2.88 s** | 3.88 s | 0.68 s | 1.50 s | **6.06 s** |
+| Garden | 1.90 s | 0.24 s | 1.78 s | **3.92 s** | 7.54 s | 0.70 s | 1.32 s | **9.56 s** |
+| Flower 1 | 1.12 s | 0.24 s | 1.52 s | **2.88 s** | 3.98 s | 0.70 s | 1.52 s | **6.20 s** |
 | Flower 2 | 0.98 s | 0.24 s | 1.52 s | **2.74 s** | 3.80 s | 0.68 s | 1.50 s | **5.98 s** |
 
 Both alliances have the same modeled timing. Pickup total includes travel from
@@ -41,14 +42,14 @@ the previous shot and ends before retreat. Final approach is at normal speed.
 
 | Stage complete (cumulative from Play) | Faster | Slower |
 | --- | ---: | ---: |
-| Preload shot | 5.94 s | 8.10 s |
-| Garden pickup | 9.90 s | 17.66 s |
-| Garden batch shot | 16.76 s | 30.58 s |
-| Flower 1 pickup | 19.64 s | 36.64 s |
-| Flower 1 batch shot | 26.82 s | 50.96 s |
-| Flower 2 pickup | 29.56 s | 56.94 s |
-| Flower 2 batch shot | 35.48 s | 66.62 s |
-| Park | **36.80 s** | **72.02 s** |
+| Preload shot | 3.32 s | 5.44 s |
+| Garden pickup | 7.24 s | 15.00 s |
+| Garden batch shot | 11.70 s | 25.52 s |
+| Flower 1 pickup | 14.58 s | 31.72 s |
+| Flower 1 batch shot | 19.08 s | 43.46 s |
+| Flower 2 pickup | 21.82 s | 49.44 s |
+| Flower 2 batch shot | 25.42 s | 56.76 s |
+| Park | **26.82 s** | **62.08 s** |
 
 These are unlimited-practice scenarios, not proof of meeting a 30-second match
 deadline. Current backup modes also use full-speed pickups but retain their

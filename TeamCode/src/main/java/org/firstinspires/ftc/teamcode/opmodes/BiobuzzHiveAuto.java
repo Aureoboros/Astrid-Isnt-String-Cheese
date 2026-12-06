@@ -26,6 +26,7 @@ import org.firstinspires.ftc.teamcode.localization.CameraMountPose;
 import org.firstinspires.ftc.teamcode.localization.PanPoseGate;
 import org.firstinspires.ftc.teamcode.localization.LimelightPipelineConfiguration;
 import org.firstinspires.ftc.teamcode.control.HiveShotController;
+import org.firstinspires.ftc.teamcode.control.ContinuousAutoShot;
 import org.firstinspires.ftc.teamcode.control.GardenPickupWindow;
 import org.firstinspires.ftc.teamcode.control.PollenBatchInventory;
 import org.firstinspires.ftc.teamcode.control.LimelightPanController;
@@ -190,7 +191,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         if (gateMotor != null) {
           telemetry.addData("Shoot1 selected RPM", "%.0f", PreloadedHiveAutoConfig.SHOOT_RPM);
           telemetry.addData("Gate selected RPM", "%.0f", PreloadedHiveAutoConfig.GATE_RPM);
-          telemetry.addLine("LIVE: intake pickups + gated shooting; camera holds center for tag-height confirmation");
+          telemetry.addLine("LIVE: intake pickups + continuous shooting; tag/tip observations are telemetry only");
         }
         telemetry.addLine("Live pickups/counting require separate commissioning; counts are timed estimates.");
         telemetry.addLine(allowAllianceSelection()
@@ -497,6 +498,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   }
 
   private boolean shootBatch(int minTag, boolean requireTip, HiveTipDetector detector, boolean requireHighTag) {
+    if (usesGateFeeder() && mechanismsEnabled()) { return shootContinuously(minTag, detector); }
     if ((!inventory.isKnown() || inventory.getRemaining() != PollenBatchInventory.CAPACITY)
         && !recovery.allowsUnknownInventory()) {
       status = "Shot blocked: four-pollen expected batch required"; return false;
@@ -611,6 +613,78 @@ public class BiobuzzHiveAuto extends LinearOpMode {
     } finally {
       if (!accounted) { inventory.invalidate(); }
       finishActionMechanisms(); follower.breakFollowing();
+    }
+  }
+
+  /** Fresh timing and gate recovery for every shooting phase, including after failed earlier phases. */
+  private boolean shootContinuously(int minTag, HiveTipDetector detector) {
+    holdMechanisms(); // HOLD clears a previous gate jam fault/retry latch before this new attempt.
+    singleShooter.setState(true, PreloadedHiveAutoConfig.SHOOT_REVERSED, PreloadedHiveAutoConfig.SHOOT_RPM);
+    double now = clock.seconds(), previousTime = now;
+    ContinuousAutoShot shot = new ContinuousAutoShot(now,
+        PreloadedHiveAutoConfig.CONTINUOUS_SHOOT_FEED_SECONDS,
+        PreloadedHiveAutoConfig.SHOOT_BATCH_TIMEOUT_SECONDS);
+    AutoStepProgress progress = new AutoStepProgress(now, PreloadedHiveAutoConfig.STEP_STUCK_SECONDS);
+    GateFeedProgress travel = new GateFeedProgress(RobotConfig.GateMotor.TICKS_PER_REVOLUTION,
+        (PreloadedHiveAutoConfig.GATE_REVERSED ? -1 : 1) * PreloadedHiveAutoConfig.GATE_RPM);
+    boolean wasFeeding = false, tipPreviouslyConfirmed = detector.isTipped();
+    follower.holdPoint(pose(target), false);
+    try {
+      while (opModeIsActive() && clock.seconds() < scoringDeadline()) {
+        follower.update();
+        if (!healthy()) { return false; }
+        try {
+          updateTags();
+          detector.update(clock.seconds(), tags.getResultTimestamp(), tags.getObservations());
+        } catch (RuntimeException visionError) {
+          telemetry.addData("Shot vision unavailable", visionError.getMessage());
+        } // Vision is telemetry only for continuous batches; tag loss does not prevent feeding.
+        now = clock.seconds();
+        gateMotor.setState(shot.feederOn(), PreloadedHiveAutoConfig.GATE_REVERSED, PreloadedHiveAutoConfig.GATE_RPM);
+        boolean running = gateMotor.getRecoveryState() == GateJamRecoveryController.State.RUNNING;
+        double advance = wasFeeding ? travel.update(gateMotor.getPositionTicks(), running, now-previousTime) : 0;
+        previousTime = now;
+        double rpmError = Math.abs(singleShooter.getActualRpm() - singleShooter.getCommandedRpm());
+        Pose current = follower.getPose();
+        double angle = Math.toRadians(target.getHeadingDegrees()) - current.getHeading();
+        boolean poseReady = positionWithinTolerance(Math.hypot(target.getX()-current.getX(), target.getY()-current.getY()))
+            && Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle))) <= Math.toRadians(5);
+        shot.update(now, Double.isFinite(rpmError) && rpmError <= 150, poseReady, advance,
+            gateMotor.getRecoveryState() == GateJamRecoveryController.State.FAULT);
+        progress.continuousShooting(now, shot.feederOn(), shot.getFedSeconds(), rpmError);
+        if (!shot.isDone() && progress.expired(now)) {
+          status = "Continuous shot stalled for 5 seconds: " + actionFailureNextStep(); return false;
+        }
+        singleShooter.setActive(shot.shooterOn());
+        if (!shot.feederOn()) {
+          gateMotor.setState(false, PreloadedHiveAutoConfig.GATE_REVERSED, PreloadedHiveAutoConfig.GATE_RPM);
+        }
+        if (shot.feederOn() && !wasFeeding) {
+          travel.start(gateMotor.getPositionTicks());
+          gateMotor.setState(true, PreloadedHiveAutoConfig.GATE_REVERSED, PreloadedHiveAutoConfig.GATE_RPM);
+          running = gateMotor.getRecoveryState() == GateJamRecoveryController.State.RUNNING;
+        }
+        autoIntake.setState(shot.intakeOn(running), IntakeSubsystem.Direction.FORWARD);
+        wasFeeding = shot.feederOn();
+        telemetry.addData("Shot cluster", "%d-%d", minTag, minTag+3);
+        telemetry.addData("Continuous shot state", shot.getState());
+        telemetry.addData("Continuous feed time / target", "%.2f / %.2f s", shot.getFedSeconds(),
+            PreloadedHiveAutoConfig.CONTINUOUS_SHOOT_FEED_SECONDS);
+        telemetry.addData("Shot tag gate", "Disabled; tag/tip observations are telemetry only");
+        telemetry.addData("Shot nectar count", "Unknown: continuous timed feed");
+        status = "Continuous shooting: " + shot.getState();
+        show();
+        if (shot.isDone()) {
+          if (!tipPreviouslyConfirmed && detector.isTipped()) { confirmedTips++; }
+          return shot.getState() == ContinuousAutoShot.State.COMPLETE;
+        }
+        idle();
+      }
+      status = "STOP/parking deadline: interrupt continuous shooting"; return false;
+    } finally {
+      inventory.invalidate(); // Continuous feeding cannot prove that exactly four nectars were discharged.
+      finishActionMechanisms();
+      follower.breakFollowing();
     }
   }
 

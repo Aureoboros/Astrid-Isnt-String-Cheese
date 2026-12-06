@@ -225,3 +225,15 @@ up failed stages and continues; `HiveAutoRoute.recoverToApproach()` routes the
 next stage through the outer corridor from the measured current pose. Parking
 is attempted at the end; stalled parking waypoints advance toward the final
 parking target. TeleTourney and TeleTourneyDouble are unchanged.
+
+## Continuous autonomous shooting
+
+Primary Red/Blue and backup autos use `BiobuzzHiveAuto.shootContinuously()` and
+`control/ContinuousAutoShot.java`. Tune
+`PreloadedHiveAutoConfig.CONTINUOUS_SHOOT_FEED_SECONDS` (2 seconds of credited
+forward gate travel) and `SHOOT_BATCH_TIMEOUT_SECONDS` (20 seconds). Gate starts
+after Shoot1 is within 150 RPM of target at the shooting pose for 0.25 seconds.
+Intake/gate remain on throughout feeding except jam recovery; no pulse gaps or
+tag/tip gating. Every shooting phase has fresh state and resets prior gate faults.
+Counts become UNKNOWN; stage errors do not block later phases when drive is healthy.
+Legacy `HiveShotController` pulse behavior and tournament teleop controls are unchanged.

@@ -20,6 +20,8 @@ public final class PreloadedHiveAutoConfig {
   // Feedback fault guard, independent of the operator-disabled movement deadlines.
   public static final double FEED_PROGRESS_FAULT_SECONDS = 10;
   public static final double SHOOT_BATCH_TIMEOUT_SECONDS = 20;
+  /** Continuous gate feed per shooting phase; timing is not a measured nectar count. */
+  public static final double CONTINUOUS_SHOOT_FEED_SECONDS = 2;
   // Retains the operator-requested untimed field test, including live mechanisms.
   public static final boolean UNLIMITED_DRIVING_TEST = true;
   // Operator requested no movement timeouts for driving-only practice; STOP/fault checks remain.
@@ -88,6 +90,8 @@ public final class PreloadedHiveAutoConfig {
         && HiveAutoConfig.FEED_PULSE_SECONDS <= .5 && CameraPanConfig.travelReady()
         && Double.isFinite(FEED_PROGRESS_FAULT_SECONDS) && FEED_PROGRESS_FAULT_SECONDS > 0
         && Double.isFinite(SHOOT_BATCH_TIMEOUT_SECONDS) && SHOOT_BATCH_TIMEOUT_SECONDS > 0
+        && Double.isFinite(CONTINUOUS_SHOOT_FEED_SECONDS) && CONTINUOUS_SHOOT_FEED_SECONDS > 0
+        && CONTINUOUS_SHOOT_FEED_SECONDS < SHOOT_BATCH_TIMEOUT_SECONDS
         && Double.isFinite(GARDEN_PICKUP_MAX_SECONDS) && GARDEN_PICKUP_MAX_SECONDS > 0;
   }
 }

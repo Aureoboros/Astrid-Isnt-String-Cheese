@@ -33,14 +33,12 @@ tolerances, unlimited movement budget, action-error continuation and
 STOP checks. Backup routes retain their previous frozen-position fault behavior;
 the new five-second skip-on-stall policy applies to the primary four-batch modes.
 
-Backup shots use fixed four-feed batches at the
-existing **3200-RPM reverse Shoot1 / 80-RPM reverse gate** settings. They wait
-for shooter RPM and robot pose, retain gate jam/feed fault checks, and credit
-feed pulses from gate encoder movement. They do not require a visible high tag
-or end a batch on a high-to-low tip. This lets the third batch be attempted even
-if the first two tipped the hive; it does not claim a tip or guarantee nectar
-delivery from that unchanged shooting pose. The primary four-batch autos retain
-their high-tag and tip-confirmation behavior.
+Backup shots use the same continuous feed as primary Red/Blue: **3200-RPM reverse
+Shoot1 / 80-RPM reverse gate / 435-RPM forward intake**. Each reached shooting phase
+runs a fresh two-second encoder-credited feed after RPM/pose readiness. Missing tags,
+an already tipped hive or a previous batch failure do not suppress the next phase.
+Counts remain UNKNOWN, without a nectar sensor. See
+[continuous live operation](BIOBUZZ_PRELOADED_HIVE_AUTO.md#live-mechanism-operation).
 
 The existing autonomous end-pose/alliance handoff is retained, so TeleTourney or
 TeleOpTourney can continue bumper navigation from the actual parked pose.
@@ -54,8 +52,8 @@ Quick edits:
 - `config/PreloadedHiveAutoConfig.java`: dry run, motor RPM, offsets and tolerances.
 
 Validation covers registration, exact stage order, all three shots at hive 1,
-12-feed inventory accounting, mirrored route/field clearance simulations in
-dry and synthetic-live modes, and fixed-batch RPM/pose guards. These are offline
+continuous feeding and unknown-inventory continuation, mirrored route/field clearance simulations in
+dry and synthetic-live modes, and continuous-feed RPM/pose startup guards. These are offline
 checks; real pickup/feeding behavior and field clearance still need robot testing.
 
 ## Intake and gate coordination
@@ -65,14 +63,9 @@ running it during INIT. At Play, intake and gate capture their current positions
 and HOLD; they keep holding through route travel and between batches. Intake
 uses the shared 435-RPM motor profile and forward target.
 
-Before driving toward each shooting position, Shoot1 starts at 3200 RPM reverse
-and intake starts forward while the gate holds. Shoot1 stays spinning throughout
-the shooting batch, including tag waits and gaps between feed pulses.
-The gate stays in position HOLD until the existing RPM/pose/tag checks permit
-each feed pulse, then runs at 80 RPM in reverse. During a feed pulse, intake holds if gate
-feedback is too slow or jam recovery is stopping/reversing/restarting; it resumes
-when gate motion is healthy. Between pulses, intake and gate hold while Shoot1 keeps spinning. After the
-batch, Shoot1 stops and intake/gate hold again. Gate progress counting and recovery remain active.
+Before each shooting approach, Shoot1 spins up and intake starts forward while the
+gate holds. Each reached shooting phase then feeds continuously at the shared settings,
+with intake pausing only during gate jam recovery. Stage cleanup restores HOLD/OFF.
 
 Pickups run the same intake subsystem forward at 435 RPM, then return it to HOLD.
 Hold captures the encoder target once per transition; repeated commands do not
@@ -87,8 +80,7 @@ jam recovery travels in the opposite direction and must regain that travel
 before crediting feed progress.
 
 Gate feeding starts only at the shooting pose, after measured Shoot1 RPM is
-within 150 RPM of the signed 3200-RPM target for 0.25 seconds and applicable tag
-checks pass. Spin-up starts on every shooting approach, including refills and
+within 150 RPM of the signed 3200-RPM target for 0.25 seconds. Tags are telemetry only for continuous shooting. Spin-up starts on every shooting approach, including refills and
 backup batches. Pickups and parking keep Shoot1 off. Movement, gate recovery
 and telemetry updates remain nonblocking during spin-up.
 
