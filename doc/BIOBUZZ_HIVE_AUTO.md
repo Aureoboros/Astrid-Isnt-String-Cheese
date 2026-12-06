@@ -45,8 +45,8 @@ Shooting poses are team-chosen estimates, NOT FIRST-prescribed positions or veri
 | Clear wall | (−36, −51, 90) | (36, 51, -90) |
 | First approach | (−36, −40, 90) | (36, 40, -90) |
 | Shooting batch 1 (hive side 1): initially raised cell (Limelight fix here) | (−12.75, −40, 90) | (12.75, 40, -90) |
-| Flower 1 intake approach → pickup | (−50.43, −24, 180) → (−58.43, −24, 180) | (50.43, 24, 0) → (58.43, 24, 0) |
-| Flower 2 intake approach → pickup | (−24, 50.43, 90) → (−24, 58.43, 90) | (24, −50.43, -90) → (24, −58.43, -90) |
+| Flower 1 intake approach → pickup | (−44.93, −24, 180) → (−52.93, −24, 180) | (44.93, 24, 0) → (52.93, 24, 0) |
+| Flower 2 intake approach → pickup | (−24, 44.93, 90) → (−24, 52.93, 90) | (24, −44.93, -90) → (24, −52.93, -90) |
 | Shooting batches 2 and 3 (hive side 2): opposite cell | (−12.75, 40, -90) | (12.75, −40, 90) |
 | Outside transit corridor | X = −44 | X = 44 |
 | Nominal loading-zone park | (−60, 36, 180) | (60, −36, 0) |

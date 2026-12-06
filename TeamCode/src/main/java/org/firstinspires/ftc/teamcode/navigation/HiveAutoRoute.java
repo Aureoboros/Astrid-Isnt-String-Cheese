@@ -4,6 +4,7 @@ import org.firstinspires.ftc.teamcode.localization.FieldHeading;
 import org.firstinspires.ftc.teamcode.config.HiveNavigationConfig;
 import org.firstinspires.ftc.teamcode.config.PreloadedHiveAutoConfig;
 import org.firstinspires.ftc.teamcode.config.RobotConfig;
+import org.firstinspires.ftc.teamcode.config.FlowerServoConfig;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -103,10 +104,10 @@ public class HiveAutoRoute {
       case SECOND_INITIAL_SHOT:
         return points(redFlowerApproach(Stage.FLOWER_2_PICKUP), new Waypoint(-24, 40, -90), new Waypoint(-12.75, 40, -90));
       case GARDEN_PICKUP:
-        return points(new Waypoint(-44, 40, -90), new Waypoint(-44, -52, -90), new Waypoint(-60, -52, -90));
+        return points(new Waypoint(-44, 40, -90), new Waypoint(-44, -52, -90), new Waypoint(redGardenX(), -52, -90));
       case SECOND_REFILL_SHOT:
         // Reverse away from the garden wall before turning; do not rotate an 18-inch robot at Y=-60.
-        return points(new Waypoint(-60, -52, -90), new Waypoint(-44, -52, 0),
+        return points(new Waypoint(redGardenX(), -52, -90), new Waypoint(-44, -52, 0),
             new Waypoint(-44, 40, 0), new Waypoint(-12.75, 40, -90));
       default: throw new IllegalArgumentException("Unknown stage");
     }
@@ -116,9 +117,13 @@ public class HiveAutoRoute {
   public Waypoint pickupTarget(Stage stage) {
     switch (stage) {
       case FLOWER_1_PICKUP: case FLOWER_2_PICKUP: return points(redFlowerTarget(stage)).get(0);
-      case GARDEN_PICKUP: return points(new Waypoint(-60, -60, -90)).get(0);
+      case GARDEN_PICKUP: return points(new Waypoint(redGardenX(), -60, -90)).get(0);
       default: throw new IllegalArgumentException("Not a pickup stage");
     }
+  }
+
+  protected static double redGardenX() {
+    return -60 + PreloadedHiveAutoConfig.GARDEN_STRAFE_BACKOFF_INCHES;
   }
 
   private static Waypoint redFlowerTarget(Stage stage) {
@@ -127,7 +132,8 @@ public class HiveAutoRoute {
     // Retrieval depth is a nominal wall-clearance proxy, not a certified flower envelope.
     double wallDistance = RobotConfig.Autonomous.START_LENGTH_INCHES / 2
         + PreloadedHiveAutoConfig.FLOWER_PICKUP_DEPTH_INCHES
-        + PreloadedHiveAutoConfig.FLOWER_PICKUP_CLEARANCE_INCHES - reach;
+        + PreloadedHiveAutoConfig.FLOWER_PICKUP_CLEARANCE_INCHES
+        + FlowerServoConfig.DEPLOYED_EXTENSION_INCHES - reach;
     double center = BiobuzzFieldMap.HALF_FIELD_INCHES - wallDistance;
     if (stage == Stage.FLOWER_1_PICKUP) { return new Waypoint(-center, -24, 180); }
     if (stage == Stage.FLOWER_2_PICKUP) { return new Waypoint(-24, center, 90); }

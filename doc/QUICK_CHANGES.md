@@ -146,3 +146,17 @@ Upload `config/limelight/BIOBUZZ_OfficialAxes_RaisedBlue.fmap` to pipeline 0 and
 deploy the updated app together. `tools/field_map/orient_fmap.py` rotates original
 source-frame maps clockwise 90°; never feed its output back into it. See
 [Bumper/field comparison](BUMPER_HIVE_POSITIONS.md) for current coordinates.
+
+
+## Flower arm in autonomous
+
+`FlowerServoConfig.java`: min/max **0.83/0.92**, start/stow **0.83**,
+`AUTO_PICKUP_POSITION=0.91`, `DEPLOYED_EXTENSION_INCHES=5.5`. These values are
+shared with the flower tests. `FlowerServoSubsystem.java` commands deployment;
+`BiobuzzHiveAuto.java` deploys before flower approaches and retracts in stage
+cleanup. Both primary and backup Red/Blue modes inherit it. `HiveAutoRoute`
+adds the 5.5-in correction to flower wall distance exactly once.
+
+Garden lateral clearance: `PreloadedHiveAutoConfig.GARDEN_STRAFE_BACKOFF_INCHES=3`
+changes approach/pickup/retreat X from ±60 to ±57 for both alliances and backups.
+`GARDEN_PICKUP_STANDOFF_INCHES=3` separately controls the Y pickup standoff.

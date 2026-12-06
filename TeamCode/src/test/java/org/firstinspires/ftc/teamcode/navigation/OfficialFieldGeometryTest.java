@@ -6,6 +6,7 @@ import java.util.List;
 import org.junit.Test;
 import org.firstinspires.ftc.teamcode.config.PreloadedHiveAutoConfig;
 import org.firstinspires.ftc.teamcode.config.RobotConfig;
+import org.firstinspires.ftc.teamcode.config.FlowerServoConfig;
 import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
 import org.firstinspires.ftc.teamcode.navigation.HiveAutoRoute.Stage;
 
@@ -27,7 +28,8 @@ public final class OfficialFieldGeometryTest {
           double seamCoordinate = stage == Stage.FLOWER_1_PICKUP ? target.getY() : target.getX();
           assertEquals(24*sign, seamCoordinate, 1e-9);
           double wallToFront = 72 - Math.abs(wallCoordinate) - RobotConfig.Autonomous.START_LENGTH_INCHES/2;
-          assertEquals(4.57, wallToFront, 1e-9); // 3.57-in nominal depth + 1-in approach margin.
+          assertEquals(10.07, wallToFront, 1e-9); // Previous 4.57-in gap plus deployed 5.5-in arm.
+          assertEquals(4.57, wallToFront - FlowerServoConfig.DEPLOYED_EXTENSION_INCHES, 1e-9);
           assertTrue(field.footprintInsideField(target));
           List<Waypoint> approach = route.approach(stage);
           Waypoint start = approach.get(approach.size()-1);
@@ -48,6 +50,35 @@ public final class OfficialFieldGeometryTest {
         double heading = Math.toRadians(end.getHeadingDegrees());
         assertEquals(0, Math.cos(heading), 1e-9);
         assertTrue(end.getY()*Math.sin(heading) < 0); // Forward ray heads toward the hive, not away.
+      }
+    }
+  }
+
+  @Test public void deployedFiveAndHalfInchComponentClearsWallsAndNominalFrameDuringFlowerApproaches() {
+    BiobuzzFieldMap field = new BiobuzzFieldMap(18,18);
+    for (Alliance alliance : Alliance.values()) {
+      for (HiveAutoRoute route : Arrays.asList(new PreloadedHiveAutoRoute(alliance),new BackupHiveAutoRoute(alliance))) {
+        Waypoint previous = field.startPose(route.start());
+        for (Stage stage : route.stages()) {
+          java.util.ArrayList<Waypoint> points = new java.util.ArrayList<>(route.approach(stage));
+          if (stage.isPickup()) { points.add(route.pickupTarget(stage)); }
+          boolean flower = stage == Stage.FLOWER_1_PICKUP || stage == Stage.FLOWER_2_PICKUP;
+          for (Waypoint next : points) {
+            if (flower) {
+              double startHeading = Math.toRadians(previous.getHeadingDegrees());
+              double turn = Math.toRadians(next.getHeadingDegrees()) - startHeading;
+              turn = Math.atan2(Math.sin(turn),Math.cos(turn));
+              for (int sample=0;sample<=100;sample++) {
+                double t=sample/100.0, heading=startHeading+t*turn;
+                double tipX=previous.getX()+t*(next.getX()-previous.getX())+14.5*Math.cos(heading);
+                double tipY=previous.getY()+t*(next.getY()-previous.getY())+14.5*Math.sin(heading);
+                assertTrue("Extended arm outside wall",Math.abs(tipX)<=72&&Math.abs(tipY)<=72);
+                assertFalse("Extended arm intersects nominal frame",Math.abs(tipX)<49.46/2&&Math.abs(tipY)<38.95/2);
+              }
+            }
+            previous=next;
+          }
+        }
       }
     }
   }

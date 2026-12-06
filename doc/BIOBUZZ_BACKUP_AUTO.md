@@ -17,8 +17,8 @@ It does not visit flower 2 or shoot at hive 2.
 | --- | --- | --- |
 | Start | (36, 63, −90°) | (−36, −63, 90°) |
 | Hive 1, all three batches | (12.75, 40, −90°) | (−12.75, −40, 90°) |
-| Garden pickup, 3-inch standoff | (60, 57, 90°) | (−60, −57, −90°) |
-| Flower 1 pickup | (58.43, 24, 0°) | (−58.43, −24, 180°) |
+| Garden pickup, 3-inch standoff | (57, 57, 90°) | (−57, −57, −90°) |
+| Flower 1 pickup | (52.93, 24, 0°) | (−52.93, −24, 180°) |
 | Park | (61, −48, 0°) | (−61, 48, 180°) |
 
 Coordinates are inches from field center; headings follow the existing field
@@ -90,3 +90,8 @@ within 150 RPM of the signed 3200-RPM target for 0.25 seconds and applicable tag
 checks pass. Spin-up starts on every shooting approach, including refills and
 backup batches. Pickups and parking keep Shoot1 off. Movement, gate recovery
 and telemetry updates remain nonblocking during spin-up.
+
+
+Flower 1 approach uses `flowerServo` **0.91** and a **5.5-in shorter approach**;
+Play and post-pickup commands are **0.83**. Garden remains stowed. Shared flower
+pickup geometry and servo deployment match the primary autos.

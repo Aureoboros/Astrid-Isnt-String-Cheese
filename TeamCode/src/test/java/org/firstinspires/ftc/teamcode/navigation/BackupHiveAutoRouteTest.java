@@ -29,8 +29,9 @@ public final class BackupHiveAutoRouteTest {
         }
       }
       assertEquals(2,pickups); assertEquals(12,inventory.getTotalFed()); assertEquals(0,inventory.getRemaining());
+      assertEquals(a==Alliance.BLUE?57:-57,route.pickupTarget(Stage.GARDEN_PICKUP).getX(),1e-9);
       assertEquals(a==Alliance.BLUE?57:-57,route.pickupTarget(Stage.GARDEN_PICKUP).getY(),1e-9);
-      assertEquals(a==Alliance.BLUE?58.43:-58.43,route.pickupTarget(Stage.FLOWER_1_PICKUP).getX(),1e-9);
+      assertEquals(a==Alliance.BLUE?52.93:-52.93,route.pickupTarget(Stage.FLOWER_1_PICKUP).getX(),1e-9);
     }
   }
 

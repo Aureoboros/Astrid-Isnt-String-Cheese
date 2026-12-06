@@ -52,10 +52,10 @@ public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
         // Do not blend a 180-degree turn with the first 31.25-inch strafe.
         return points(new Waypoint(-44, -40, 90), new Waypoint(-44, -40, -90),
             new Waypoint(-44, -52, -90),
-            new Waypoint(-60, -52, -90));
+            new Waypoint(redGardenX(), -52, -90));
       case FIRST_REFILL_SHOT:
         // Back out to the garden approach before turning; return to the SAME first side.
-        return points(new Waypoint(-60, -52, -90), new Waypoint(-44, -52, -90),
+        return points(new Waypoint(redGardenX(), -52, -90), new Waypoint(-44, -52, -90),
             new Waypoint(-44, -52, 90),
             new Waypoint(-44, -40, 90), new Waypoint(-12.75, -40, 90));
       case FLOWER_1_PICKUP:

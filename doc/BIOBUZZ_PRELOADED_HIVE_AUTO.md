@@ -97,33 +97,33 @@ rotated 180 degrees. With an 18-inch starting length:
 | --- | --- | --- |
 | Start | (-36, -63, 90°), RED_B1_AUDIENCE | (36, 63, −90°), BLUE_E6_FAR |
 | Batches 1 and 2, side 1 | (-12.75, -40, 90°) | (12.75, 40, −90°) |
-| Garden pickup | (-60, -57, −90°) | (60, 57, 90°) |
-| Flower 1 pickup | (-58.43, -24, 180°) | (58.43, 24, 0°) |
+| Garden pickup | (-57, -57, −90°) | (57, 57, 90°) |
+| Flower 1 pickup | (-52.93, -24, 180°) | (52.93, 24, 0°) |
 | Batches 3 and 4, side 2 | (-12.75, 46, −90°) | (12.75, -46, 90°) |
-| Flower 2 pickup | (-24, 58.43, 90°) | (24, -58.43, −90°) |
+| Flower 2 pickup | (-24, 52.93, 90°) | (24, -52.93, −90°) |
 | Park center: nearest inner corner | (-61, 48, 180°) | (61, -48, 0°) |
 
-Garden approach ends at Red (−60, −52, −90°), mirrored for Blue. It uses an
+Garden approach ends at Red (−57, −52, −90°), mirrored for Blue. It uses an
 5-inch intake creep to the garden pickup and reverses back to the approach before
 turning in the outer corridor. This new garden leg needs physical reach/clearance
 verification.
 
 Garden transit now separates the initial strafe from the 180° turn. Blue goes
 from the first shot `(12.75, 40, −90°)` to `(44, 40, −90°)`, turns in place to
-`(44, 40, 90°)`, then travels to `(44, 52, 90°)`, `(60, 52, 90°)` and the garden
-pickup `(60, 57, 90°)`. `GARDEN_PICKUP_STANDOFF_INCHES = 3` stops three inches
+`(44, 40, 90°)`, then travels to `(44, 52, 90°)`, `(57, 52, 90°)` and the garden
+pickup `(57, 57, 90°)`. `GARDEN_PICKUP_STANDOFF_INCHES = 3` stops three inches
 short of the original pickup pose to account for stored nectar depth.
 Return travel also strafes to the corridor before turning
-in place. Red mirrors each pose by 180°. Garden and shooting endpoints retain their existing field-frame coordinates.
+in place. Red mirrors each pose by 180°. Shooting endpoints retain their existing field-frame coordinates. `GARDEN_STRAFE_BACKOFF_INCHES = 3` shortens the lateral garden approach from X=±60 to X=±57, including the pickup and retreat; it is independent of the 3-inch Y standoff for stored nectar depth.
 `Approach waypoint` and `Move signed field error X / Y` telemetry identify which
 leg is active and whether the position error is decreasing. Pinpoint pod offsets remain −2 inches back and −1 inch right in `RobotConfig.Pinpoint`.
 
 Pickup poses are robot-center positions, not flower centers. Both flowers now
 use the same nominal wall-distance calculation: **robot half-length + 3.57-in
-retrieval depth + 1-in clearance − explicitly configured intake reach**. For an
-18-in robot with zero added reach, the center is 13.57 in from the wall, yielding
-Flower 1 at Red (−58.43,−24) / Blue (58.43,24), and Flower 2 at Red (−24,58.43) /
-Blue (24,−58.43). Both final creeps are **8 inches** at reduced drive power.
+retrieval depth + 1-in clearance + 5.5-in deployed flower arm − configured intake reach**. For an
+18-in robot with zero added reach, the center is 19.07 in from the wall, yielding
+Flower 1 at Red (−52.93,−24) / Blue (52.93,24), and Flower 2 at Red (−24,52.93) /
+Blue (24,−52.93). Both final creeps are **8 inches** at reduced drive power.
 
 The previous 6-in depth, 3-in extra reach and additional 4-in flower-2 reach are
 removed. The nominal depth comes from TU06 Figure 9-12's retrieval opening; it is
@@ -247,3 +247,13 @@ within 150 RPM of the signed 3200-RPM target for 0.25 seconds and applicable tag
 checks pass. Spin-up starts on every shooting approach, including refills and
 backup batches. Pickups and parking keep Shoot1 off. Movement, gate recovery
 and telemetry updates remain nonblocking during spin-up.
+
+
+## Flower servo deployment
+
+At Play, `flowerServo` on Control Hub servo port 1 moves to **0.83**. Before
+each flower approach it moves to **0.91** and remains deployed throughout the
+pickup. Stage cleanup retracts it to **0.83** before continuing. Garden pickup
+keeps it stowed. STOP/fault disables PWM; dry run commands no servo. The shared
+5.5-in extension correction shifts both flower targets back once. See
+[Flower servo setup](FLOWER_SERVO_SETUP.md) for presets and tests.

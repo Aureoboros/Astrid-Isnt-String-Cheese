@@ -18,9 +18,9 @@ Coordinates are field-center inches and describe the **robot center**. Heading
 
 | Target | Red: X, Y, heading | Blue: X, Y, heading |
 | --- | --- | --- |
-| Garden pickup | −60, −57, −90° | 60, 57, 90° |
-| Flower 1 pickup | −58.43, −24, 180° | 58.43, 24, 0° |
-| Flower 2 pickup | −24, 58.43, 90° | 24, −58.43, −90° |
+| Garden pickup | −57, −57, −90° | 57, 57, 90° |
+| Flower 1 pickup | −52.93, −24, 180° | 52.93, 24, 0° |
+| Flower 2 pickup | −24, 52.93, 90° | 24, −52.93, −90° |
 | Park | −61, 48, 180° | 61, −48, 0° |
 
 Flower/garden markers show the **programmed robot-center position during pickup**,
@@ -59,9 +59,9 @@ supplied TU06 edition; it does not establish whether a newer Team Update exists.
 | --- | --- | --- |
 | Field and audience | §9.2 p.64; Figures 9-4/9-5 p.67; §9.5 p.68 | Nominal 144 × 144 in, 24-in tiles, audience at row 1; red on the left. Our field-center origin, +X right and +Y away from the audience agree with this orientation. The numeric origin and heading convention are team choices. |
 | Hive placement | Figure 9-2 p.65; §9.6 p.69; Figure 9-17 p.77 | **Previous drawing was wrong:** hives are side by side in X, not one above the other in Y. Red occupies the central C3/C4 area; blue D3/D4. Each hive has two cells along Y. The PNG is corrected. |
-| Garden | Figures 9-2/9-3 pp.65–66; §10.3.1 p.83 | Red garden is at A1 / audience-left corner; blue at F6 / far-right corner. Current pickup targets (−60,−57,−90°) and (60,57,90°) approach the corresponding garden. Official garden strip is approximately 23 × 2 in; robot-center stand-off/reach is team-tuned. |
-| Flower 1 | Figures 9-2/9-5 pp.65/67 | Red route approaches the left-wall flower at nominal seam Y=−24; blue approaches the right-wall flower at Y=24. Current targets (−58.43,−24,180°) and (58.43,24,0°) line up with those nominal wall anchors. |
-| Flower 2 | Figures 9-2/9-5 pp.65/67 | Red route approaches the far-wall flower at nominal seam X=−24; blue the audience-wall flower at X=24. Current targets (−24,58.43,90°) and (24,−58.43,−90°) line up with those nominal wall anchors. |
+| Garden | Figures 9-2/9-3 pp.65–66; §10.3.1 p.83 | Red garden is at A1 / audience-left corner; blue at F6 / far-right corner. Current pickup targets (−57,−57,−90°) and (57,57,90°) approach the corresponding garden. Official garden strip is approximately 23 × 2 in; robot-center stand-off/reach is team-tuned. |
+| Flower 1 | Figures 9-2/9-5 pp.65/67 | Red route approaches the left-wall flower at nominal seam Y=−24; blue approaches the right-wall flower at Y=24. Current targets (−52.93,−24,180°) and (52.93,24,0°) line up with those nominal wall anchors. |
+| Flower 2 | Figures 9-2/9-5 pp.65/67 | Red route approaches the far-wall flower at nominal seam X=−24; blue the audience-wall flower at X=24. Current targets (−24,52.93,90°) and (24,−52.93,−90°) line up with those nominal wall anchors. |
 | Parking | Figures 9-2/9-3 pp.65–66; §10.5.4 p.90 | Red loading zone lies in A5; blue in F2. Approximately 11 in deep into the field and 23 in along the wall. Park (−61,48,180°) / (61,−48,0°) is the nominal inner corner, based on 24-in seams and 11-in depth. PARK requires part of the robot within the zone, not its center at a particular coordinate. |
 | Bumper destinations | Current `HiveAutoRoute` | The manual prescribes no shooting robot poses or turret presets. Current ±16 X, ±45 Y endpoints remain team-selected, not officially verified shooting positions. They are not the hive centers. |
 
@@ -73,8 +73,8 @@ prove intake reach or successful collection.
 
 The old 6-inch flower correction and cumulative +3/+4-inch reach offsets are
 replaced with one shared geometry calculation. With an 18-in robot, the center
-stops **13.57 inches from the wall**: half-length 9 + nominal retrieval-opening
-depth 3.57 + approach clearance 1. Both final creeps are 8 inches. The opening
+stops **19.07 inches from the wall**: half-length 9 + nominal retrieval-opening
+depth 3.57 + approach clearance 1 + deployed flower arm 5.5. Both final creeps are 8 inches. The opening
 measurement from TU06 pp.72–73 is a **nominal wall-clearance proxy**, not a
 certified total flower protrusion; actual intake reach and lower-ring clearance
 remain physical tuning measurements. Configured extra reach starts at zero.
@@ -118,3 +118,8 @@ panel's state and verify at known physical poses. Offline tests cover quadrant
 placement, proper rotations, preserved distances, mirrored routes, nominal
 footprint/frame clearance and full primary/backup simulations; they cannot
 validate camera calibration, successful pickup or feeding on the real robot.
+
+
+For primary and backup autos, flowerServo starts at 0.83, deploys to 0.91 before
+each flower approach, and retracts to 0.83 afterward. The 5.5-in extension is
+included once in the shown robot-center targets; garden approaches, pickups and retreats use X=±57, three inches farther from the alliance-side wall.

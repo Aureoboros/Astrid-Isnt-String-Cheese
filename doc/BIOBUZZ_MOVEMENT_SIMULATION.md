@@ -1,7 +1,7 @@
 # Current simulation geometry
 
 Primary and backup simulations now use the corrected +X-Blue frame and shared
-flower targets: Red (−58.43,−24) / (−24,58.43), Blue (58.43,24) / (24,−58.43).
+flower targets (including the 5.5-inch deployed arm): Red (−52.93,−24) / (−24,52.93), Blue (52.93,24) / (24,−52.93). Garden pickup is now Red (−57,−57), Blue (57,57): its lateral approach is three inches shorter.
 Both flower creeps are 8 inches. Bumpers use X=±16, Y=±45 and nominal 44/51-in
 corridors. The numerical timing examples below predate this geometry update;
 current Java tests execute the new routes. These tests model ideal motion,

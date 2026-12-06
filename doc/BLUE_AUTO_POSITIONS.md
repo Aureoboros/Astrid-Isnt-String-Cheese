@@ -10,11 +10,11 @@ toward the Blue side; +Y points away from the audience. Heading 0° faces +X,
 | Position | X (in) | Y (in) | Heading |
 | --- | ---: | ---: | ---: |
 | Blue start | 36 | 63 | −90° |
-| Garden pickup | 60 | 57 | 90° |
+| Garden pickup | 57 | 57 | 90° |
 | Hive side 1, batches 1 and 2 | 12.75 | 40 | −90° |
-| Flower 1 pickup | 58.43 | 24 | 0° |
+| Flower 1 pickup | 52.93 | 24 | 0° |
 | Hive side 2, batches 3 and 4 | 12.75 | −46 | 90° |
-| Flower 2 pickup | 24 | −58.43 | −90° |
+| Flower 2 pickup | 24 | −52.93 | −90° |
 | Park | 61 | −48 | 0° |
 
 Sequence: start → hive side 1 → garden → hive side 1 → flower 1 → hive side 2
@@ -22,7 +22,7 @@ Sequence: start → hive side 1 → garden → hive side 1 → flower 1 → hive
 waypoints; do not drive straight between all named destinations.
 
 Garden transit: `(12.75, 40, −90°)` → `(44, 40, −90°)` → **turn in place**
-to `(44, 40, 90°)` → `(44, 52, 90°)` → `(60, 52, 90°)` → `(60, 57, 90°)`.
+to `(44, 40, 90°)` → `(44, 52, 90°)` → `(57, 52, 90°)` → `(57, 57, 90°)`.
 The pickup now stops three inches back from the original garden pose to account
 for stored nectar depth (`GARDEN_PICKUP_STANDOFF_INCHES = 3`).
 The initial strafe is 31.25 inches left relative to the robot at heading −90°.
@@ -35,7 +35,7 @@ frame outline used in the movement simulation; the figure is not field CAD.
 
 Current `DRY_RUN = false`: movement uses Pedro/Pinpoint; intake, gate, shooter and
 Limelight are enabled. Flower creeps are 8 in; nominal front-to-wall clearance is
-4.57 in with the 18-in footprint and zero added intake reach. Source coordinates
+10.07 in from robot front (4.57 in from the deployed 5.5-in arm tip) with the 18-in footprint and zero added intake reach. Source coordinates
 are in `HiveAutoRoute`, `PreloadedHiveAutoRoute` and `PreloadedHiveAutoConfig`.
 
 Download the [current PNG](BUMPER_HIVE_POSITIONS.png). The older

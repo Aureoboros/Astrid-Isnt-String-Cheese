@@ -25,13 +25,15 @@ public final class PreloadedHiveAutoConfig {
   public static final double PRACTICE_LEG_TIMEOUT_SECONDS = Double.POSITIVE_INFINITY;
   public static final double PRACTICE_POSITION_TOLERANCE_INCHES = 3;
   // TU06 Figure 9-12 retrieval-opening depth. Nominal wall-clearance proxy, not total protrusion.
-  // Center-to-wall distance = robot half-length + depth + clearance - explicitly tuned intake reach.
+  // Center-to-wall distance = half-length + depth + clearance + flowerServo extension - intake reach.
   public static final double FLOWER_PICKUP_DEPTH_INCHES = 3.57;
   public static final double FLOWER_PICKUP_CLEARANCE_INCHES = 1;
   public static final double FLOWER_CREEP_INCHES = 8;
   public static final double FLOWER_PICKUP_EXTRA_REACH_INCHES = 0;
   public static final double FLOWER_2_ADDITIONAL_REACH_INCHES = 0;
   public static final double GARDEN_PICKUP_STANDOFF_INCHES = 3;
+  /** Shorten the lateral garden approach toward the alliance-side wall by this distance. */
+  public static final double GARDEN_STRAFE_BACKOFF_INCHES = 3;
   public static final double PICKUP_POSITION_TOLERANCE_INCHES = 1;
   public static final double OPPOSITE_SHOT_BACKOFF_INCHES = 6;
   // Nearest inner corner of the existing nominal Red loading-zone rectangle.
@@ -59,7 +61,7 @@ public final class PreloadedHiveAutoConfig {
   public static boolean canRun() {
     if (DRY_RUN) { return ROUTE_VERIFIED && HiveAutoConfig.ROUTE_VERIFIED; }
     // This installed single-shooter/gate route does not depend on legacy dual-shooter commissioning.
-    return ROUTE_VERIFIED && HiveAutoConfig.ROUTE_VERIFIED
+    return ROUTE_VERIFIED && HiveAutoConfig.ROUTE_VERIFIED && FlowerServoConfig.autoReady()
         && Double.isFinite(HiveAutoConfig.MAX_DRIVE_POWER) && HiveAutoConfig.MAX_DRIVE_POWER > 0
         && HiveAutoConfig.MAX_DRIVE_POWER <= 1
         && Double.isFinite(HiveAutoConfig.PICKUP_DRIVE_POWER) && HiveAutoConfig.PICKUP_DRIVE_POWER > 0

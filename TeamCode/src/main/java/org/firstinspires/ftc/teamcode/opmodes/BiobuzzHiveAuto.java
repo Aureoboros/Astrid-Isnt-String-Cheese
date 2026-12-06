@@ -42,6 +42,7 @@ import org.firstinspires.ftc.teamcode.subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.SingleShooterSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.GateMotorSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.FlowerServoSubsystem;
 import org.firstinspires.ftc.teamcode.telemetry.FieldLocationTelemetry;
 import org.firstinspires.ftc.teamcode.telemetry.OdometryTelemetry;
 
@@ -66,6 +67,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   private DcMotor intakeFeeder;
   private DcMotor pickupIntake;
   private IntakeSubsystem autoIntake;
+  private FlowerServoSubsystem flowerServo;
   private DcMotor[] driveMotors;
   private final ElapsedTime clock = new ElapsedTime();
   private String status = "INIT";
@@ -137,6 +139,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         if (usesGateFeeder()) {
           autoIntake = new IntakeSubsystem(hardwareMap, true); // Configure only; HOLD begins at Play.
           gateMotor = new GateMotorSubsystem(hardwareMap);
+          flowerServo = new FlowerServoSubsystem(hardwareMap);
         } else {
           pickupIntake = hardwareMap.get(DcMotor.class, RobotConfig.Hardware.INTAKE);
           pickupIntake.setPower(0);
@@ -205,6 +208,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         show(); return;
       }
       holdMechanisms(); // Capture intake/gate positions once before autonomous movement.
+      if (flowerServo != null) { flowerServo.stow(); }
       follower.setPose(pose(field.startPose(route.start())));
       follower.updatePose();
       routeStarted = true;
@@ -235,29 +239,39 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         if (stage.isPickup() && !inventory.canPickup() && !recovery.allowsUnknownInventory()) {
           status = "Pickup blocked: expected inventory not empty (G407)"; break;
         }
-        if (!stage.isPickup() && singleShooter != null) {
-          holdMechanisms(); // Gate remains locked throughout the approach and any vision pose correction.
-          singleShooter.setState(true, PreloadedHiveAutoConfig.SHOOT_REVERSED, PreloadedHiveAutoConfig.SHOOT_RPM);
-          if (autoIntake != null) { autoIntake.setState(true, IntakeSubsystem.Direction.FORWARD); }
+        if (flowerServo != null) { flowerServo.prepareStage(stage); }
+        try {
+          if (!stage.isPickup() && singleShooter != null) {
+            holdMechanisms(); // Gate remains locked throughout the approach and any vision pose correction.
+            singleShooter.setState(true, PreloadedHiveAutoConfig.SHOOT_REVERSED, PreloadedHiveAutoConfig.SHOOT_RPM);
+            if (autoIntake != null) { autoIntake.setState(true, IntakeSubsystem.Direction.FORWARD); }
+          }
+          if (!moveAll(route.approach(stage), false)) { break; }
+          if (stage == Stage.PRELOAD_SHOT && mechanismsEnabled() && HiveAutoConfig.RELOCALIZE_AT_HIVE) {
+            // Stopped at the ASSUMED pose in front of the raised cell: fix X/Y from its tags, then
+            // drive the (usually small) remaining error out so shooting starts from the true pose.
+            relocalizeAtHive(alliance);
+            List<Waypoint> approach = route.approach(stage);
+            if (!move(approach.get(approach.size() - 1), false)) { break; }
+          }
+          boolean completed;
+          if (stage.isPickup()) {
+            completed = pickup(route.pickupTarget(stage));
+          } else {
+            HiveTipDetector detector = route.tagMin(stage) == route.firstTagMin() ? firstCell : secondCell;
+            completed = shootBatch(route.tagMin(stage), route.requiresTip(stage), detector,
+                route.requiresHighTagForShot(stage));
+          }
+          String failureReason = status;
+          if (!recovery.mayContinue(completed, !movementFault && healthy(), stage.name(), failureReason)) { break; }
+        } finally {
+          // Retract after pickup or an interrupted flower approach while autonomous is still active.
+          // Driver Station STOP/fault releases PWM without commanding a new movement.
+          if (flowerServo != null && FlowerServoSubsystem.isFlowerPickup(stage)) {
+            if (opModeIsActive() && !movementFault) { flowerServo.stow(); }
+            else { flowerServo.stop(); }
+          }
         }
-        if (!moveAll(route.approach(stage), false)) { break; }
-        if (stage == Stage.PRELOAD_SHOT && mechanismsEnabled() && HiveAutoConfig.RELOCALIZE_AT_HIVE) {
-          // Stopped at the ASSUMED pose in front of the raised cell: fix X/Y from its tags, then
-          // drive the (usually small) remaining error out so shooting starts from the true pose.
-          relocalizeAtHive(alliance);
-          List<Waypoint> approach = route.approach(stage);
-          if (!move(approach.get(approach.size() - 1), false)) { break; }
-        }
-        boolean completed;
-        if (stage.isPickup()) {
-          completed = pickup(route.pickupTarget(stage));
-        } else {
-          HiveTipDetector detector = route.tagMin(stage) == route.firstTagMin() ? firstCell : secondCell;
-          completed = shootBatch(route.tagMin(stage), route.requiresTip(stage), detector,
-              route.requiresHighTagForShot(stage));
-        }
-        String failureReason = status;
-        if (!recovery.mayContinue(completed, !movementFault && healthy(), stage.name(), failureReason)) { break; }
       }
       finishActionMechanisms();
       if (!movementFault && healthy()) {
@@ -690,6 +704,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
     if (pickupIntake != null) { pickupIntake.setPower(0); }
     if (shooter != null) { shooter.stop(); }
     if (singleShooter != null) { singleShooter.stop(); }
+    if (flowerServo != null) { flowerServo.stop(); }
   }
 
   private void show() {
@@ -699,6 +714,11 @@ public class BiobuzzHiveAuto extends LinearOpMode {
       telemetry.addData("Failed actions / last failure", "%d / %s", recovery.getFailures(), recovery.getLastFailure());
     }
     telemetry.addData("Stage", currentStage == null ? "INIT" : currentStage);
+    if (flowerServo != null) {
+      telemetry.addData("Flower servo PWM", flowerServo.isEnabled() ? "ENABLED" : "DISABLED");
+      telemetry.addData("Flower servo command", Double.isFinite(flowerServo.getCommandedPosition())
+          ? String.format(java.util.Locale.US, "%.3f", flowerServo.getCommandedPosition()) : "None until Play");
+    }
     telemetry.addData("Approach waypoint", "%d / %d", waypointIndex, waypointCount);
     telemetry.addData("Expected Pollen / Limit", inventory.isKnown()
         ? inventory.getRemaining() + " / 4 (timing model, not sensor)" : "UNKNOWN: interrupted batch/pickup");
