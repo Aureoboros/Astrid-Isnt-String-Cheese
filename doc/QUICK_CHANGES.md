@@ -273,3 +273,16 @@ chassis-to-Red-wall clearance; `FORWARD_DISTANCE_INCHES = 15` sets the only leg.
 With an 18 × 18-inch robot: start **(−57, 63, −90°)**, end **(−57, 48, −90°)**.
 Rear touches the far wall; drive only at 70%, flowerServo stows at 0.83, then stop
 and brake. See [placement details](NINE_RED_AUTO.md).
+
+## Red / Blue three-tip autos
+
+Driver Station **BIOBUZZ: Red 3 Tips + Park** / **Blue 3 Tips + Park** are enabled
+by `RedPreloaded3tipHiveAuto.java` / `BluePreloaded3tipHiveAuto.java`. Shared settings
+are in `Preloaded3tipHiveAuto.java`; `Preloaded3tipHiveAutoRoute.java` defines:
+preloads to side 1 → garden → side 2 → flower 2 → side 2 → flower 1 → side 1
+→ field beside parking → side 1 → park. Five shots each feed continuously for
+5 seconds. `Preloaded3tipHiveAutoConfig.java` sets that duration and the provisional
+Red field pickup (−52, 48, 180°), rotated for Blue. Same right-aligned start,
+3200-RPM shooter, 80-RPM gate, 435-RPM intake, 70% auto drive and flower limits.
+The route requests fresh first-side tip evidence on the second scoring cycle.
+See [route, coordinates and timing](BIOBUZZ_THREE_TIP_AUTO.md).

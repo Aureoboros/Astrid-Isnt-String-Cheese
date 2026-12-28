@@ -74,7 +74,7 @@ final class HiveRouteMovementSimulator {
     this.dryRun = dryRun;
     this.budgetSeconds = budgetSeconds;
     this.legTimeoutSeconds = legTimeoutSeconds;
-    skipStalledSteps = (route instanceof PreloadedHiveAutoRoute || route instanceof OneTipAutoRoute)
+    skipStalledSteps = (route instanceof PreloadedHiveAutoRoute || route instanceof OneTipAutoRoute || route instanceof Preloaded3tipHiveAutoRoute)
         && Double.isInfinite(budgetSeconds);
     current = route.startingPose(field);
     samples.add(current);
@@ -105,9 +105,9 @@ final class HiveRouteMovementSimulator {
       if (stage.isPickup()) {
         if (!inventoryUnknown && !inventory.canPickup()) { throw new AssertionError("Pickup with nonempty inventory"); }
         GardenPickupWindow garden = stage == Stage.GARDEN_PICKUP
-            && (route instanceof PreloadedHiveAutoRoute || route instanceof BackupHiveAutoRoute || route instanceof OneTipAutoRoute)
+            && (route instanceof PreloadedHiveAutoRoute || route instanceof BackupHiveAutoRoute || route instanceof OneTipAutoRoute || route instanceof Preloaded3tipHiveAutoRoute)
             ? new GardenPickupWindow(time, PreloadedHiveAutoConfig.GARDEN_PICKUP_MAX_SECONDS) : null;
-        double pickupPower = route instanceof PreloadedHiveAutoRoute || route instanceof BackupHiveAutoRoute || route instanceof OneTipAutoRoute
+        double pickupPower = route instanceof PreloadedHiveAutoRoute || route instanceof BackupHiveAutoRoute || route instanceof OneTipAutoRoute || route instanceof Preloaded3tipHiveAutoRoute
             ? HiveAutoConfig.MAX_DRIVE_POWER : HiveAutoConfig.PICKUP_DRIVE_POWER;
         boolean reached = move(route.pickupTarget(stage), pickupPower, false, garden);
         if (!reached && (garden == null || !garden.expired(time) || movementFault || reserveReached)) {

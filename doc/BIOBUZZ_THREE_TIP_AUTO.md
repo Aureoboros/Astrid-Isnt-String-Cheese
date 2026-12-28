@@ -1,0 +1,74 @@
+# Blue / Red 3 Tips + Park
+
+![Red and Blue three-tip path with numbered pickups, shots and final parking](media/BIOBUZZ_THREE_TIP_PATH.png)
+
+The PNG comes from compiled production waypoints, including the final parking leg
+after the third tip attempt. Regenerate after building TeamCode with
+`python tools/diagrams/three_tip.py` (requires Pillow and Android Studio's Java).
+
+Enabled Driver Station entries: **BIOBUZZ: Blue 3 Tips + Park** and
+**BIOBUZZ: Red 3 Tips + Park**. Alliance is locked; Play confirms the displayed
+right-aligned B1/E6 start. The existing 1-tip, four-batch and backup routes are unchanged.
+
+| Order | Action | Planned result |
+| --- | --- | --- |
+| 1 | Shoot four preloads at hive side 1 | First tip attempt |
+| 2 | Pick up four from the alliance garden | Refill |
+| 3 | Shoot four at hive side 2 | First batch on side 2 |
+| 4 | Pick up four from flower 2 | Refill |
+| 5 | Shoot four again at hive side 2 | Second tip attempt |
+| 6 | Return to flower 1 and pick up four | Refill |
+| 7 | Shoot four at hive side 1 | First batch of the new side-1 cycle |
+| 8 | Pick up four loose pollen next to parking | Refill |
+| 9 | Shoot four again at hive side 1 | Third tip attempt |
+| 10 | Return through the outer corridor to park | Stop and brake |
+
+These are five planned four-pollen batches, not measured counts. Each shot uses a
+fresh five-second continuous feed after RPM/pose readiness. Shooter is 3200 RPM
+reverse, gate 80 RPM reverse, intake 435 RPM forward, and drive power 70%.
+Gate jam recovery remains active and intake pauses while the gate recovers.
+
+| Robot-center pose (inches, degrees) | Red | Blue |
+| --- | --- | --- |
+| Start | (−33, −63, 90°) | (33, 63, −90°) |
+| Hive side 1: shots 1, 4, 5 | (−16, −45, 90°) | (16, 45, −90°) |
+| Hive side 2: shots 2, 3 | (−16, 45, −90°) | (16, −45, 90°) |
+| Garden pickup | (−57, −60, −90°) | (57, 60, 90°) |
+| Flower 2 pickup | (−24, 52.93, 90°) | (24, −52.93, −90°) |
+| Flower 1 pickup | (−52.93, −24, 180°) | (52.93, 24, 0°) |
+| Field pickup beside parking — provisional | (−52, 48, 180°) | (52, −48, 0°) |
+| Park | (−61, 48, 180°) | (61, −48, 0°) |
+
+The field-pickup location is a configurable robot-center target. No fixed loose-pollen
+location or pollen detection sensor is available in the current robot configuration.
+Measure/tune `Preloaded3tipHiveAutoConfig.RED_FIELD_PICKUP_X/Y/HEADING_DEGREES`
+for where the intake must reach. The robot runs intake on its final approach and
+holds for the shared 1.5-second pickup dwell. Garden intake retains its two-second
+total approach/dwell budget. FlowerServo stows at 0.83, deploys to 0.91 only for
+flower 2 and flower 1, and stows again afterward; field pickup uses 0.83.
+
+The route targets three tips under the requested staged-hive assumption. Timed
+feeding does not prove that four pollen were shot or that a hive tipped. Limelight
+high-to-low observations are telemetry, not a shot gate. When returning to hive
+side 1 after flower 1, the prior tip detector is replaced; fresh high-to-low evidence
+is required to count another tip rather than reuse the first tip's latched state.
+This preserves detector state during the two batches of that new cycle.
+
+Every shooting phase starts fresh even if an earlier phase failed. Five seconds
+without progress skips a stage and attempts the next one. STOP, invalid Pinpoint
+or drive faults still stop movement; this does not include TestRecovery-branch code.
+Parking uses the actual current pose and saves the final Red/Blue pose for teleop.
+
+The existing untimed practice setting applies. Kinematic simulations of the full
+route at 70% power completed both alliances with about 832.37 inches of travel:
+52.44 seconds for the illustrative 100-in/s, 360-deg/s full-power profile, and
+112.04 seconds for 20-in/s, 72-deg/s. These are not measured robot timings or
+Pedro PID simulations; the current route is longer than the 30-second match AUTO.
+Injected individual-stage failures and five failed shooting phases still attempt
+later stages and park when simulated localization/drive remains healthy.
+
+Files: `BluePreloaded3tipHiveAuto.java` / `RedPreloaded3tipHiveAuto.java` enable
+the entries. `Preloaded3tipHiveAuto.java` supplies live settings;
+`Preloaded3tipHiveAutoRoute.java` owns sequence and corridor geometry;
+`Preloaded3tipHiveAutoConfig.java` owns feed time and the field-pickup tuning point.
+Shared motion, shooting, pickup and shutdown remain in `BiobuzzHiveAuto.java`.

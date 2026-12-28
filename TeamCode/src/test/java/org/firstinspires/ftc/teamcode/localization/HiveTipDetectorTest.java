@@ -46,4 +46,35 @@ public final class HiveTipDetectorTest {
     observe(d, 1, 6, 34, 34); observe(d, 1.2, 7, 34, 34);
     assertFalse(d.isTipped());
   }
+
+  @Test public void threeTipRouteNeedsFreshEvidenceToCountTheReturnToFirstSide() {
+    for (org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance alliance
+        : org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance.values()) {
+      org.firstinspires.ftc.teamcode.navigation.Preloaded3tipHiveAutoRoute route =
+          new org.firstinspires.ftc.teamcode.navigation.Preloaded3tipHiveAutoRoute(alliance);
+      HiveTipDetector first = new HiveTipDetector(route.firstTagMin());
+      HiveTipDetector second = new HiveTipDetector(route.secondTagMin());
+      HiveTipDetector originalFirst = first;
+      int confirmed = 0, shotIndex = 0;
+      for (org.firstinspires.ftc.teamcode.navigation.HiveAutoRoute.Stage stage : route.stages()) {
+        if (stage.isPickup()) { continue; }
+        if (route.startsNewTipCycle(stage)) { first = new HiveTipDetector(route.firstTagMin()); }
+        int id = route.tagMin(stage);
+        HiveTipDetector selected = id == route.firstTagMin() ? first : second;
+        boolean previouslyTipped = selected.isTipped();
+        double base = shotIndex++ * 2;
+        observe(selected, base, base + 1, id, 50);
+        observe(selected, base + .15, base + 1.15, id, 50);
+        observe(selected, base + .3, base + 1.3, id, 50);
+        if (route.requiresTip(stage)) {
+          observe(selected, base + .4, base + 1.4, id, 34);
+          observe(selected, base + .6, base + 1.6, id, 34);
+          observe(selected, base + .8, base + 1.8, id, 34);
+        }
+        if (!previouslyTipped && selected.isTipped()) { confirmed++; }
+      }
+      assertNotSame(originalFirst, first); assertTrue(originalFirst.isTipped());
+      assertTrue(first.isTipped()); assertTrue(second.isTipped()); assertEquals(3, confirmed);
+    }
+  }
 }

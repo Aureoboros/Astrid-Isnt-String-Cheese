@@ -1,0 +1,18 @@
+package org.firstinspires.ftc.teamcode.config;
+
+/** Extra settings for five shooting batches targeting three hive tips. */
+public final class Preloaded3tipHiveAutoConfig {
+  private Preloaded3tipHiveAutoConfig() {}
+  public static final double SHOOT_FEED_SECONDS = 5;
+  /** Provisional robot-center pickup next to Red parking; Blue is rotated 180 degrees. */
+  public static final double RED_FIELD_PICKUP_X = -52;
+  public static final double RED_FIELD_PICKUP_Y = 48;
+  public static final double RED_FIELD_PICKUP_HEADING_DEGREES = 180;
+
+  public static boolean canRun() {
+    return PreloadedHiveAutoConfig.canRun() && Double.isFinite(SHOOT_FEED_SECONDS)
+        && SHOOT_FEED_SECONDS > 0 && SHOOT_FEED_SECONDS < PreloadedHiveAutoConfig.SHOOT_BATCH_TIMEOUT_SECONDS
+        && Double.isFinite(RED_FIELD_PICKUP_X) && Double.isFinite(RED_FIELD_PICKUP_Y)
+        && Double.isFinite(RED_FIELD_PICKUP_HEADING_DEGREES);
+  }
+}

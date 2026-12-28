@@ -21,7 +21,7 @@ public class HiveAutoRoute {
     PRELOAD_SHOT(false, false), FLOWER_1_PICKUP(true, false), FIRST_REFILL_SHOT(false, true),
     FLOWER_2_PICKUP(true, false), SECOND_INITIAL_SHOT(false, false),
     GARDEN_PICKUP(true, false), SECOND_REFILL_SHOT(false, true),
-    FIRST_FLOWER_REFILL_SHOT(false, false);
+    FIRST_FLOWER_REFILL_SHOT(false, false), PARK_FIELD_PICKUP(true, false);
     private final boolean pickup, requireTip;
     Stage(boolean pickup, boolean requireTip) { this.pickup = pickup; this.requireTip = requireTip; }
     public boolean isPickup() { return pickup; }
@@ -38,6 +38,8 @@ public class HiveAutoRoute {
   }
   public boolean requiresTip(Stage stage) { return stage.requiresTip(); }
   public boolean requiresHighTagForShot(Stage stage) { return true; }
+  /** Forget prior tip evidence when starting another scoring cycle on the same cell. */
+  public boolean startsNewTipCycle(Stage stage) { return false; }
   public String description() {
     return "4 preloads -> flower 1 -> first tip -> flower 2 -> garden -> second tip -> park";
   }

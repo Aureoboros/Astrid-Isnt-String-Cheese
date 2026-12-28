@@ -250,6 +250,10 @@ public class BiobuzzHiveAuto extends LinearOpMode {
       boolean previousStepFailed = false;
       for (Stage stage : route.stages()) {
         currentStage = stage;
+        if (route.startsNewTipCycle(stage)) {
+          if (route.tagMin(stage) == route.firstTagMin()) { firstCell = new HiveTipDetector(route.firstTagMin()); }
+          else { secondCell = new HiveTipDetector(route.secondTagMin()); }
+        }
         if (pan != null) {
           pan.setTrackingEnabled(!stage.isPickup());
           if (!stage.isPickup()) { pan.setTargetIdRange(route.tagMin(stage), route.tagMin(stage) + 3); }
