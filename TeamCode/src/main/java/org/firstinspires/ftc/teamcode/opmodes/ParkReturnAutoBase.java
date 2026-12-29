@@ -6,7 +6,7 @@ import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
 import org.firstinspires.ftc.teamcode.navigation.HiveAutoRoute;
 import org.firstinspires.ftc.teamcode.navigation.ParkReturnAutoRoute;
 
-/** Drive-only park check; flowerServo stows at Play, other mechanisms and camera stay disabled. */
+/** Drive-only park check; flowerServo stows at Play and camera is used only for INIT localization. */
 abstract class ParkReturnAutoBase extends BiobuzzHiveAuto {
   @Override protected HiveAutoRoute createRoute(Alliance alliance) { return new ParkReturnAutoRoute(alliance); }
   @Override protected boolean allowAllianceSelection() { return false; }

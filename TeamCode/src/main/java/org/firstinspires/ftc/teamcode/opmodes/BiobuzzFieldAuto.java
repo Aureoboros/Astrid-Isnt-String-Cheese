@@ -12,6 +12,11 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import java.util.List;
 import org.firstinspires.ftc.teamcode.config.RobotConfig;
 import org.firstinspires.ftc.teamcode.control.AutonomousStartControls;
+import org.firstinspires.ftc.teamcode.control.LimelightPanController;
+import org.firstinspires.ftc.teamcode.localization.AprilTagTracker;
+import org.firstinspires.ftc.teamcode.localization.AutonomousInitPoseLocalizer;
+import org.firstinspires.ftc.teamcode.localization.FieldHeading;
+import org.firstinspires.ftc.teamcode.localization.PoseEstimate;
 import org.firstinspires.ftc.teamcode.navigation.BiobuzzAutoRoutes;
 import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap;
 import org.firstinspires.ftc.teamcode.navigation.Waypoint;
@@ -35,6 +40,9 @@ public final class BiobuzzFieldAuto extends LinearOpMode {
   private String status = "INIT: confirm physical placement with A";
   private String targetName;
   private Waypoint target;
+  private AprilTagTracker tags;
+  private LimelightPanController pan;
+  private AutonomousInitPoseLocalizer initLocalizer;
 
   @Override
   public void runOpMode() {
@@ -50,18 +58,36 @@ public final class BiobuzzFieldAuto extends LinearOpMode {
     pinpoint = ((PinpointLocalizer) follower.getPoseTracker().getLocalizer()).getPinpoint();
     follower.setMaxPower(MAX_POWER);
     follower.setStartingPose(toPose(field.startPose(selection.getStart())));
+    initLocalizer = new AutonomousInitPoseLocalizer(RobotConfig.TeleTourney.POSE_RESET_FRAMES,
+        RobotConfig.TeleTourney.POSE_RESET_TIMEOUT_SECONDS,
+        RobotConfig.TeleTourney.POSE_RESET_SPREAD_INCHES,
+        RobotConfig.TeleTourney.POSE_RESET_HEADING_SPREAD_DEGREES, 72);
+    initLocalizer.reset(System.nanoTime() / 1e9);
+    try {
+      tags = new AprilTagTracker(hardwareMap);
+      pan = new LimelightPanController(hardwareMap, tags);
+      tags.start();
+      pan.start();
+      pan.beginFieldPoseMeasurement();
+    } catch (RuntimeException unavailable) {
+      if (tags != null) { tags.stop(); }
+      tags = null; pan = null;
+    }
 
     try {
       while (opModeInInit()) {
-        boolean changed = selection.update(gamepad1.dpad_left || gamepad2.dpad_left,
+        BiobuzzFieldMap.StartLocation oldStart = selection.getStart();
+        selection.update(gamepad1.dpad_left || gamepad2.dpad_left,
             gamepad1.dpad_right || gamepad2.dpad_right, gamepad1.dpad_up || gamepad2.dpad_up,
             gamepad1.dpad_down || gamepad2.dpad_down, gamepad1.left_bumper || gamepad2.left_bumper,
             gamepad1.right_bumper || gamepad2.right_bumper, gamepad1.a || gamepad2.a);
-        if (changed) {
+        if (selection.getStart() != oldStart) {
           // Assign the field coordinate origin; never recalibrate the gyro in the INIT loop.
           follower.setPose(toPose(field.startPose(selection.getStart())));
+          initLocalizer.reset(System.nanoTime() / 1e9);
         }
         follower.updatePose();
+        updateInitLocalization();
         status = selection.isConfirmed() ? "INIT: confirmed; keep robot motionless until Play"
             : "INIT: confirm physical placement with A";
         showSelection(field, selection);
@@ -72,6 +98,7 @@ public final class BiobuzzFieldAuto extends LinearOpMode {
         return;
       }
       // Selection is now frozen; gamepad inputs cannot change field origin during autonomous.
+      if (pan != null) { pan.endFieldPoseMeasurement(); }
       autoClock.reset();
       Waypoint start = field.startPose(selection.getStart());
       if (!selection.isConfirmed()) {
@@ -79,7 +106,7 @@ public final class BiobuzzFieldAuto extends LinearOpMode {
       } else if (!field.footprintInsideField(start)) {
         status = "NO MOVEMENT: configured starting footprint is outside the field";
       } else {
-        follower.setPose(toPose(start));
+        // Preserve the last stable mapped-tag INIT pose; otherwise the selected start remains active.
         follower.updatePose();
         List<String> route = BiobuzzAutoRoutes.destinations(selection.getStart(), selection.getPlan());
         boolean completed = validateRoute(field, route);
@@ -105,6 +132,8 @@ public final class BiobuzzFieldAuto extends LinearOpMode {
       }
     } finally {
       follower.breakFollowing();
+      if (pan != null) { pan.close(); }
+      if (tags != null) { tags.stop(); }
     }
   }
 
@@ -203,6 +232,9 @@ public final class BiobuzzFieldAuto extends LinearOpMode {
         start.getX(), start.getY(), start.getHeadingDegrees());
     telemetry.addData("Plan", selection.getPlan());
     telemetry.addData("Placement Confirmed", selection.isConfirmed());
+    telemetry.addData("INIT absolute localization", initLocalizer.getStatus());
+    telemetry.addData("INIT absolute pose acquired", initLocalizer.hasAbsolutePose());
+    telemetry.addData("INIT mapped tags", tags == null ? 0 : tags.getMappedTagCount());
     telemetry.addData("Starting Footprint", "%.1f x %.1f in (length x width)",
         RobotConfig.Autonomous.START_LENGTH_INCHES, RobotConfig.Autonomous.START_WIDTH_INCHES);
     if (opModeInInit()) {
@@ -222,5 +254,26 @@ public final class BiobuzzFieldAuto extends LinearOpMode {
 
   private static Pose toPose(Waypoint waypoint) {
     return new Pose(waypoint.getX(), waypoint.getY(), Math.toRadians(waypoint.getHeadingDegrees()));
+  }
+
+  private void updateInitLocalization() {
+    double now = System.nanoTime() / 1e9;
+    boolean pinpointReady = pinpoint.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY;
+    Pose current = follower.getPose();
+    if (tags != null) {
+      tags.updateFieldHeading(pinpointReady ? FieldHeading.fromRadians(current.getHeading()) : Double.NaN);
+      tags.update();
+      if (pan != null) { pan.update(); }
+    }
+    boolean cameraReady = tags != null && pan != null && pan.isFieldPoseMeasurementReady();
+    PoseEstimate corrected = initLocalizer.update(now, pinpointReady,
+        tags != null && tags.isConnected(), cameraReady,
+        tags == null ? Double.NaN : tags.getResultTimestamp(),
+        new PoseEstimate(current.getX(), current.getY(), FieldHeading.fromRadians(current.getHeading())),
+        tags == null ? null : tags.getFieldPose());
+    if (corrected != null) {
+      follower.setPose(new Pose(corrected.getX(), corrected.getY(),
+          Math.toRadians(corrected.getHeadingDegrees())));
+    }
   }
 }

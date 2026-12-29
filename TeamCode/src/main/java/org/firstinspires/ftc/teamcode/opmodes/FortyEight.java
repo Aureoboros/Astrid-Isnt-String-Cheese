@@ -23,8 +23,10 @@ import org.firstinspires.ftc.teamcode.control.PollenBatchInventory;
 import org.firstinspires.ftc.teamcode.control.LimelightPanController;
 import org.firstinspires.ftc.teamcode.telemetry.CameraPanTelemetry;
 import org.firstinspires.ftc.teamcode.localization.AprilTagTracker;
+import org.firstinspires.ftc.teamcode.localization.AutonomousInitPoseLocalizer;
 import org.firstinspires.ftc.teamcode.localization.HiveTagRelocalizer;
 import org.firstinspires.ftc.teamcode.localization.HiveTipDetector;
+import org.firstinspires.ftc.teamcode.localization.PoseEstimate;
 import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap;
 import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
 import org.firstinspires.ftc.teamcode.navigation.HiveAutoRoute;
@@ -69,6 +71,7 @@ public final class FortyEight extends LinearOpMode {
   private final PollenBatchInventory inventory = new PollenBatchInventory();
   private Stage currentStage;
   private String fixStatus = HiveAutoConfig.RELOCALIZE_AT_HIVE ? "pending" : "disabled in HiveAutoConfig";
+  private AutonomousInitPoseLocalizer initLocalizer;
 
   @Override public void runOpMode() {
     telemetry.setMsTransmissionInterval(50);
@@ -85,6 +88,11 @@ public final class FortyEight extends LinearOpMode {
       pinpoint = ((PinpointLocalizer) follower.getPoseTracker().getLocalizer()).getPinpoint();
       follower.setMaxPower(HiveAutoConfig.MAX_DRIVE_POWER);
       follower.setStartingPose(pose(field.startPose(route.start())));
+      initLocalizer = new AutonomousInitPoseLocalizer(RobotConfig.TeleTourney.POSE_RESET_FRAMES,
+          RobotConfig.TeleTourney.POSE_RESET_TIMEOUT_SECONDS,
+          RobotConfig.TeleTourney.POSE_RESET_SPREAD_INCHES,
+          RobotConfig.TeleTourney.POSE_RESET_HEADING_SPREAD_DEGREES, 72);
+      initLocalizer.reset(System.nanoTime() / 1e9);
       if (!HiveAutoConfig.DRY_RUN && HiveAutoConfig.canRun()) {
         shooter = new ShooterSubsystem(hardwareMap);
         shooter.setTargetRpms(HiveAutoConfig.SHOOT_RPM_1, HiveAutoConfig.SHOOT_RPM_2);
@@ -96,18 +104,23 @@ public final class FortyEight extends LinearOpMode {
         setFeed(false);
         tags = new AprilTagTracker(hardwareMap);
         pan = new LimelightPanController(hardwareMap, tags);
-        tags.start();
       }
-      if (tags == null && HiveAutoConfig.RELOCALIZE_AT_HIVE && HiveAutoConfig.canRun()) {
-        // Read-only camera use; allowed in DRY_RUN so the position fix can be commissioned first.
+      if (tags == null) {
+        // Read-only camera use is independent of shooting and dry-run mechanism settings.
         try {
           tags = new AprilTagTracker(hardwareMap);
-          tags.start();
+          pan = new LimelightPanController(hardwareMap, tags);
         } catch (RuntimeException missingCamera) {
           if (tags != null) { tags.stop(); }
           tags = null; // Driving-only testing must not require an optional camera.
           fixStatus = "SKIPPED: camera unavailable; using odometry";
         }
+      }
+      if (tags != null) {
+        tags.start();
+        if (pan == null) { pan = new LimelightPanController(hardwareMap, tags); }
+        pan.start();
+        pan.beginFieldPoseMeasurement();
       }
       while (opModeInInit()) {
         Alliance next = (gamepad1.dpad_right || gamepad2.dpad_right) ? Alliance.BLUE
@@ -119,16 +132,19 @@ public final class FortyEight extends LinearOpMode {
           route = new HiveAutoRoute(alliance);
           confirmed = false;
           follower.setPose(pose(field.startPose(route.start())));
+          initLocalizer.reset(System.nanoTime() / 1e9);
         } else if (a && !oldA) {
           confirmed = true;
-          follower.setPose(pose(field.startPose(route.start())));
         }
         oldA = a;
         follower.updatePose();
-        if (tags != null) { tags.update(); }
+        updateInitLocalization();
         telemetry.addData("Alliance / Required Start", "%s / %s", alliance, route.start());
         telemetry.addData("Placement Confirmed", confirmed);
         telemetry.addData("Calibration Allows Run", HiveAutoConfig.canRun());
+        telemetry.addData("INIT absolute localization", initLocalizer.getStatus());
+        telemetry.addData("INIT absolute pose acquired", initLocalizer.hasAbsolutePose());
+        telemetry.addData("INIT mapped tags", tags == null ? 0 : tags.getMappedTagCount());
         telemetry.addData("Mode", HiveAutoConfig.DRY_RUN
             ? "DRIVING ONLY: real movement, shooting/intake disabled" : "LIVE");
         telemetry.addLine("Side 1 preloads -> flower 1 -> side 2 -> flower 2 -> side 2 -> park");
@@ -144,12 +160,11 @@ public final class FortyEight extends LinearOpMode {
         status = "NO MOVEMENT: confirm placement and commission HiveAutoConfig first";
         show(); return;
       }
-      follower.setPose(pose(field.startPose(route.start())));
       follower.updatePose();
       if (!HiveAutoConfig.DRY_RUN && tags != null && !tags.isConnected()) {
         status = "NO MOVEMENT: Limelight is disconnected"; show(); return;
       }
-      if (pan != null) { pan.start(); }
+      if (pan != null) { pan.endFieldPoseMeasurement(); }
       for (Stage stage : Stage.values()) {
         if (!validate(field, approach(stage, alliance, route))
             || (stage.pickup && !field.footprintInsideField(pickupTarget(stage, alliance)))) {
@@ -470,6 +485,27 @@ public final class FortyEight extends LinearOpMode {
   private void setFeed(boolean on) {
     double power = on ? HiveAutoConfig.FEED_POWER : 0;
     if (intakeFeeder != null) { intakeFeeder.setPower(power); }
+  }
+
+  private void updateInitLocalization() {
+    double now = System.nanoTime() / 1e9;
+    boolean pinpointReady = pinpoint.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY;
+    Pose current = follower.getPose();
+    if (tags != null) {
+      tags.updateFieldHeading(pinpointReady ? FieldHeading.fromRadians(current.getHeading()) : Double.NaN);
+      tags.update();
+      if (pan != null) { pan.update(); }
+    }
+    boolean cameraReady = tags != null && pan != null && pan.isFieldPoseMeasurementReady();
+    PoseEstimate corrected = initLocalizer.update(now, pinpointReady,
+        tags != null && tags.isConnected(), cameraReady,
+        tags == null ? Double.NaN : tags.getResultTimestamp(),
+        new PoseEstimate(current.getX(), current.getY(), FieldHeading.fromRadians(current.getHeading())),
+        tags == null ? null : tags.getFieldPose());
+    if (corrected != null) {
+      follower.setPose(new Pose(corrected.getX(), corrected.getY(),
+          Math.toRadians(corrected.getHeadingDegrees())));
+    }
   }
 
   private void updateTags() {

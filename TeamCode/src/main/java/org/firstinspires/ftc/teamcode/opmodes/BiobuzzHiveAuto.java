@@ -33,9 +33,11 @@ import org.firstinspires.ftc.teamcode.control.PollenBatchInventory;
 import org.firstinspires.ftc.teamcode.control.LimelightPanController;
 import org.firstinspires.ftc.teamcode.telemetry.CameraPanTelemetry;
 import org.firstinspires.ftc.teamcode.localization.AprilTagTracker;
+import org.firstinspires.ftc.teamcode.localization.AutonomousInitPoseLocalizer;
 import org.firstinspires.ftc.teamcode.localization.AutoPoseHandoff;
 import org.firstinspires.ftc.teamcode.localization.HiveTagRelocalizer;
 import org.firstinspires.ftc.teamcode.localization.HiveTipDetector;
+import org.firstinspires.ftc.teamcode.localization.PoseEstimate;
 import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap;
 import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
 import org.firstinspires.ftc.teamcode.navigation.HiveAutoRoute;
@@ -85,6 +87,8 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   private Stage currentStage;
   private int waypointIndex, waypointCount;
   private String fixStatus = HiveAutoConfig.RELOCALIZE_AT_HIVE ? "pending" : "disabled in HiveAutoConfig";
+  private AutonomousInitPoseLocalizer initLocalizer;
+  private String initVisionStatus = "Starting Limelight localization";
 
   protected Alliance initialAlliance() { return Alliance.RED; }
   protected boolean allowAllianceSelection() { return true; }
@@ -138,6 +142,11 @@ public class BiobuzzHiveAuto extends LinearOpMode {
       pinpoint = ((PinpointLocalizer) follower.getPoseTracker().getLocalizer()).getPinpoint();
       follower.setMaxPower(HiveAutoConfig.MAX_DRIVE_POWER);
       follower.setStartingPose(pose(route.startingPose(field)));
+      initLocalizer = new AutonomousInitPoseLocalizer(RobotConfig.TeleTourney.POSE_RESET_FRAMES,
+          RobotConfig.TeleTourney.POSE_RESET_TIMEOUT_SECONDS,
+          RobotConfig.TeleTourney.POSE_RESET_SPREAD_INCHES,
+          RobotConfig.TeleTourney.POSE_RESET_HEADING_SPREAD_DEGREES, 72);
+      initLocalizer.reset(System.nanoTime() / 1e9);
       if (mechanismsEnabled() && canRunRoute()) {
         if (usesSingleShooter()) {
           singleShooter = new SingleShooterSubsystem(hardwareMap);
@@ -158,11 +167,8 @@ public class BiobuzzHiveAuto extends LinearOpMode {
           intakeFeeder = pickupIntake;
         }
         if (!usesGateFeeder()) { setFeed(false); }
-        tags = new AprilTagTracker(hardwareMap);
-        if (usesGateFeeder()) { initializeCenteredCamera(); }
-        else { pan = new LimelightPanController(hardwareMap, tags); }
-        tags.start();
       }
+      initializeInitVision();
       if (stowsFlowerServo() && canRunRoute()) { flowerServo = new FlowerServoSubsystem(hardwareMap); }
       while (opModeInInit()) {
         Alliance next = !allowAllianceSelection() ? alliance
@@ -175,13 +181,13 @@ public class BiobuzzHiveAuto extends LinearOpMode {
           route = createRoute(alliance);
           confirmed = false;
           follower.setPose(pose(route.startingPose(field)));
+          initLocalizer.reset(System.nanoTime() / 1e9);
         } else if (requiresPlacementConfirmation() && a && !oldA) {
           confirmed = true;
-          follower.setPose(pose(route.startingPose(field)));
         }
         oldA = a;
         follower.updatePose();
-        if (tags != null) { tags.update(); }
+        updateInitLocalization();
         telemetry.addData("Alliance / Required Start", "%s / %s", alliance, route.startLabel());
         Waypoint requiredStart = route.startingPose(field);
         telemetry.addData("Required start center pose", "X %.2f Y %.2f in; heading %.1f deg",
@@ -192,6 +198,12 @@ public class BiobuzzHiveAuto extends LinearOpMode {
           telemetry.addData("Placement confirmation", "Play confirms the displayed start pose");
         }
         telemetry.addData("Calibration Allows Run", canRunRoute());
+        telemetry.addData("INIT absolute localization", initLocalizer.getStatus());
+        telemetry.addData("INIT absolute pose acquired", initLocalizer.hasAbsolutePose());
+        telemetry.addData("INIT mapped tags", tags == null ? 0 : tags.getMappedTagCount());
+        telemetry.addData("INIT Limelight field pose", tags == null ? initVisionStatus : tags.getFieldPoseStatus());
+        telemetry.addData("INIT pose samples", "%d / %d", initLocalizer.getFrameCount(),
+            RobotConfig.TeleTourney.POSE_RESET_FRAMES);
         telemetry.addData("Mode", !mechanismsEnabled()
             ? "DRIVING ONLY: real movement, shooting/intake disabled" : "LIVE");
         telemetry.addLine(route.description());
@@ -227,13 +239,14 @@ public class BiobuzzHiveAuto extends LinearOpMode {
       }
       holdMechanisms(); // Capture intake/gate positions once before autonomous movement.
       if (flowerServo != null) { flowerServo.stow(); }
-      follower.setPose(pose(route.startingPose(field)));
+      // Keep the last stable INIT AprilTag pose. If vision never locked, the follower still holds
+      // the configured route start installed above (or when alliance selection changed).
       follower.updatePose();
       routeStarted = true;
-      if (mechanismsEnabled() && tags != null && !tags.isConnected() && !continueAfterStageErrors()) {
+      if (mechanismsEnabled() && (tags == null || !tags.isConnected()) && !continueAfterStageErrors()) {
         status = "NO MOVEMENT: Limelight is disconnected"; show(); return;
       }
-      if (pan != null) { pan.start(); }
+      if (pan != null) { pan.endFieldPoseMeasurement(); }
       if (centeredCamera != null) {
         centeredCameraGate.beginMove(centeredMount, tags.getAimFrameTimestamp());
         centeredCamera.setPosition(CameraPanConfig.CENTER_POSITION);
@@ -349,6 +362,62 @@ public class BiobuzzHiveAuto extends LinearOpMode {
     return lastSucceeded;
   }
 
+  /** Start read-only mapped-tag localization during INIT, independently of mechanism enablement. */
+  private void initializeInitVision() {
+    try {
+      tags = new AprilTagTracker(hardwareMap);
+      if (usesGateFeeder()) { initializeCenteredCamera(); }
+      else { pan = new LimelightPanController(hardwareMap, tags); }
+      tags.start();
+      if (pan != null) {
+        pan.start();
+        if (!pan.beginFieldPoseMeasurement()) {
+          initVisionStatus = "Waiting to center Limelight for INIT field pose";
+        }
+      }
+    } catch (RuntimeException unavailable) {
+      if (pan != null) { pan.close(); }
+      if (tags != null) { tags.stop(); }
+      pan = null;
+      tags = null;
+      centeredCamera = null;
+      centeredCameraGate = null;
+      centeredMount = null;
+      initVisionStatus = "Limelight unavailable; using configured start: "
+          + unavailable.getClass().getSimpleName();
+    }
+  }
+
+  /** Apply stable MegaTag2 X/Y with the independent Pinpoint heading while Play is not pressed. */
+  private void updateInitLocalization() {
+    double now = System.nanoTime() / 1e9;
+    boolean pinpointReady = pinpoint.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY;
+    Pose current = follower.getPose();
+    if (tags != null) {
+      tags.updateFieldHeading(pinpointReady ? FieldHeading.fromRadians(current.getHeading()) : Double.NaN);
+      tags.update();
+      if (pan != null) {
+        pan.update();
+        // beginFieldPoseMeasurement is deliberately idempotent/fail-closed while already active.
+        if (!pan.isFieldPoseMeasurementReady()) { pan.beginFieldPoseMeasurement(); }
+      }
+    }
+    boolean cameraReady = tags != null && (pan == null
+        ? tags.isRobotPoseReady() : pan.isFieldPoseMeasurementReady());
+    PoseEstimate corrected = initLocalizer.update(now, pinpointReady,
+        tags != null && tags.isConnected(), cameraReady,
+        tags == null ? Double.NaN : tags.getResultTimestamp(),
+        new PoseEstimate(current.getX(), current.getY(), FieldHeading.fromRadians(current.getHeading())),
+        tags == null ? null : tags.getFieldPose());
+    if (corrected != null) {
+      follower.setPose(new Pose(corrected.getX(), corrected.getY(),
+          Math.toRadians(corrected.getHeadingDegrees())));
+      initVisionStatus = String.format(java.util.Locale.US,
+          "Applied mapped INIT pose X %.2f Y %.2f in, heading %.1f deg",
+          corrected.getX(), corrected.getY(), corrected.getHeadingDegrees());
+    }
+  }
+
   /** Configure the known center mount before Play; no moving-pan geometry is assumed. */
   private void initializeCenteredCamera() {
     centeredCamera = hardwareMap.get(Servo.class, RobotConfig.Hardware.SERVO_MOTOR);
@@ -360,10 +429,13 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         CameraPanConfig.YAW_AT_CENTER_DEGREES);
     centeredCameraGate = new PanPoseGate(CameraPanConfig.SETTLE_SECONDS);
     tags.attachPanGate(centeredCameraGate);
+    centeredCameraGate.beginMove(centeredMount, tags.getAimFrameTimestamp());
+    centeredCamera.setPosition(CameraPanConfig.CENTER_POSITION);
     try {
       // INIT only: bounded HTTP configuration, never during movement/feed updates.
       LimelightPipelineConfiguration.applyMount(RobotConfig.Localization.LIMELIGHT_API_HOST,
           RobotConfig.Localization.APRILTAG_PIPELINE, centeredMount);
+      centeredCameraGate.acknowledgeUpdate(System.nanoTime() / 1e9);
     } catch (java.io.IOException failed) {
       throw new IllegalStateException("Cannot configure centered autonomous camera mount", failed);
     }
