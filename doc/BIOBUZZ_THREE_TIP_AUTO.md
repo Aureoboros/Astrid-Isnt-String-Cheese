@@ -17,9 +17,9 @@ right-aligned B1/E6 start. The existing 1-tip, four-batch and backup routes are 
 | 3 | Shoot four at hive side 2 | First batch on side 2 |
 | 4 | Pick up four from flower 2 | Refill |
 | 5 | Shoot four again at hive side 2 | Second tip attempt |
-| 6 | Return to flower 1 and pick up four | Refill |
+| 6 | Pick up four loose pollen at the side-wall midpoint | Refill |
 | 7 | Shoot four at hive side 1 | First batch of the new side-1 cycle |
-| 8 | Pick up four loose pollen next to parking | Refill |
+| 8 | Pick up four from flower 1 | Refill |
 | 9 | Shoot four again at hive side 1 | Third tip attempt |
 | 10 | Return through the outer corridor to park | Stop and brake |
 
@@ -35,12 +35,12 @@ Gate jam recovery remains active and intake pauses while the gate recovers.
 | Hive side 2: shots 2, 3 | (−16, 45, −90°) | (16, −45, 90°) |
 | Garden pickup | (−57, −60, −90°) | (57, 60, 90°) |
 | Flower 2 pickup | (−24, 52.93, 90°) | (24, −52.93, −90°) |
+| Field pickup at wall midpoint | (−52, 0, 180°) | (52, 0, 0°) |
 | Flower 1 pickup | (−52.93, −24, 180°) | (52.93, 24, 0°) |
-| Field pickup beside parking — provisional | (−52, 48, 180°) | (52, −48, 0°) |
 | Park | (−61, 48, 180°) | (61, −48, 0°) |
 
-The field-pickup location is a configurable robot-center target. No fixed loose-pollen
-location or pollen detection sensor is available in the current robot configuration.
+The field-pickup target is at Y=0, halfway along each alliance side wall. The
+robot center stays 20 inches from the wall, with the intake facing the wall.
 Measure/tune `Preloaded3tipHiveAutoConfig.RED_FIELD_PICKUP_X/Y/HEADING_DEGREES`
 for where the intake must reach. The robot runs intake on its final approach and
 holds for the shared 1.5-second pickup dwell. Garden intake retains its two-second
@@ -50,7 +50,7 @@ flower 2 and flower 1, and stows again afterward; field pickup uses 0.83.
 The route targets three tips under the requested staged-hive assumption. Timed
 feeding does not prove that four pollen were shot or that a hive tipped. Limelight
 high-to-low observations are telemetry, not a shot gate. When returning to hive
-side 1 after flower 1, the prior tip detector is replaced; fresh high-to-low evidence
+side 1 after the field pickup, the prior tip detector is replaced; fresh high-to-low evidence
 is required to count another tip rather than reuse the first tip's latched state.
 This preserves detector state during the two batches of that new cycle.
 
@@ -60,9 +60,9 @@ or drive faults still stop movement; this does not include TestRecovery-branch c
 Parking uses the actual current pose and saves the final Red/Blue pose for teleop.
 
 The existing untimed practice setting applies. Kinematic simulations of the full
-route at 70% power completed both alliances with about 832.37 inches of travel:
-52.44 seconds for the illustrative 100-in/s, 360-deg/s full-power profile, and
-112.04 seconds for 20-in/s, 72-deg/s. These are not measured robot timings or
+route at 70% power completed both alliances with about 688.37 inches of travel:
+49.88 seconds for the illustrative 100-in/s, 360-deg/s full-power profile, and
+99.88 seconds for 20-in/s, 72-deg/s. These are not measured robot timings or
 Pedro PID simulations; the current route is longer than the 30-second match AUTO.
 Injected individual-stage failures and five failed shooting phases still attempt
 later stages and park when simulated localization/drive remains healthy.

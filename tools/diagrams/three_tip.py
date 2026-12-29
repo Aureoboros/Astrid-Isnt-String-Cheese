@@ -18,7 +18,7 @@ COLORS = ["#334155", "#be123c", "#ea580c", "#7c3aed", "#ca8a04", "#0f766e",
           "#0284c7", "#db2777", "#6d28d9", "#dc2626", "#111827"]
 NAMES = ["Start", "Shoot preloads: hive 1 / tip 1", "Garden pickup",
          "Shoot 4: hive 2", "Flower 2 pickup", "Shoot 4: hive 2 / tip 2",
-         "Flower 1 pickup", "Shoot 4: hive 1", "Field pickup beside parking",
+         "Field pickup at wall midpoint", "Shoot 4: hive 1", "Flower 1 pickup",
          "Shoot 4: hive 1 / tip 3", "PARK — stop and brake"]
 img = Image.new("RGB", (2100, 1700), "#f8fafc")
 draw = ImageDraw.Draw(img)
@@ -107,10 +107,10 @@ for number in range(11):
     text(105, y, f"{'S' if number == 0 else number}. {NAMES[number]}", 24)
     for alliance, x in [("RED", 1170), ("BLUE", 1620)]:
         row = TARGETS[alliance][number]
-        text(x, y, f"({row[3]:g}, {row[4]:g}, {row[5]:g} deg)", 23)
+        text(x, y, f"({row[3]:g}, {row[4] + 0.0:g}, {row[5]:g} deg)", 23)
 
-text(70, 1602, "Field pickup (8) is provisional. Tip labels are planned attempts; no physical tip is claimed by this diagram.", 23)
-text(70, 1640, "Ideal movement only: about 52–112 seconds in the test profiles. 70% drive; five-second feeds; final park uses wheel BRAKE.", 23)
+text(70, 1602, "Field pickup (6) is at the midpoint of the alliance side wall. Tip labels show planned attempts.", 23)
+text(70, 1640, "Simulated duration is about 50–100 seconds. Drive cap is 70%, feeds last five seconds, and the wheels brake at park.", 23)
 OUT = ROOT / "doc/media/BIOBUZZ_THREE_TIP_PATH.png"
 OUT.parent.mkdir(parents=True, exist_ok=True)
 img.save(OUT)

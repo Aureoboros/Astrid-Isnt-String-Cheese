@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.navigation.HiveAutoRoute.Stage;
 public final class Preloaded3tipHiveAutoRouteTest {
   private static final List<Stage> ORDER = Arrays.asList(Stage.PRELOAD_SHOT, Stage.GARDEN_PICKUP,
       Stage.SECOND_INITIAL_SHOT, Stage.FLOWER_2_PICKUP, Stage.SECOND_REFILL_SHOT,
-      Stage.FLOWER_1_PICKUP, Stage.FIRST_FLOWER_REFILL_SHOT, Stage.PARK_FIELD_PICKUP, Stage.FIRST_REFILL_SHOT);
+      Stage.FIELD_PICKUP, Stage.FIRST_REFILL_SHOT, Stage.FLOWER_1_PICKUP, Stage.FIRST_FLOWER_REFILL_SHOT);
 
   @Test public void sequenceHasFiveShotsFourPickupsAndThreeTipAttemptsOnCorrectSides() {
     for (Alliance alliance : Alliance.values()) {
@@ -27,7 +27,7 @@ public final class Preloaded3tipHiveAutoRouteTest {
         assertPose(expected, approach.get(approach.size() - 1));
         assertEquals(secondSide ? route.secondTagMin() : route.firstTagMin(), route.tagMin(stage));
         if (route.requiresTip(stage)) { tips++; }
-        if (route.startsNewTipCycle(stage)) { newCycles++; assertEquals(Stage.FIRST_FLOWER_REFILL_SHOT, stage); }
+        if (route.startsNewTipCycle(stage)) { newCycles++; assertEquals(Stage.FIRST_REFILL_SHOT, stage); }
       }
       assertEquals(5, shots); assertEquals(4, pickups); assertEquals(3, tips); assertEquals(1, newCycles);
       assertFalse(new PreloadedHiveAutoRoute(alliance).startsNewTipCycle(Stage.FIRST_REFILL_SHOT));
@@ -47,10 +47,10 @@ public final class Preloaded3tipHiveAutoRouteTest {
       for (int i = 0; i < r.size(); i++) { assertMirrored(r.get(i), b.get(i)); }
       if (stage.isPickup()) { assertMirrored(red.pickupTarget(stage), blue.pickupTarget(stage)); }
     }
-    Waypoint pickup = red.pickupTarget(Stage.PARK_FIELD_PICKUP);
-    assertEquals(-52, pickup.getX(), 0); assertEquals(48, pickup.getY(), 0); assertEquals(180, pickup.getHeadingDegrees(), 0);
+    Waypoint pickup = red.pickupTarget(Stage.FIELD_PICKUP);
+    assertEquals(-52, pickup.getX(), 0); assertEquals(0, pickup.getY(), 0); assertEquals(180, pickup.getHeadingDegrees(), 0);
     assertTrue(field.footprintInsideField(pickup));
-    assertFalse(org.firstinspires.ftc.teamcode.subsystems.FlowerServoSubsystem.isFlowerPickup(Stage.PARK_FIELD_PICKUP));
+    assertFalse(org.firstinspires.ftc.teamcode.subsystems.FlowerServoSubsystem.isFlowerPickup(Stage.FIELD_PICKUP));
     PreloadedHiveAutoRoute original = new PreloadedHiveAutoRoute(Alliance.RED);
     assertEquals(7, original.stages().size());
     List<Waypoint> parking = red.parkFrom(red.firstShootingTarget());

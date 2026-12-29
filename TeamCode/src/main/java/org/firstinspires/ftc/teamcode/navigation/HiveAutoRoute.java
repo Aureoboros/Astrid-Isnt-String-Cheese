@@ -21,7 +21,7 @@ public class HiveAutoRoute {
     PRELOAD_SHOT(false, false), FLOWER_1_PICKUP(true, false), FIRST_REFILL_SHOT(false, true),
     FLOWER_2_PICKUP(true, false), SECOND_INITIAL_SHOT(false, false),
     GARDEN_PICKUP(true, false), SECOND_REFILL_SHOT(false, true),
-    FIRST_FLOWER_REFILL_SHOT(false, false), PARK_FIELD_PICKUP(true, false);
+    FIRST_FLOWER_REFILL_SHOT(false, false), FIELD_PICKUP(true, false);
     private final boolean pickup, requireTip;
     Stage(boolean pickup, boolean requireTip) { this.pickup = pickup; this.requireTip = requireTip; }
     public boolean isPickup() { return pickup; }

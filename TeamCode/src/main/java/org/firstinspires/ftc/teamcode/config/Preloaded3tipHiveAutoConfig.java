@@ -4,9 +4,9 @@ package org.firstinspires.ftc.teamcode.config;
 public final class Preloaded3tipHiveAutoConfig {
   private Preloaded3tipHiveAutoConfig() {}
   public static final double SHOOT_FEED_SECONDS = 5;
-  /** Provisional robot-center pickup next to Red parking; Blue is rotated 180 degrees. */
+  /** Robot-center pickup at the midpoint of the Red side wall; Blue is rotated 180 degrees. */
   public static final double RED_FIELD_PICKUP_X = -52;
-  public static final double RED_FIELD_PICKUP_Y = 48;
+  public static final double RED_FIELD_PICKUP_Y = 0;
   public static final double RED_FIELD_PICKUP_HEADING_DEGREES = 180;
 
   public static boolean canRun() {
