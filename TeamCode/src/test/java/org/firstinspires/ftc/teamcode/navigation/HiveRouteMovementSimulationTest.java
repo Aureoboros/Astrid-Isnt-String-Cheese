@@ -95,7 +95,7 @@ public final class HiveRouteMovementSimulationTest {
         assertTrue(s.inventoryUnknown); assertEquals(0, s.confirmedTips); assertTrue(s.parked);
         assertFalse(s.reserveReached); assertFalse(s.movementFault);
         assertEquals(a == Alliance.RED ? -61 : 61, s.current.getX(), 1e-6);
-        assertEquals(a == Alliance.RED ? 48 : -48, s.current.getY(), 1e-6);
+        assertEquals(a == Alliance.RED ? 24 : -24, s.current.getY(), 1e-6);
         for (Waypoint p : s.samples) {
           assertTrue("Footprint left field", s.field.footprintInsideField(p));
           double extent = 9 * (Math.abs(Math.cos(Math.toRadians(p.getHeadingDegrees())))
@@ -128,7 +128,7 @@ public final class HiveRouteMovementSimulationTest {
       assertTrue(s.time > 30);
       assertFalse(s.reserveReached); assertFalse(s.movementFault); assertTrue(s.parked);
       assertEquals(a == Alliance.RED ? -61 : 61, s.current.getX(), 1e-6);
-      assertEquals(a == Alliance.RED ? 48 : -48, s.current.getY(), 1e-6);
+      assertEquals(a == Alliance.RED ? 24 : -24, s.current.getY(), 1e-6);
     }
   }
 
@@ -168,8 +168,8 @@ public final class HiveRouteMovementSimulationTest {
       assertFalse(s.movementFault);
       assertFalse(s.reserveReached);
     }
-    assertEquals(-61, red.current.getX(), 1e-6); assertEquals(48, red.current.getY(), 1e-6);
-    assertEquals(61, blue.current.getX(), 1e-6); assertEquals(-48, blue.current.getY(), 1e-6);
+    assertEquals(-61, red.current.getX(), 1e-6); assertEquals(24, red.current.getY(), 1e-6);
+    assertEquals(61, blue.current.getX(), 1e-6); assertEquals(-24, blue.current.getY(), 1e-6);
     assertEquals(red.time, blue.time, 1e-6);
     assertEquals(red.distance, blue.distance, 1e-6);
     assertEquals(red.samples.size(), blue.samples.size());

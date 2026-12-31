@@ -45,9 +45,12 @@ public final class PreloadedHiveAutoConfig {
   public static final double GARDEN_STRAFE_BACKOFF_INCHES = 3;
   public static final double PICKUP_POSITION_TOLERANCE_INCHES = 1;
 
-  // Nearest inner corner of the existing nominal Red loading-zone rectangle.
+  // Existing far-side Red loading-zone target retained by one-tip, backup and park-test routes.
   public static final double RED_PARK_CORNER_X = -61;
   public static final double RED_PARK_CORNER_Y = 48;
+  /** Near-side parking target used only by the primary two-tip and three-tip routes. */
+  public static final double RED_PRIMARY_PARK_NEAR_X = -61;
+  public static final double RED_PRIMARY_PARK_NEAR_Y = 24;
   public static final double SHOOT_RPM = RobotConfig.TeleTourney.SHOOTER_INITIAL_RPM;
   public static final boolean SHOOT_REVERSED = RobotConfig.TeleTourney.SHOOTER_REVERSED;
 

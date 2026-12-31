@@ -94,7 +94,7 @@ public final class Preloaded3tipHiveAutoRouteTest {
         assertEquals(5, sim.completedShootingPhases); assertTrue(sim.inventoryUnknown);
         assertEquals(0, sim.confirmedTips); // Kinematics and timed feed do not prove a physical tip.
         assertEquals(alliance == Alliance.RED ? -61 : 61, sim.current.getX(), 0);
-        assertEquals(alliance == Alliance.RED ? 48 : -48, sim.current.getY(), 0);
+        assertEquals(alliance == Alliance.RED ? 24 : -24, sim.current.getY(), 0);
         for (HiveRouteMovementSimulator.StageTiming timing : sim.stageTimings) {
           if (!timing.stage.isPickup()) { assertTrue(timing.completed - timing.approachEnded >= 5); }
           if (timing.stage == Stage.GARDEN_PICKUP) {

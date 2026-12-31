@@ -105,7 +105,7 @@ rotated 180 degrees. With an 18-inch starting length:
 | Garden pickup | (-57, -60, −90°) | (57, 60, 90°) |
 | Garden and flower-2 batches, side 2 | (-16, 45, −90°) | (16, -45, 90°) |
 | Flower 2 pickup | (-24, 52.93, 90°) | (24, -52.93, −90°) |
-| Park center: nearest inner corner | (-61, 48, 180°) | (61, -48, 0°) |
+| Park center: near side | (-61, 24, 180°) | (61, -24, 0°) |
 
 Garden approach ends at Red (−57, −52, −90°), mirrored for Blue. It uses an
 8-inch intake creep to the garden pickup and reverses back to the approach before
@@ -140,7 +140,7 @@ autonomous-only opposite-side backoff. Settings live in `PreloadedHiveAutoConfig
 primary/backup/legacy flower routes share `HiveAutoRoute`'s geometry calculation.
 
 The park center is at the nearest inner corner of the existing nominal loading-zone
-map: Red X=-61, Y=48; Blue X=61, Y=-48 (`RED_PARK_CORNER_X/Y`, mirrored for Blue).
+map: Red X=-61, Y=24; Blue X=61, Y=-24 (`RED_PRIMARY_PARK_NEAR_X/Y`, mirrored for Blue).
 Measure the actual taped zone and adjust those coordinates if needed. Wall-side
 corners were not used, because placing the robot center on the wall would put half
 the robot outside the field.

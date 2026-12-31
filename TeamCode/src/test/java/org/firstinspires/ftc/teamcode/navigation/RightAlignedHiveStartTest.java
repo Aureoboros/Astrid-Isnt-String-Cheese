@@ -54,7 +54,8 @@ public final class RightAlignedHiveStartTest {
           assertTrue(sim.parked); assertFalse(sim.movementFault);
           assertEquals(route.stages().size(), sim.completedStages);
           assertEquals(alliance == Alliance.RED ? -61 : 61, sim.current.getX(), 0);
-          assertEquals(alliance == Alliance.RED ? 48 : -48, sim.current.getY(), 0);
+          double redParkY = route instanceof PreloadedHiveAutoRoute ? 24 : 48;
+          assertEquals(alliance == Alliance.RED ? redParkY : -redParkY, sim.current.getY(), 0);
           for (Waypoint sample : sim.samples) { assertTrue(sim.field.footprintInsideField(sample)); }
         }
       }

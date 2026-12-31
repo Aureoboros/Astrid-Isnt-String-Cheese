@@ -85,7 +85,7 @@ public final class PreloadedHiveAutoRouteTest {
     }
   }
 
-  @Test public void oppositeSideShotsMatchBumperPoseAndParkCenterIsAnInnerCorner() {
+  @Test public void oppositeSideShotsMatchBumperPoseAndParkCenterIsOnNearSide() {
     for (Alliance a : Alliance.values()) {
       PreloadedHiveAutoRoute r = new PreloadedHiveAutoRoute(a);
       double sign = a == Alliance.RED ? 1 : -1;
@@ -98,8 +98,19 @@ public final class PreloadedHiveAutoRouteTest {
         assertEquals(a == Alliance.RED ? -90 : 90, shot.getHeadingDegrees(), 0);
       }
       Waypoint park = last(r.parkFrom(last(r.approach(Stage.SECOND_REFILL_SHOT))));
-      assertEquals(PreloadedHiveAutoConfig.RED_PARK_CORNER_X * sign, park.getX(), 0);
-      assertEquals(PreloadedHiveAutoConfig.RED_PARK_CORNER_Y * sign, park.getY(), 0);
+      assertEquals(PreloadedHiveAutoConfig.RED_PRIMARY_PARK_NEAR_X * sign, park.getX(), 0);
+      assertEquals(PreloadedHiveAutoConfig.RED_PRIMARY_PARK_NEAR_Y * sign, park.getY(), 0);
+    }
+  }
+
+  @Test public void oneTipAndBackupKeepTheirExistingFarSideParkTarget() {
+    for (Alliance a : Alliance.values()) {
+      double sign = a == Alliance.RED ? 1 : -1;
+      for (HiveAutoRoute route : Arrays.asList(new OneTipAutoRoute(a), new BackupHiveAutoRoute(a))) {
+        Waypoint park = last(route.parkFrom(route.firstShootingTarget()));
+        assertEquals(PreloadedHiveAutoConfig.RED_PARK_CORNER_X * sign, park.getX(), 0);
+        assertEquals(PreloadedHiveAutoConfig.RED_PARK_CORNER_Y * sign, park.getY(), 0);
+      }
     }
   }
 

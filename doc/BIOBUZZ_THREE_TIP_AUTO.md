@@ -53,7 +53,7 @@ Gate jam recovery remains active and intake pauses while the gate recovers.
 | Flower 2 pickup | (−24, 52.93, 90°) | (24, −52.93, −90°) |
 | Field pickup at wall midpoint | (−52, 0, 180°) | (52, 0, 0°) |
 | Flower 1 pickup | (−52.93, −24, 180°) | (52.93, 24, 0°) |
-| Park | (−61, 48, 180°) | (61, −48, 0°) |
+| Park: near side | (−61, 24, 180°) | (61, −24, 0°) |
 
 The field-pickup target is at Y=0, halfway along each alliance side wall. The
 robot center stays 20 inches from the wall, with the intake facing the wall.
@@ -78,9 +78,9 @@ or drive faults still stop movement; this does not include TestRecovery-branch c
 Parking uses the actual current pose and saves the final Red/Blue pose for teleop.
 
 The existing untimed practice setting applies. Kinematic simulations of the full
-route at 70% power completed both alliances with about 681.68 inches of travel:
-45.80 seconds for the illustrative 100-in/s, 360-deg/s full-power profile, and
-96.18 seconds for 20-in/s, 72-deg/s. These are not measured robot timings or
+route at 70% power completed both alliances with about 657.68 inches of travel:
+45.46 seconds for the illustrative 100-in/s, 360-deg/s full-power profile, and
+94.46 seconds for 20-in/s, 72-deg/s. These are not measured robot timings or
 Pedro PID simulations; the current route is longer than the 30-second match AUTO.
 Injected individual-stage failures and five failed shooting phases still attempt
 later stages and park when simulated localization/drive remains healthy.

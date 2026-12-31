@@ -45,5 +45,5 @@ public final class BackupHiveAutoRoute extends HiveAutoRoute {
     }
     return shared.pickupTarget(stage);
   }
-  @Override public List<Waypoint> parkFrom(Waypoint current) { return shared.parkFrom(current); }
+  @Override public List<Waypoint> parkFrom(Waypoint current) { return shared.farSideParkFrom(current); }
 }

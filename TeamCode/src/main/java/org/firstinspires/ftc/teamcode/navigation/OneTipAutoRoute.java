@@ -33,5 +33,5 @@ public final class OneTipAutoRoute extends HiveAutoRoute {
     if (stage != Stage.GARDEN_PICKUP) { throw new IllegalArgumentException("One-tip route picks only the garden"); }
     return shared.pickupTarget(stage);
   }
-  @Override public List<Waypoint> parkFrom(Waypoint current) { return shared.parkFrom(current); }
+  @Override public List<Waypoint> parkFrom(Waypoint current) { return shared.farSideParkFrom(current); }
 }

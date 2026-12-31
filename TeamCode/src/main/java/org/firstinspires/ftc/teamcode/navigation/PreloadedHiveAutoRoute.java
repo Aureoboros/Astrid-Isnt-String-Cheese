@@ -91,13 +91,23 @@ public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
   }
 
   @Override public List<Waypoint> parkFrom(Waypoint current) {
-    // Turn in the outer corridor before moving laterally to the inner parking corner.
+    return parkFrom(current, PreloadedHiveAutoConfig.RED_PRIMARY_PARK_NEAR_X,
+        PreloadedHiveAutoConfig.RED_PRIMARY_PARK_NEAR_Y);
+  }
+
+  /** Retains the established far-side target for routes that only borrow this route's helpers. */
+  List<Waypoint> farSideParkFrom(Waypoint current) {
+    return parkFrom(current, PreloadedHiveAutoConfig.RED_PARK_CORNER_X,
+        PreloadedHiveAutoConfig.RED_PARK_CORNER_Y);
+  }
+
+  private List<Waypoint> parkFrom(Waypoint current, double redParkX, double redParkY) {
+    // Turn in the outer corridor before moving laterally into the parking zone.
     double redCurrentY = alliance == Alliance.RED ? current.getY() : -current.getY();
     double redHeading = alliance == Alliance.RED ? current.getHeadingDegrees()
         : FieldHeading.degrees(current.getHeadingDegrees() + 180);
     return points(new Waypoint(-44, redCurrentY, redHeading),
-        new Waypoint(-44, PreloadedHiveAutoConfig.RED_PARK_CORNER_Y, 180),
-        new Waypoint(PreloadedHiveAutoConfig.RED_PARK_CORNER_X,
-            PreloadedHiveAutoConfig.RED_PARK_CORNER_Y, 180));
+        new Waypoint(-44, redParkY, 180),
+        new Waypoint(redParkX, redParkY, 180));
   }
 }

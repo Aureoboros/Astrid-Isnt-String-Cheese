@@ -14,7 +14,7 @@ toward the Blue side; +Y points away from the audience. Heading 0° faces +X,
 | Hive side 1, preloaded batch | 16 | 45 | −90° |
 | Hive side 2, garden and flower-2 batches | 16 | −45 | 90° |
 | Flower 2 pickup | 24 | −52.93 | −90° |
-| Park | 61 | −48 | 0° |
+| Park: near side | 61 | −24 | 0° |
 
 Sequence: start → hive side 1 → garden → hive side 2 → flower 2 → hive side 2
 → park. The dashed route includes approach and retreat
