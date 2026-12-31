@@ -27,6 +27,7 @@ public final class Preloaded3tipHiveAutoRoute extends HiveAutoRoute {
     return stage == Stage.PRELOAD_SHOT || stage == Stage.SECOND_REFILL_SHOT || stage == Stage.FIRST_FLOWER_REFILL_SHOT;
   }
   @Override public boolean requiresHighTagForShot(Stage stage) { return false; }
+  @Override public boolean turnsBeforeApproach(Stage stage) { return stage == Stage.SECOND_REFILL_SHOT; }
   @Override public boolean startsNewTipCycle(Stage stage) { return stage == Stage.FIRST_REFILL_SHOT; }
   @Override public int tagMin(Stage stage) {
     if (!STAGES.contains(stage) || stage.isPickup()) { throw new IllegalArgumentException("Not a three-tip shot stage"); }

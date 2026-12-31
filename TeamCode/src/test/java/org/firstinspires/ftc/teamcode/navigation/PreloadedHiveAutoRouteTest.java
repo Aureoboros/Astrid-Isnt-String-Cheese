@@ -119,6 +119,8 @@ public final class PreloadedHiveAutoRouteTest {
       PreloadedHiveAutoRoute r = new PreloadedHiveAutoRoute(a);
       List<Waypoint> approach = r.approach(Stage.SECOND_REFILL_SHOT);
       assertEquals(1, approach.size());
+      assertTrue(r.turnsBeforeApproach(Stage.SECOND_REFILL_SHOT));
+      assertFalse(r.turnsBeforeApproach(Stage.SECOND_INITIAL_SHOT));
       Waypoint shot = approach.get(0);
       assertEquals(r.secondShootingTarget().getX(), shot.getX(), 0);
       assertEquals(r.secondShootingTarget().getY(), shot.getY(), 0);

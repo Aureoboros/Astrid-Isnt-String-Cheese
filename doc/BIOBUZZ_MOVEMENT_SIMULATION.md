@@ -26,7 +26,7 @@ It does not model Pedro dynamics, friction, acceleration, actual feeding, servo
 transit or camera latency. Actual robot times require measured speed/load data.
 
 Garden final approach and hold share a **2-second intake budget**. The primary
-two-tip flower-2 pickup models four intake revolutions at 435 RPM after arrival;
+two-tip flower-2 pickup models four physical picker contacts—two intake revolutions at 435 RPM—after arrival;
 other routes retain their 1.5-second pickup hold. Live simulations use the production continuous-shot controller, ideal RPM/gate
 feedback, and a two-second feed duration. Nectar counts and tip outcomes remain
 UNKNOWN; the explicit driving-only simulator still uses hypothetical four-count inventory. Twenty-ms model
@@ -35,7 +35,7 @@ steps can round the encoder-cycle duration upward slightly.
 | Pickup | Faster travel to approach | Final approach | Hold | Total | Slower travel to approach | Final approach | Hold | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Garden | 1.90 s | 0.24 s | 1.78 s | **3.92 s** | 7.54 s | 0.70 s | 1.32 s | **9.56 s** |
-| Flower 2 | 0.98 s | 0.24 s | 0.56 s / 4 rev | **1.78 s** | 3.82 s | 0.68 s | 0.56 s / 4 rev | **5.06 s** |
+| Flower 2 | 0.98 s | 0.24 s | 0.28 s / 4 contacts | **1.50 s** | 3.82 s | 0.68 s | 0.28 s / 4 contacts | **4.78 s** |
 
 Both alliances have the same modeled timing. Pickup total includes travel from
 the previous shot and ends before retreat. Final approach is at normal speed.
@@ -45,9 +45,9 @@ the previous shot and ends before retreat. Final approach is at normal speed.
 | Preload shot | 3.32 s | 5.50 s |
 | Garden pickup | 7.24 s | 15.06 s |
 | Garden batch at side 2 | 12.14 s | 28.30 s |
-| Flower 2 pickup | 13.92 s | 33.36 s |
-| Flower 2 batch / side-2 tip | 17.04 s | 39.32 s |
-| Park | **18.44 s** | **44.64 s** |
+| Flower 2 pickup | 13.64 s | 33.08 s |
+| Flower 2 batch / side-2 tip | 17.06 s | 39.96 s |
+| Park | **18.46 s** | **45.28 s** |
 
 These are unlimited-practice scenarios, not proof of meeting a 30-second match
 deadline. Current backup modes also use full-speed pickups but retain their

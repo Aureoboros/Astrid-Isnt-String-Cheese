@@ -38,6 +38,8 @@ public class HiveAutoRoute {
   }
   public boolean requiresTip(Stage stage) { return stage.requiresTip(); }
   public boolean requiresHighTagForShot(Stage stage) { return true; }
+  /** Rotate at the current pose before following this stage's translational approach. */
+  public boolean turnsBeforeApproach(Stage stage) { return false; }
   /** Forget prior tip evidence when starting another scoring cycle on the same cell. */
   public boolean startsNewTipCycle(Stage stage) { return false; }
   public String description() {

@@ -34,8 +34,8 @@ from the alliance garden and then from flower 2.
 1. Approach side 1, shoot four preloads, and require a confirmed tip.
 2. Visit the alliance garden and pick up four.
 3. Travel around the outer corridor to side 2 and shoot four. No tip is required yet.
-4. Visit flower 2 and pick up four. The next stage moves directly from the
-   completed pickup pose to **the same side-2 shooting pose**, with no retreat or turn waypoint.
+4. Visit flower 2 and pick up four. The next stage turns in place at the pickup
+   pose, then moves directly to **the same side-2 shooting pose**, with no intermediate field waypoint.
 5. Shoot four more and require its confirmed high-to-low transition
    (eight delivered to side 2), then retreat to the parking corner.
 
@@ -249,8 +249,9 @@ control defaults.
 Garden pickups in the primary and backup routes now run intake for a maximum
 of **2 seconds total**, including the final 8-inch creep and any remaining
 hold. The primary two-tip flower-2 pickup now waits until the final pickup pose,
-then runs the 435-RPM intake for exactly **four encoder-counted output-shaft
-revolutions** (nominally about 0.55 seconds) and returns it to HOLD. A two-second
+then runs the 435-RPM intake for exactly **four encoder-counted physical picker
+contacts**. The installed picker has two collection edges, so this is two output-shaft
+revolutions (nominally about 0.28 seconds), after which it returns to HOLD. A two-second
 timeout prevents a stalled intake from trapping the route. On garden budget
 expiry, intake returns to HOLD and auto proceeds to the next shooting stage
 from its actual pose, even without reaching the garden target. Inventory remains

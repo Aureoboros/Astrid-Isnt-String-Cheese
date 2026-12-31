@@ -23,12 +23,14 @@ right-aligned B1/E6 start. The existing 1-tip, two-tip and backup routes are unc
 | 9 | Shoot four again at hive side 1 | Third tip attempt |
 | 10 | Return through the outer corridor to park | Stop and brake |
 
-After flower-2 pickup, stage 5 now drives directly to the hive-side-2 shooting
-pose. The former retreat and intermediate turn waypoint have been removed.
+After flower-2 pickup, stage 5 turns in place at the pickup pose and then drives
+directly to the hive-side-2 shooting pose. The former retreat and intermediate
+field waypoint remain removed; rotation is no longer blended with translation.
 
 Both flower pickups use the intake encoder rather than a fixed dwell: after the
-robot reaches the pickup pose, intake runs forward for exactly four output-shaft
-revolutions (nominally about 0.55 seconds at 435 RPM), then returns to HOLD. A
+robot reaches the pickup pose, intake runs forward for exactly four physical
+picker contacts. With two collection edges, that is two output-shaft revolutions
+(nominally about 0.28 seconds at 435 RPM), then it returns to HOLD. A
 two-second timeout prevents a stalled intake from trapping the route. Garden and
 side-wall field pickups retain their existing timing.
 
@@ -70,8 +72,8 @@ Parking uses the actual current pose and saves the final Red/Blue pose for teleo
 
 The existing untimed practice setting applies. Kinematic simulations of the full
 route at 70% power completed both alliances with about 683.56 inches of travel:
-47.56 seconds for the illustrative 100-in/s, 360-deg/s full-power profile, and
-96.56 seconds for 20-in/s, 72-deg/s. These are not measured robot timings or
+47.30 seconds for the illustrative 100-in/s, 360-deg/s full-power profile, and
+96.94 seconds for 20-in/s, 72-deg/s. These are not measured robot timings or
 Pedro PID simulations; the current route is longer than the 30-second match AUTO.
 Injected individual-stage failures and five failed shooting phases still attempt
 later stages and park when simulated localization/drive remains healthy.

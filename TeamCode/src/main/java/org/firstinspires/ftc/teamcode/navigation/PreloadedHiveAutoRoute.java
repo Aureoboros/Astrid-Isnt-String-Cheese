@@ -30,6 +30,9 @@ public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
   @Override public boolean requiresTip(Stage stage) {
     return stage == Stage.PRELOAD_SHOT || stage == Stage.SECOND_REFILL_SHOT;
   }
+  @Override public boolean turnsBeforeApproach(Stage stage) {
+    return stage == Stage.SECOND_REFILL_SHOT;
+  }
   @Override public String description() {
     return "Side 1: shoot 4 preloads and tip -> garden: pick 4 -> side 2: shoot 4"
         + " -> flower 2: pick 4 -> side 2: shoot 4 and tip -> park";

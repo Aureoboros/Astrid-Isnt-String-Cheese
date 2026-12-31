@@ -93,6 +93,13 @@ final class HiveRouteMovementSimulator {
         }
       }
       if (!arrived) { if (skipFailedStage(stage)) { continue; } break; }
+      if (route.turnsBeforeApproach(stage)) {
+        List<Waypoint> approach = route.approach(stage);
+        Waypoint destination = approach.get(approach.size() - 1);
+        arrived = move(new Waypoint(current.getX(), current.getY(),
+            destination.getHeadingDegrees()), HiveAutoConfig.MAX_DRIVE_POWER, false);
+      }
+      if (!arrived) { if (skipFailedStage(stage)) { continue; } break; }
       for (Waypoint p : route.approach(stage)) {
         if (!move(p, HiveAutoConfig.MAX_DRIVE_POWER, false)) { arrived = false; break; }
       }
@@ -121,7 +128,8 @@ final class HiveRouteMovementSimulator {
               || route instanceof Preloaded3tipHiveAutoRoute)
               && (stage == Stage.FLOWER_1_PICKUP || stage == Stage.FLOWER_2_PICKUP);
           double pickupSeconds = fourCycleFlower
-              ? 60.0 * PreloadedHiveAutoConfig.FLOWER_PICKUP_REVOLUTIONS
+              ? 60.0 * PreloadedHiveAutoConfig.FLOWER_PICKUP_APPROACHES
+                  / PreloadedHiveAutoConfig.FLOWER_PICKER_APPROACHES_PER_REVOLUTION
                   / org.firstinspires.ftc.teamcode.config.RobotConfig.Mechanisms.INTAKE_TARGET_RPM
               : HiveAutoConfig.PICKUP_HOLD_SECONDS;
           if (!dwell(pickupSeconds)) { inventory.invalidate(); break; }

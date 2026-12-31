@@ -289,6 +289,13 @@ public class BiobuzzHiveAuto extends LinearOpMode {
           }
           completed = !previousStepFailed || !skipStalledSteps()
               || moveAll(route.recoverToApproach(waypoint(follower.getPose()), stage), false);
+          if (completed && route.turnsBeforeApproach(stage)) {
+            Waypoint current = waypoint(follower.getPose());
+            List<Waypoint> approach = route.approach(stage);
+            Waypoint destination = approach.get(approach.size() - 1);
+            completed = move(new Waypoint(current.getX(), current.getY(),
+                destination.getHeadingDegrees()), false, positionToleranceInches(), true);
+          }
           if (completed) { completed = moveAll(route.approach(stage), false); }
           if (completed && stage == Stage.PRELOAD_SHOT && mechanismsEnabled() && HiveAutoConfig.RELOCALIZE_AT_HIVE) {
             relocalizeAtHive(alliance);
@@ -823,8 +830,9 @@ public class BiobuzzHiveAuto extends LinearOpMode {
       if (mechanismsEnabled() && encoderLimitedFlower) {
         follower.holdPoint(pose(destination), false);
         FlowerPickupCycle cycle = new FlowerPickupCycle(autoIntake.getEncoderTicks(),
-            autoIntake.getEncoderTicksPerRevolution(), PreloadedHiveAutoConfig.FLOWER_PICKUP_REVOLUTIONS,
-            clock.seconds(), PreloadedHiveAutoConfig.FLOWER_PICKUP_TIMEOUT_SECONDS);
+            autoIntake.getEncoderTicksPerRevolution(), PreloadedHiveAutoConfig.FLOWER_PICKUP_APPROACHES,
+            PreloadedHiveAutoConfig.FLOWER_PICKER_APPROACHES_PER_REVOLUTION, clock.seconds(),
+            PreloadedHiveAutoConfig.FLOWER_PICKUP_TIMEOUT_SECONDS);
         autoIntake.setState(true, IntakeSubsystem.Direction.FORWARD);
         while (opModeIsActive() && !cycle.complete(autoIntake.getEncoderTicks())
             && !cycle.expired(clock.seconds())) {
@@ -840,14 +848,16 @@ public class BiobuzzHiveAuto extends LinearOpMode {
               || Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle))) > Math.toRadians(5)) {
             status = "Flower pickup pose drift; no refill assumed: " + actionFailureNextStep(); return false;
           }
-          telemetry.addData("Flower pickup revolutions", "%.2f / %d",
-              cycle.revolutions(autoIntake.getEncoderTicks()), cycle.getTargetRevolutions());
-          status = "Flower pickup: four encoder-counted intake revolutions";
+          telemetry.addData("Flower picker contacts", "%.2f / %d",
+              cycle.approaches(autoIntake.getEncoderTicks()), cycle.getTargetApproaches());
+          telemetry.addData("Flower intake revolutions", "%.2f",
+              cycle.revolutions(autoIntake.getEncoderTicks()));
+          status = "Flower pickup: four encoder-counted picker contacts";
           show(); idle();
         }
         autoIntake.setState(false, IntakeSubsystem.Direction.FORWARD);
         if (!cycle.complete(autoIntake.getEncoderTicks())) {
-          status = "Flower pickup failed: intake did not complete four revolutions before timeout";
+          status = "Flower pickup failed: intake did not complete four picker contacts before timeout";
           return false;
         }
       } else if (mechanismsEnabled()) {

@@ -62,6 +62,7 @@ public final class Preloaded3tipHiveAutoRouteTest {
       Preloaded3tipHiveAutoRoute route = new Preloaded3tipHiveAutoRoute(alliance);
       List<Waypoint> approach = route.approach(Stage.SECOND_REFILL_SHOT);
       assertEquals(1, approach.size());
+      assertTrue(route.turnsBeforeApproach(Stage.SECOND_REFILL_SHOT));
       assertPose(route.secondShootingTarget(), approach.get(0));
     }
   }
