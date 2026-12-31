@@ -108,6 +108,8 @@ public final class PreloadedHiveAutoRouteTest {
       PreloadedHiveAutoRoute r = new PreloadedHiveAutoRoute(a);
       List<Waypoint> approach = r.approach(Stage.FLOWER_2_PICKUP);
       double heading = a == Alliance.RED ? 90 : -90;
+      assertEquals(1, approach.size());
+      assertTrue(r.turnsBeforeApproach(Stage.FLOWER_2_PICKUP));
       assertEquals(heading, approach.get(0).getHeadingDegrees(), 0);
       assertEquals(heading, last(approach).getHeadingDegrees(), 0);
       assertEquals(heading, r.pickupTarget(Stage.FLOWER_2_PICKUP).getHeadingDegrees(), 0);

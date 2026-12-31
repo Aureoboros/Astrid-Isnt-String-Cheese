@@ -31,7 +31,7 @@ public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
     return stage == Stage.PRELOAD_SHOT || stage == Stage.SECOND_REFILL_SHOT;
   }
   @Override public boolean turnsBeforeApproach(Stage stage) {
-    return stage == Stage.SECOND_REFILL_SHOT;
+    return stage == Stage.FLOWER_2_PICKUP || stage == Stage.SECOND_REFILL_SHOT;
   }
   @Override public String description() {
     return "Side 1: shoot 4 preloads and tip -> garden: pick 4 -> side 2: shoot 4"
@@ -70,9 +70,8 @@ public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
         return points(new Waypoint(redGardenX(), -52, -90), new Waypoint(-44, -52, -90),
             new Waypoint(-44, shootingY(), -90), redSecondShootingTarget());
       case FLOWER_2_PICKUP:
-        // Face the flower during lateral travel, not on the short final approach segment.
-        return points(new Waypoint(-24, shootingY(), 90),
-            redFlowerApproach(stage));
+        // The executor turns in place first, then drives directly to the calculated creep start.
+        return points(redFlowerApproach(stage));
       case SECOND_REFILL_SHOT:
         // Go directly from the completed flower-2 pickup pose to the side-2 shooting pose.
         return points(redSecondShootingTarget());

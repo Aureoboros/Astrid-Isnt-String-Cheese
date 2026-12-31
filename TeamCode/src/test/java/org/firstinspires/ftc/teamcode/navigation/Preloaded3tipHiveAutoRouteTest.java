@@ -67,6 +67,24 @@ public final class Preloaded3tipHiveAutoRouteTest {
     }
   }
 
+  @Test public void flowerRoutesOmitSubInchAlignmentSegments() {
+    for (Alliance alliance : Alliance.values()) {
+      Preloaded3tipHiveAutoRoute route = new Preloaded3tipHiveAutoRoute(alliance);
+      assertEquals(1, route.approach(Stage.FLOWER_2_PICKUP).size());
+      assertTrue(route.turnsBeforeApproach(Stage.FLOWER_2_PICKUP));
+      assertEquals(2, route.approach(Stage.FLOWER_1_PICKUP).size());
+      assertEquals(4, route.approach(Stage.FIRST_FLOWER_REFILL_SHOT).size());
+      for (Stage stage : Arrays.asList(Stage.FLOWER_1_PICKUP, Stage.FIRST_FLOWER_REFILL_SHOT)) {
+        List<Waypoint> points = route.approach(stage);
+        for (int i = 1; i < points.size(); i++) {
+          double distance = Math.hypot(points.get(i).getX() - points.get(i - 1).getX(),
+              points.get(i).getY() - points.get(i - 1).getY());
+          assertTrue("Unexpected sub-inch translation in " + stage, distance == 0 || distance >= 1);
+        }
+      }
+    }
+  }
+
   @Test public void redAndBlueLiveSimulationsCompleteFiveFeedsAndParkAtBothSpeeds() {
     for (Alliance alliance : Alliance.values()) {
       for (double speed : new double[] {100, 20}) {

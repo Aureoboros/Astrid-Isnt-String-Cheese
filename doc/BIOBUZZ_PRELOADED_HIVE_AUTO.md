@@ -39,6 +39,10 @@ from the alliance garden and then from flower 2.
 5. Shoot four more and require its confirmed high-to-low transition
    (eight delivered to side 2), then retreat to the parking corner.
 
+The flower-2 entry also turns in place before translation and uses the single
+calculated creep-start pose. The former pair of approach points only 0.07 inches
+apart has been removed.
+
 The side-2 detector is retained across its two batches. Expected inventory never
 exceeds four; the total feed estimate is **12** on an uninterrupted run. An interrupted feed/pickup makes
 inventory unknown. With `CONTINUE_AFTER_STAGE_ERRORS = true` (current setting),

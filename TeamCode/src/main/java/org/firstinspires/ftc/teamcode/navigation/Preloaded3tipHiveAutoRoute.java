@@ -27,7 +27,9 @@ public final class Preloaded3tipHiveAutoRoute extends HiveAutoRoute {
     return stage == Stage.PRELOAD_SHOT || stage == Stage.SECOND_REFILL_SHOT || stage == Stage.FIRST_FLOWER_REFILL_SHOT;
   }
   @Override public boolean requiresHighTagForShot(Stage stage) { return false; }
-  @Override public boolean turnsBeforeApproach(Stage stage) { return stage == Stage.SECOND_REFILL_SHOT; }
+  @Override public boolean turnsBeforeApproach(Stage stage) {
+    return stage == Stage.FLOWER_2_PICKUP || stage == Stage.SECOND_REFILL_SHOT;
+  }
   @Override public boolean startsNewTipCycle(Stage stage) { return stage == Stage.FIRST_REFILL_SHOT; }
   @Override public int tagMin(Stage stage) {
     if (!STAGES.contains(stage) || stage.isPickup()) { throw new IllegalArgumentException("Not a three-tip shot stage"); }
@@ -46,10 +48,12 @@ public final class Preloaded3tipHiveAutoRoute extends HiveAutoRoute {
       case SECOND_REFILL_SHOT:
         // Go directly from the completed flower-2 pickup pose to the side-2 shooting pose.
         return points(redSecondShootingTarget());
-      case FLOWER_1_PICKUP: return shared.approach(stage);
+      case FLOWER_1_PICKUP:
+        return points(new Waypoint(-44, -shootingY(), 180), redFlowerApproach(stage));
       case FIRST_FLOWER_REFILL_SHOT:
-        return points(redFlowerApproach(Stage.FLOWER_1_PICKUP), new Waypoint(-44, -24, 180),
-            new Waypoint(-44, -24, 90), new Waypoint(-44, -shootingY(), 90), redFirstShootingTarget());
+        return points(redFlowerApproach(Stage.FLOWER_1_PICKUP),
+            new Waypoint(redFlowerApproach(Stage.FLOWER_1_PICKUP).getX(), -24, 90),
+            new Waypoint(-44, -shootingY(), 90), redFirstShootingTarget());
       case FIELD_PICKUP:
         // Clear side 2 and turn in the outer corridor before approaching the wall.
         return points(new Waypoint(-44, shootingY(), -90),

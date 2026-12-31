@@ -34,6 +34,11 @@ picker contacts. With two collection edges, that is two output-shaft revolutions
 two-second timeout prevents a stalled intake from trapping the route. Garden and
 side-wall field pickups retain their existing timing.
 
+Flower-2 entry uses one calculated creep-start pose after an in-place turn. The
+0.07-inch duplicate point is removed. Flower-1 entry and exit also go directly
+through the calculated X=±44.93 approach line, removing both 0.93-inch alignment
+segments while retaining the outer-corridor legs and explicit turns.
+
 These are five planned four-pollen batches, not measured counts. Each shot uses a
 fresh five-second continuous feed after RPM/pose readiness. Shooter is 3200 RPM
 reverse, gate 80 RPM reverse, intake 435 RPM forward, and drive power 70%.
@@ -71,9 +76,9 @@ or drive faults still stop movement; this does not include TestRecovery-branch c
 Parking uses the actual current pose and saves the final Red/Blue pose for teleop.
 
 The existing untimed practice setting applies. Kinematic simulations of the full
-route at 70% power completed both alliances with about 683.56 inches of travel:
-47.30 seconds for the illustrative 100-in/s, 360-deg/s full-power profile, and
-96.94 seconds for 20-in/s, 72-deg/s. These are not measured robot timings or
+route at 70% power completed both alliances with about 681.68 inches of travel:
+47.20 seconds for the illustrative 100-in/s, 360-deg/s full-power profile, and
+97.12 seconds for 20-in/s, 72-deg/s. These are not measured robot timings or
 Pedro PID simulations; the current route is longer than the 30-second match AUTO.
 Injected individual-stage failures and five failed shooting phases still attempt
 later stages and park when simulated localization/drive remains healthy.
