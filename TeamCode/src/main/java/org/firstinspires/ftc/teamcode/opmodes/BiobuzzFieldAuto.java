@@ -106,7 +106,9 @@ public final class BiobuzzFieldAuto extends LinearOpMode {
       } else if (!field.footprintInsideField(start)) {
         status = "NO MOVEMENT: configured starting footprint is outside the field";
       } else {
-        // Preserve the last stable mapped-tag INIT pose; otherwise the selected start remains active.
+        // Play confirms the selected physical placement. INIT vision remains diagnostic and must
+        // not make the first programmed leg chase a measured offset.
+        follower.setPose(toPose(start));
         follower.updatePose();
         List<String> route = BiobuzzAutoRoutes.destinations(selection.getStart(), selection.getPlan());
         boolean completed = validateRoute(field, route);

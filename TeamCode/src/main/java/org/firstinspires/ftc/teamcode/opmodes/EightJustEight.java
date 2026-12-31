@@ -155,6 +155,8 @@ public final class EightJustEight extends LinearOpMode {
                 status = "NO MOVEMENT: confirm placement and commission HiveAutoConfig first";
                 show(); return;
             }
+            // Play confirms placement; do not make the first leg chase the INIT vision offset.
+            follower.setPose(pose(field.startPose(route.start())));
             follower.updatePose();
             if (!HiveAutoConfig.DRY_RUN && tags != null && !tags.isConnected()) {
                 status = "NO MOVEMENT: Limelight is disconnected"; show(); return;

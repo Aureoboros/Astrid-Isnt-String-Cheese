@@ -239,8 +239,10 @@ public class BiobuzzHiveAuto extends LinearOpMode {
       }
       holdMechanisms(); // Capture intake/gate positions once before autonomous movement.
       if (flowerServo != null) { flowerServo.stow(); }
-      // Keep the last stable INIT AprilTag pose. If vision never locked, the follower still holds
-      // the configured route start installed above (or when alliance selection changed).
+      // Play confirms the physical start placement. INIT vision is diagnostic only here: always
+      // anchor the route to its configured red/blue start so the first path cannot chase a vision
+      // offset immediately after Play.
+      follower.setPose(pose(route.startingPose(field)));
       follower.updatePose();
       routeStarted = true;
       if (mechanismsEnabled() && (tags == null || !tags.isConnected()) && !continueAfterStageErrors()) {
