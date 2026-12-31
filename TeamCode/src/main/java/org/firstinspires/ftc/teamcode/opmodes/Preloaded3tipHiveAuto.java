@@ -11,4 +11,11 @@ public abstract class Preloaded3tipHiveAuto extends BackupHiveAutoBase {
   @Override protected boolean canRunRoute() { return Preloaded3tipHiveAutoConfig.canRun(); }
   @Override protected boolean skipStalledSteps() { return true; }
   @Override protected boolean usesEncoderLimitedFlowerPickup() { return true; }
+  @Override protected double pickupDrivePower(HiveAutoRoute.Stage stage) {
+    return stage == HiveAutoRoute.Stage.FIELD_PICKUP
+        ? Preloaded3tipHiveAutoConfig.FIELD_PICKUP_DRIVE_POWER : super.pickupDrivePower(stage);
+  }
+  @Override protected boolean skipsPickupHold(HiveAutoRoute.Stage stage) {
+    return stage == HiveAutoRoute.Stage.FIELD_PICKUP;
+  }
 }

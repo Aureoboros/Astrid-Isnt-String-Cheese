@@ -114,8 +114,11 @@ final class HiveRouteMovementSimulator {
         GardenPickupWindow garden = stage == Stage.GARDEN_PICKUP
             && (route instanceof PreloadedHiveAutoRoute || route instanceof BackupHiveAutoRoute || route instanceof OneTipAutoRoute || route instanceof Preloaded3tipHiveAutoRoute)
             ? new GardenPickupWindow(time, PreloadedHiveAutoConfig.GARDEN_PICKUP_MAX_SECONDS) : null;
-        double pickupPower = route instanceof PreloadedHiveAutoRoute || route instanceof BackupHiveAutoRoute || route instanceof OneTipAutoRoute || route instanceof Preloaded3tipHiveAutoRoute
-            ? HiveAutoConfig.MAX_DRIVE_POWER : HiveAutoConfig.PICKUP_DRIVE_POWER;
+        double pickupPower = route instanceof Preloaded3tipHiveAutoRoute && stage == Stage.FIELD_PICKUP
+            ? org.firstinspires.ftc.teamcode.config.Preloaded3tipHiveAutoConfig.FIELD_PICKUP_DRIVE_POWER
+            : route instanceof PreloadedHiveAutoRoute || route instanceof BackupHiveAutoRoute
+                || route instanceof OneTipAutoRoute || route instanceof Preloaded3tipHiveAutoRoute
+                ? HiveAutoConfig.MAX_DRIVE_POWER : HiveAutoConfig.PICKUP_DRIVE_POWER;
         boolean reached = move(route.pickupTarget(stage), pickupPower, false, garden);
         if (!reached && (garden == null || !garden.expired(time) || movementFault || reserveReached)) {
           if (skipFailedStage(stage)) { continue; } break;
@@ -132,7 +135,7 @@ final class HiveRouteMovementSimulator {
                   / PreloadedHiveAutoConfig.FLOWER_PICKER_APPROACHES_PER_REVOLUTION
                   / org.firstinspires.ftc.teamcode.config.RobotConfig.Mechanisms.INTAKE_TARGET_RPM
               : HiveAutoConfig.PICKUP_HOLD_SECONDS;
-          if (!dwell(pickupSeconds)) { inventory.invalidate(); break; }
+          if (stage != Stage.FIELD_PICKUP && !dwell(pickupSeconds)) { inventory.invalidate(); break; }
         }
         // Synthetic inventory assumes four available; real timed garden pickup reports count UNKNOWN.
         if (!inventoryUnknown) { inventory.recordPickup(); }

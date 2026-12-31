@@ -58,8 +58,10 @@ Gate jam recovery remains active and intake pauses while the gate recovers.
 The field-pickup target is at Y=0, halfway along each alliance side wall. The
 robot center stays 20 inches from the wall, with the intake facing the wall.
 Measure/tune `Preloaded3tipHiveAutoConfig.RED_FIELD_PICKUP_X/Y/HEADING_DEGREES`
-for where the intake must reach. The robot runs intake on its final approach and
-holds for the shared 1.5-second pickup dwell. Garden intake retains its two-second
+for where the intake must reach. The two preceding route points are fast safety
+transit around the hive, not separate pickup attempts. Collection is one straight
+8-inch intake-on pass perpendicular to the wall at **35% drive power**, with no
+stationary pickup dwell or repeated picker cycle afterward. Garden intake retains its two-second
 total approach/dwell budget. FlowerServo stows at 0.83, deploys to 0.91 only for
 flower 2 and flower 1, and stows again afterward; field pickup uses 0.83.
 
@@ -77,8 +79,8 @@ Parking uses the actual current pose and saves the final Red/Blue pose for teleo
 
 The existing untimed practice setting applies. Kinematic simulations of the full
 route at 70% power completed both alliances with about 681.68 inches of travel:
-47.20 seconds for the illustrative 100-in/s, 360-deg/s full-power profile, and
-97.12 seconds for 20-in/s, 72-deg/s. These are not measured robot timings or
+45.80 seconds for the illustrative 100-in/s, 360-deg/s full-power profile, and
+96.18 seconds for 20-in/s, 72-deg/s. These are not measured robot timings or
 Pedro PID simulations; the current route is longer than the 30-second match AUTO.
 Injected individual-stage failures and five failed shooting phases still attempt
 later stages and park when simulated localization/drive remains healthy.

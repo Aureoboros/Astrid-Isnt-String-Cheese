@@ -105,6 +105,8 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   protected boolean skipStalledSteps() { return false; }
   protected boolean brakeAfterMovement() { return false; }
   protected double pickupDrivePower() { return HiveAutoConfig.PICKUP_DRIVE_POWER; }
+  protected double pickupDrivePower(Stage stage) { return pickupDrivePower(); }
+  protected boolean skipsPickupHold(Stage stage) { return false; }
   protected double autoBudgetSeconds() { return HiveAutoConfig.AUTO_BUDGET_SECONDS; }
   protected double legTimeoutSeconds() { return HiveAutoConfig.LEG_TIMEOUT_SECONDS; }
   protected double positionToleranceInches() { return 1.5; }
@@ -795,7 +797,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
     }
     boolean accounted = false;
     try {
-      follower.setMaxPower(pickupDrivePower());
+      follower.setMaxPower(pickupDrivePower(currentStage));
       GardenPickupWindow gardenWindow = currentStage == Stage.GARDEN_PICKUP && usesGateFeeder()
           ? new GardenPickupWindow(clock.seconds(), PreloadedHiveAutoConfig.GARDEN_PICKUP_MAX_SECONDS) : null;
       boolean encoderLimitedFlower = usesEncoderLimitedFlowerPickup()
@@ -860,7 +862,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
           status = "Flower pickup failed: intake did not complete four picker contacts before timeout";
           return false;
         }
-      } else if (mechanismsEnabled()) {
+      } else if (mechanismsEnabled() && !skipsPickupHold(currentStage)) {
         follower.holdPoint(pose(destination), false);
         double started = clock.seconds();
         while (opModeIsActive() && clock.seconds() - started < HiveAutoConfig.PICKUP_HOLD_SECONDS) {
@@ -884,7 +886,9 @@ public class BiobuzzHiveAuto extends LinearOpMode {
       if (inventory.canPickup()) { inventory.recordPickup(); }
       else { inventory.invalidate(); } // Continuing cannot reconstruct actual contents after an error.
       accounted = true;
-      status = !mechanismsEnabled() ? "DRY RUN: simulated four-pollen refill" : "Calibrated timed refill complete";
+      status = !mechanismsEnabled() ? "DRY RUN: simulated four-pollen refill"
+          : skipsPickupHold(currentStage) ? "Single-pass field pickup complete"
+          : "Calibrated timed refill complete";
       return true;
     } finally {
       if (!accounted) { inventory.invalidate(); }

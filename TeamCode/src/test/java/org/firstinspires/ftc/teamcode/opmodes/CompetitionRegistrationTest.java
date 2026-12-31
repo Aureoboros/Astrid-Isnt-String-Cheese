@@ -24,12 +24,23 @@ public final class CompetitionRegistrationTest {
     assertTrue(names.contains("AutoRBackup"));
   }
 
-  @Test public void primaryTwoAndThreeTipAutosUseFourRevolutionFlowerPickup() {
+  @Test public void primaryTwoAndThreeTipAutosUseFourContactFlowerPickup() {
     assertTrue(new RedPreloadedHiveAuto().usesEncoderLimitedFlowerPickup());
     assertTrue(new BluePreloadedHiveAuto().usesEncoderLimitedFlowerPickup());
     assertTrue(new RedPreloaded3tipHiveAuto().usesEncoderLimitedFlowerPickup());
     assertTrue(new BluePreloaded3tipHiveAuto().usesEncoderLimitedFlowerPickup());
     assertFalse(new AutoRBackup().usesEncoderLimitedFlowerPickup());
     assertFalse(new AutoBBackup().usesEncoderLimitedFlowerPickup());
+  }
+
+  @Test public void threeTipFieldPickupIsOneSlowPassWithoutStationaryDwell() {
+    RedPreloaded3tipHiveAuto red = new RedPreloaded3tipHiveAuto();
+    BluePreloaded3tipHiveAuto blue = new BluePreloaded3tipHiveAuto();
+    for (Preloaded3tipHiveAuto auto : new Preloaded3tipHiveAuto[] {red, blue}) {
+      assertEquals(org.firstinspires.ftc.teamcode.config.Preloaded3tipHiveAutoConfig.FIELD_PICKUP_DRIVE_POWER,
+          auto.pickupDrivePower(org.firstinspires.ftc.teamcode.navigation.HiveAutoRoute.Stage.FIELD_PICKUP), 0);
+      assertTrue(auto.skipsPickupHold(org.firstinspires.ftc.teamcode.navigation.HiveAutoRoute.Stage.FIELD_PICKUP));
+      assertFalse(auto.skipsPickupHold(org.firstinspires.ftc.teamcode.navigation.HiveAutoRoute.Stage.FLOWER_2_PICKUP));
+    }
   }
 }

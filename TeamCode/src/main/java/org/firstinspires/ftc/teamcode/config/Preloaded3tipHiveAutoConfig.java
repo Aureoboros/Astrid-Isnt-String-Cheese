@@ -8,10 +8,14 @@ public final class Preloaded3tipHiveAutoConfig {
   public static final double RED_FIELD_PICKUP_X = -52;
   public static final double RED_FIELD_PICKUP_Y = 0;
   public static final double RED_FIELD_PICKUP_HEADING_DEGREES = 180;
+  /** One intake-on pass along the four-pollen line; transit to its start remains at route speed. */
+  public static final double FIELD_PICKUP_DRIVE_POWER = 0.35;
 
   public static boolean canRun() {
     return PreloadedHiveAutoConfig.canRun() && Double.isFinite(SHOOT_FEED_SECONDS)
         && SHOOT_FEED_SECONDS > 0 && SHOOT_FEED_SECONDS < PreloadedHiveAutoConfig.SHOOT_BATCH_TIMEOUT_SECONDS
+        && Double.isFinite(FIELD_PICKUP_DRIVE_POWER) && FIELD_PICKUP_DRIVE_POWER > 0
+        && FIELD_PICKUP_DRIVE_POWER <= HiveAutoConfig.MAX_DRIVE_POWER
         && Double.isFinite(RED_FIELD_PICKUP_X) && Double.isFinite(RED_FIELD_PICKUP_Y)
         && Double.isFinite(RED_FIELD_PICKUP_HEADING_DEGREES);
   }
