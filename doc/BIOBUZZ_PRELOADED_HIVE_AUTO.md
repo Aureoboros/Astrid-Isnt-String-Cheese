@@ -9,6 +9,14 @@ at the displayed start; pressing **Play confirms placement and starts the route*
 No A-button confirmation is required, and A has no effect during INIT in these entries.
 There are no controller commands after Play; Driver Station STOP aborts.
 
+During INIT, mapped AprilTag localization retries until it accepts the first stable
+absolute pose. It then latches that field anchor, stops consuming Limelight pose updates,
+holds the camera, and displays `ABSOLUTE POSE FINALIZED` while waiting for Play.
+Pinpoint odometry continues updating during this wait, so an externally moved robot
+retains that displacement relative to the finalized field anchor. Play uses this live
+vision-anchored Pinpoint pose. If vision never finalizes, Play falls back to the configured
+Red/Blue start. Changing alliance in a selectable OpMode clears the latch and reacquires.
+
 ![Red and Blue two-tip autonomous paths](media/BIOBUZZ_TWO_TIP_PATH.png)
 
 Separate views: [Red path PNG](media/RED_AUTO_POSITIONS.png) and

@@ -106,9 +106,8 @@ public final class BiobuzzFieldAuto extends LinearOpMode {
       } else if (!field.footprintInsideField(start)) {
         status = "NO MOVEMENT: configured starting footprint is outside the field";
       } else {
-        // Play confirms the selected physical placement. INIT vision remains diagnostic and must
-        // not make the first programmed leg chase a measured offset.
-        follower.setPose(toPose(start));
+        // Preserve the finalized field anchor plus every Pinpoint delta observed before Play.
+        if (!initLocalizer.useLiveOdometryAtPlay()) { follower.setPose(toPose(start)); }
         follower.updatePose();
         List<String> route = BiobuzzAutoRoutes.destinations(selection.getStart(), selection.getPlan());
         boolean completed = validateRoute(field, route);
@@ -259,6 +258,7 @@ public final class BiobuzzFieldAuto extends LinearOpMode {
   }
 
   private void updateInitLocalization() {
+    if (initLocalizer.hasAbsolutePose()) { return; }
     double now = System.nanoTime() / 1e9;
     boolean pinpointReady = pinpoint.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY;
     Pose current = follower.getPose();
@@ -276,6 +276,10 @@ public final class BiobuzzFieldAuto extends LinearOpMode {
     if (corrected != null) {
       follower.setPose(new Pose(corrected.getX(), corrected.getY(),
           Math.toRadians(corrected.getHeadingDegrees())));
+      if (pan != null) {
+        pan.endFieldPoseMeasurement();
+        pan.setTrackingEnabled(false);
+      }
     }
   }
 }

@@ -1,12 +1,12 @@
 package org.firstinspires.ftc.teamcode.localization;
 
 /**
- * Repeatedly acquires a stable mapped-tag pose during the autonomous INIT phase.
- * A failed/noisy attempt never replaces the configured route start; it simply retries.
+ * Acquires one stable mapped-tag pose during the autonomous INIT phase.
+ * A failed/noisy attempt never replaces the configured route start; it retries until the first
+ * success. That accepted pose is then latched until Play or an explicit reset (alliance change).
  */
 public final class AutonomousInitPoseLocalizer {
   private static final double RETRY_DELAY_SECONDS = 0.25;
-  private static final double REFRESH_DELAY_SECONDS = 0.50;
 
   private final AbsolutePoseReset samples;
   private double nextAttemptSeconds;
@@ -28,12 +28,13 @@ public final class AutonomousInitPoseLocalizer {
   }
 
   /**
-   * Returns a newly accepted correction once, or {@code null}. After success it continues taking
-   * fresh samples so the last stable pose before Play wins if the robot was repositioned in INIT.
+   * Returns the first accepted correction once, or {@code null}. Once accepted, no more Limelight
+   * samples are consumed until {@link #reset(double)} starts a new acquisition.
    */
   public PoseEstimate update(double nowSeconds, boolean pinpointReady, boolean limelightConnected,
       boolean cameraReady, double frameTimestamp, PoseEstimate odometry, PoseEstimate fieldPose) {
     if (!Double.isFinite(nowSeconds)) { return null; }
+    if (hasAbsolutePose()) { return null; }
     if (!samples.isActive() && nowSeconds >= nextAttemptSeconds) { samples.begin(nowSeconds); }
     if (!samples.isActive()) { return null; }
     if (!pinpointReady) {
@@ -47,7 +48,6 @@ public final class AutonomousInitPoseLocalizer {
     if (correction != null) {
       lastApplied = correction;
       lastAppliedSeconds = nowSeconds;
-      nextAttemptSeconds = nowSeconds + REFRESH_DELAY_SECONDS;
       return correction;
     }
     if (!samples.isActive()) { nextAttemptSeconds = nowSeconds + RETRY_DELAY_SECONDS; }
@@ -55,11 +55,13 @@ public final class AutonomousInitPoseLocalizer {
   }
 
   public boolean hasAbsolutePose() { return lastApplied != null; }
+  /** True when Play must retain the current Pinpoint pose instead of restoring a configured pose. */
+  public boolean useLiveOdometryAtPlay() { return hasAbsolutePose(); }
   public PoseEstimate getLastApplied() { return lastApplied; }
   public double getLastAppliedSeconds() { return lastAppliedSeconds; }
   public int getFrameCount() { return samples.getFrameCount(); }
   public String getStatus() {
-    return hasAbsolutePose() ? "ABSOLUTE POSE READY; refreshing: " + samples.getStatus()
+    return hasAbsolutePose() ? "ABSOLUTE POSE FINALIZED; Limelight stopped, Pinpoint live; waiting for Play"
         : "Using configured start until vision locks: " + samples.getStatus();
   }
 }

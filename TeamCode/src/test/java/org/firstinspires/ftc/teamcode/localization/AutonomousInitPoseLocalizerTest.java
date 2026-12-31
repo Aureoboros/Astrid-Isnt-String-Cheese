@@ -20,6 +20,29 @@ public final class AutonomousInitPoseLocalizerTest {
     assertEquals(-39, correction.getX(), 1e-9);
     assertEquals(7, correction.getY(), 1e-9);
     assertTrue(init.hasAbsolutePose());
+    assertTrue(init.getStatus().contains("FINALIZED"));
+  }
+
+  @Test public void firstAcceptedPoseIsLatchedWithoutFurtherSampling() {
+    AutonomousInitPoseLocalizer init = new AutonomousInitPoseLocalizer(2, 4, 2, 5, 72);
+    init.reset(0);
+    assertFalse(init.useLiveOdometryAtPlay());
+    assertNull(init.update(.1, true, true, true, 1,
+        pose(-60, 0, 0), pose(-39, 7, 0)));
+    PoseEstimate accepted = init.update(.2, true, true, true, 2,
+        pose(-60, 0, 0), pose(-39, 7, 0));
+    assertNotNull(accepted);
+    assertTrue(init.useLiveOdometryAtPlay());
+    int finalizedFrames = init.getFrameCount();
+    double finalizedAt = init.getLastAppliedSeconds();
+
+    for (int frame = 3; frame <= 20; frame++) {
+      assertNull(init.update(frame * .1, true, true, true, frame,
+          pose(-60, 0, 0), pose(25, -30, 90)));
+    }
+    assertSame(accepted, init.getLastApplied());
+    assertEquals(finalizedFrames, init.getFrameCount());
+    assertEquals(finalizedAt, init.getLastAppliedSeconds(), 0);
   }
 
   @Test public void unavailableSensorsPreserveFallbackAndRetry() {
@@ -41,6 +64,7 @@ public final class AutonomousInitPoseLocalizerTest {
     assertNotNull(init.update(.2, true, true, true, 2, pose(0, 0, 0), pose(-39, 7, 0)));
     init.reset(.3);
     assertFalse(init.hasAbsolutePose());
+    assertFalse(init.useLiveOdometryAtPlay());
     assertNull(init.getLastApplied());
   }
 }

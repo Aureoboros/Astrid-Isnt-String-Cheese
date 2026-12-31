@@ -205,7 +205,16 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         telemetry.addData("INIT absolute localization", initLocalizer.getStatus());
         telemetry.addData("INIT absolute pose acquired", initLocalizer.hasAbsolutePose());
         telemetry.addData("INIT mapped tags", tags == null ? 0 : tags.getMappedTagCount());
-        telemetry.addData("INIT Limelight field pose", tags == null ? initVisionStatus : tags.getFieldPoseStatus());
+        telemetry.addData("INIT Limelight field pose", initLocalizer.hasAbsolutePose()
+            ? initVisionStatus : tags == null ? initVisionStatus : tags.getFieldPoseStatus());
+        telemetry.addData("INIT vision updates", initLocalizer.hasAbsolutePose()
+            ? "STOPPED: Pinpoint-only tracking until Play" : "ACQUIRING");
+        Pose initPose = follower.getPose();
+        telemetry.addData("INIT live Pinpoint pose", "X %.2f Y %.2f in; heading %.1f deg",
+            initPose.getX(), initPose.getY(), FieldHeading.fromRadians(initPose.getHeading()));
+        telemetry.addData("Play pose source", initLocalizer.hasAbsolutePose()
+            ? "Finalized Limelight anchor + live Pinpoint movement"
+            : "Configured Red/Blue start fallback");
         telemetry.addData("INIT pose samples", "%d / %d", initLocalizer.getFrameCount(),
             RobotConfig.TeleTourney.POSE_RESET_FRAMES);
         telemetry.addData("Mode", !mechanismsEnabled()
@@ -243,10 +252,12 @@ public class BiobuzzHiveAuto extends LinearOpMode {
       }
       holdMechanisms(); // Capture intake/gate positions once before autonomous movement.
       if (flowerServo != null) { flowerServo.stow(); }
-      // Play confirms the physical start placement. INIT vision is diagnostic only here: always
-      // anchor the route to its configured red/blue start so the first path cannot chase a vision
-      // offset immediately after Play.
-      follower.setPose(pose(route.startingPose(field)));
+      // A finalized Limelight pose established the field anchor. Preserve all Pinpoint deltas
+      // accumulated after that lock so a robot moved during INIT still begins from its real pose.
+      // Without a valid vision lock, retain the configured Red/Blue placement fallback.
+      if (!initLocalizer.useLiveOdometryAtPlay()) {
+        follower.setPose(pose(route.startingPose(field)));
+      }
       follower.updatePose();
       routeStarted = true;
       if (mechanismsEnabled() && (tags == null || !tags.isConnected()) && !continueAfterStageErrors()) {
@@ -403,6 +414,9 @@ public class BiobuzzHiveAuto extends LinearOpMode {
 
   /** Apply stable MegaTag2 X/Y with the independent Pinpoint heading while Play is not pressed. */
   private void updateInitLocalization() {
+    // The first stable mapped pose is final for this INIT placement. Do not keep consuming new
+    // Limelight frames and moving the displayed pose while the driver waits to press Play.
+    if (initLocalizer.hasAbsolutePose()) { return; }
     double now = System.nanoTime() / 1e9;
     boolean pinpointReady = pinpoint.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY;
     Pose current = follower.getPose();
@@ -425,8 +439,12 @@ public class BiobuzzHiveAuto extends LinearOpMode {
     if (corrected != null) {
       follower.setPose(new Pose(corrected.getX(), corrected.getY(),
           Math.toRadians(corrected.getHeadingDegrees())));
+      if (pan != null) {
+        pan.endFieldPoseMeasurement();
+        pan.setTrackingEnabled(false);
+      }
       initVisionStatus = String.format(java.util.Locale.US,
-          "Applied mapped INIT pose X %.2f Y %.2f in, heading %.1f deg",
+          "FINALIZED mapped INIT pose X %.2f Y %.2f in, heading %.1f deg; waiting for Play",
           corrected.getX(), corrected.getY(), corrected.getHeadingDegrees());
     }
   }

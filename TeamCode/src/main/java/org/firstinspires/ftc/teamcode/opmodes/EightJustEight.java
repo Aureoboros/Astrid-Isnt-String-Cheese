@@ -155,8 +155,10 @@ public final class EightJustEight extends LinearOpMode {
                 status = "NO MOVEMENT: confirm placement and commission HiveAutoConfig first";
                 show(); return;
             }
-            // Play confirms placement; do not make the first leg chase the INIT vision offset.
-            follower.setPose(pose(field.startPose(route.start())));
+            // Preserve the finalized field anchor plus every Pinpoint delta observed before Play.
+            if (!initLocalizer.useLiveOdometryAtPlay()) {
+                follower.setPose(pose(field.startPose(route.start())));
+            }
             follower.updatePose();
             if (!HiveAutoConfig.DRY_RUN && tags != null && !tags.isConnected()) {
                 status = "NO MOVEMENT: Limelight is disconnected"; show(); return;
@@ -464,6 +466,7 @@ public final class EightJustEight extends LinearOpMode {
     }
 
     private void updateInitLocalization() {
+        if (initLocalizer.hasAbsolutePose()) { return; }
         double now = System.nanoTime() / 1e9;
         boolean pinpointReady = pinpoint.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.READY;
         Pose current = follower.getPose();
@@ -481,6 +484,10 @@ public final class EightJustEight extends LinearOpMode {
         if (corrected != null) {
             follower.setPose(new Pose(corrected.getX(), corrected.getY(),
                     Math.toRadians(corrected.getHeadingDegrees())));
+            if (pan != null) {
+                pan.endFieldPoseMeasurement();
+                pan.setTrackingEnabled(false);
+            }
         }
     }
 
