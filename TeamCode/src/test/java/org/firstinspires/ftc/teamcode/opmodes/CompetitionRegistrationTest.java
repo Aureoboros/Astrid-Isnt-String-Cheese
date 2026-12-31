@@ -18,9 +18,16 @@ public final class CompetitionRegistrationTest {
       assertNotNull(annotation);
       assertTrue("Duplicate Driver Station name: " + annotation.name(), names.add(annotation.name()));
     }
-    assertTrue(names.contains("BIOBUZZ: Red 4 Batches + Park"));
-    assertTrue(names.contains("BIOBUZZ: Blue 4 Batches + Park"));
+    assertTrue(names.contains("BIOBUZZ: Red 2 Tips + Park"));
+    assertTrue(names.contains("BIOBUZZ: Blue 2 Tips + Park"));
     assertTrue(names.contains("AutoBBackup"));
     assertTrue(names.contains("AutoRBackup"));
+  }
+
+  @Test public void onlyPrimaryTwoTipAutosUseFourRevolutionFlowerPickup() {
+    assertTrue(new RedPreloadedHiveAuto().usesEncoderLimitedFlowerPickup());
+    assertTrue(new BluePreloadedHiveAuto().usesEncoderLimitedFlowerPickup());
+    assertFalse(new AutoRBackup().usesEncoderLimitedFlowerPickup());
+    assertFalse(new AutoBBackup().usesEncoderLimitedFlowerPickup());
   }
 }

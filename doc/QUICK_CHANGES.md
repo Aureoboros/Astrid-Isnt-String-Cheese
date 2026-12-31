@@ -43,8 +43,8 @@ Gate jam detection/retry: [GateJamRecoveryController.java](../TeamCode/src/main/
 called every loop by `GateMotorSubsystem`. Edit `RobotConfig.GateMotor.JAM_*` for
 startup grace (0.4 s), stall window (0.5 s), minimum speed/progress fraction (0.2),
 stop/reverse/restart pauses (0.1/0.15/0.1 s), reverse cap (60 RPM), and retry limit (3).
-Enabled in **Test: Gate Motor**, **TeleTourney**, and Red/Blue four-batch autos; X HOLD then START in tournament modes clears
-a persistent-jam fault in the test. A gate fault aborts the batch; primary four-batch auto then attempts the next stage and parks after its pass.
+Enabled in **Test: Gate Motor**, **TeleTourney**, and Red/Blue two-tip autos; X HOLD then START in tournament modes clears
+a persistent-jam fault in the test. A gate fault aborts the batch; primary two-tip auto then attempts the next stage and parks after its pass.
 No sleep/thread is used, and the selected RPM/direction remain unchanged during recovery.
 
 ## Controller assignments
@@ -116,9 +116,9 @@ See [custom map setup and hive-state limits](LIMELIGHT_CUSTOM_FIELD_MAP.md).
 ## Autonomous and telemetry
 
 - Field/start locations: [BiobuzzFieldMap.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/navigation/BiobuzzFieldMap.java); route points: [BiobuzzAutoRoutes.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/navigation/BiobuzzAutoRoutes.java).
-- Red/Blue 4 Batches + Park: [PreloadedHiveAutoRoute.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/navigation/PreloadedHiveAutoRoute.java), [PreloadedHiveAutoConfig.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/config/PreloadedHiveAutoConfig.java). Route waypoints take inches. [GridField.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/navigation/GridField.java) separately uses a centered -6..6 grid, 12 inches/unit, with configured anchor tag 36 at (1, -2). Convert grid coordinates explicitly before passing them to a waypoint.
+- Red/Blue 2 Tips + Park: [PreloadedHiveAutoRoute.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/navigation/PreloadedHiveAutoRoute.java), [PreloadedHiveAutoConfig.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/config/PreloadedHiveAutoConfig.java). Route waypoints take inches. [GridField.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/navigation/GridField.java) separately uses a centered -6..6 grid, 12 inches/unit, with configured anchor tag 36 at (1, -2). Convert grid coordinates explicitly before passing them to a waypoint.
 - Red/Blue primary and backup live mechanisms: `PreloadedHiveAutoConfig.DRY_RUN = false`, `MECHANISMS_ENABLED = !DRY_RUN` (true), `HiveAutoConfig.MAX_DRIVE_POWER = 0.70` (final pickup approach = 0.70), `SHOOT_RPM = RobotConfig.TeleTourney.SHOOTER_INITIAL_RPM` (3200, reverse), `GATE_RPM = RobotConfig.TeleTourney.GATE_RPM` (80), `GATE_REVERSED = RobotConfig.GateMotor.START_REVERSED` (true). Shared `HiveAutoConfig` holds intake power and feed/pickup durations. Camera stays at center 0.20 for tag-height confirmation; feed progress uses gate encoder travel. Untimed movement and 3-inch general / 1-inch pickup tolerances remain active. Details: [Live Red/Blue auto](BIOBUZZ_PRELOADED_HIVE_AUTO.md).
-- The pulled `EightJustEight` draft has the distinct Driver Station name **BIOBUZZ: Preload Only + Park**; it is separate from park-only **8** (`Eight.java`), **BIOBUZZ: 3 Batches + Park (Legacy)** (`FortyEight.java`) and the Red/Blue four-batch autos.
+- The pulled `EightJustEight` draft has the distinct Driver Station name **BIOBUZZ: Preload Only + Park**; it is separate from park-only **8** (`Eight.java`), **BIOBUZZ: 3 Batches + Park (Legacy)** (`FortyEight.java`) and the Red/Blue two-tip autos.
 - Hive shooting/pickup times, RPM, height bands and safety gates: [HiveAutoConfig.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/config/HiveAutoConfig.java). Square-test geometry/completion: [SquareTestRoutes.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedroPathing/SquareTestRoutes.java) / [SquareTestCompletion.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/pedroPathing/SquareTestCompletion.java).
 - Shared coefficient print: [OdometryTelemetry.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/telemetry/OdometryTelemetry.java); camera pan display: [CameraPanTelemetry.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/telemetry/CameraPanTelemetry.java). Other displayed fields are often in the selected OpMode's `telemetry.addData(...)` calls.
 
@@ -228,14 +228,14 @@ to select STOP. Live gate
 target/actual telemetry shows the selected speed. Default TeleTourney and
 TeleOpTourney INIT mappings remain unchanged.
 
-## Four-batch pickup speed and stuck steps
+## Two-tip pickup speed and stuck steps
 
 Primary Red/Blue and backup pickup approaches now use 70% drive power through
 `pickupDrivePower()` rather than the legacy 15% creep limit. Target positions,
 5.5-inch flower-arm correction, flower dwell and garden's two-second intake
 budget remain in effect.
 
-Primary **Red/Blue 4 Batches + Park** overrides `skipStalledSteps()`.
+Primary **Red/Blue 2 Tips + Park** overrides `skipStalledSteps()`.
 `PreloadedHiveAutoConfig.STEP_STUCK_SECONDS=5` and `AutoStepProgress.java` bound
 no-progress movement, turning and shooting waits. `BiobuzzHiveAuto.java` cleans
 up failed stages and continues; `HiveAutoRoute.recoverToApproach()` routes the
@@ -257,7 +257,7 @@ Legacy `HiveShotController` pulse behavior and tournament teleop controls are un
 
 ## Competition auto start alignment
 
-Red/Blue four-batch, 1Tip and Backup autos start against the right edge of B1/E6,
+Red/Blue two-tip, 1Tip and Backup autos start against the right edge of B1/E6,
 facing into the field. With the 18 × 18-inch footprint: Red **(−33, −63, 90°)**;
 Blue **(33, 63, −90°)**. Edit `BiobuzzFieldMap.rightAlignedHiveStartPose()` for
 the tile-edge alignment and `RobotConfig.Autonomous.START_LENGTH_INCHES` /

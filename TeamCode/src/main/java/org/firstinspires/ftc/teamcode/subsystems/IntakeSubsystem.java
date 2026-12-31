@@ -100,6 +100,7 @@ public final class IntakeSubsystem {
   public boolean isHolding() { return holding; }
   public int getHoldPositionTicks() { return holdPositionTicks; }
   public long getHoldErrorTicks() { return (long) holdPositionTicks - motor.getCurrentPosition(); }
+  public int getEncoderTicks() { return motor.getCurrentPosition(); }
   public double getTargetRpm() {
     return Math.min(RobotConfig.Mechanisms.INTAKE_TARGET_RPM, RobotConfig.IntakeMotor.MAX_RPM);
   }

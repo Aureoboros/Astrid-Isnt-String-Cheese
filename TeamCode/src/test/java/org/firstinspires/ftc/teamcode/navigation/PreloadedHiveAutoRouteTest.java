@@ -13,19 +13,17 @@ import org.firstinspires.ftc.teamcode.navigation.HiveAutoRoute.Stage;
 import org.junit.Test;
 
 public final class PreloadedHiveAutoRouteTest {
-  @Test public void fourBatchesRequireTipsOnlyAfterGardenAndFinalOppositeSideRefill() {
+  @Test public void threeBatchesTipWithPreloadsAndFinalOppositeSideRefill() {
     for (Alliance a : Alliance.values()) {
       PreloadedHiveAutoRoute r = new PreloadedHiveAutoRoute(a);
-      assertEquals(Arrays.asList(Stage.PRELOAD_SHOT, Stage.GARDEN_PICKUP, Stage.FIRST_REFILL_SHOT,
-          Stage.FLOWER_1_PICKUP, Stage.SECOND_INITIAL_SHOT, Stage.FLOWER_2_PICKUP, Stage.SECOND_REFILL_SHOT), r.stages());
-      assertFalse(r.requiresTip(Stage.PRELOAD_SHOT)); assertTrue(r.requiresTip(Stage.FIRST_REFILL_SHOT));
+      assertEquals(Arrays.asList(Stage.PRELOAD_SHOT, Stage.GARDEN_PICKUP, Stage.SECOND_INITIAL_SHOT,
+          Stage.FLOWER_2_PICKUP, Stage.SECOND_REFILL_SHOT), r.stages());
+      assertTrue(r.requiresTip(Stage.PRELOAD_SHOT));
       assertFalse(r.requiresTip(Stage.SECOND_INITIAL_SHOT)); assertTrue(r.requiresTip(Stage.SECOND_REFILL_SHOT));
       assertEquals(r.firstTagMin(), r.tagMin(Stage.PRELOAD_SHOT));
-      assertEquals(r.firstTagMin(), r.tagMin(Stage.FIRST_REFILL_SHOT));
       assertEquals(r.secondTagMin(), r.tagMin(Stage.SECOND_INITIAL_SHOT));
       assertEquals(r.secondTagMin(), r.tagMin(Stage.SECOND_REFILL_SHOT));
-      for (Stage[] pair : new Stage[][] {{Stage.PRELOAD_SHOT,Stage.FIRST_REFILL_SHOT},
-          {Stage.SECOND_INITIAL_SHOT,Stage.SECOND_REFILL_SHOT}}) {
+      for (Stage[] pair : new Stage[][] {{Stage.SECOND_INITIAL_SHOT,Stage.SECOND_REFILL_SHOT}}) {
         Waypoint first=last(r.approach(pair[0])), second=last(r.approach(pair[1]));
         assertEquals(first.getX(),second.getX(),0); assertEquals(first.getY(),second.getY(),0);
         assertEquals(first.getHeadingDegrees(),second.getHeadingDegrees(),0);
@@ -33,7 +31,7 @@ public final class PreloadedHiveAutoRouteTest {
     }
   }
 
-  @Test public void inventoryNeverExceedsFourAndGardenPlusTwoFlowersSupplySixteenTotalShots() {
+  @Test public void inventoryNeverExceedsFourAndTwoPickupsSupplyTwelveTotalShots() {
     PollenBatchInventory inventory = new PollenBatchInventory();
     int pickups = 0;
     for (Stage stage : new PreloadedHiveAutoRoute(Alliance.RED).stages()) {
@@ -44,8 +42,8 @@ public final class PreloadedHiveAutoRouteTest {
       }
       assertTrue(inventory.getRemaining() >= 0 && inventory.getRemaining() <= 4);
     }
-    assertEquals(3, pickups);
-    assertEquals(16, inventory.getTotalFed());
+    assertEquals(2, pickups);
+    assertEquals(12, inventory.getTotalFed());
     assertEquals(0, inventory.getRemaining());
   }
 
@@ -65,11 +63,10 @@ public final class PreloadedHiveAutoRouteTest {
     for (int i = 0; i < rp.size(); i++) { compare(rp.get(i), bp.get(i)); }
   }
 
-  @Test public void bothFlowersUseEightInchCreepAndSharedWallClearance() {
+  @Test public void flowerTwoUsesEightInchCreepAndSharedWallClearance() {
     for (Alliance a : Alliance.values()) {
       PreloadedHiveAutoRoute r = new PreloadedHiveAutoRoute(a);
-      for (Stage stage : r.stages()) {
-        if (!stage.isPickup() || stage == Stage.GARDEN_PICKUP) { continue; }
+      for (Stage stage : Arrays.asList(Stage.FLOWER_2_PICKUP)) {
         Waypoint from = last(r.approach(stage)), to = r.pickupTarget(stage);
         double h = Math.toRadians(to.getHeadingDegrees());
         assertEquals(8,
@@ -82,8 +79,9 @@ public final class PreloadedHiveAutoRouteTest {
         assertEquals(from.getHeadingDegrees(), to.getHeadingDegrees(), 0);
       }
       List<Waypoint> transit = r.approach(Stage.SECOND_INITIAL_SHOT);
-      assertEquals(a == Alliance.RED ? -44 : 44, transit.get(0).getX(), 0);
-      assertEquals(transit.get(0).getX(), transit.get(1).getX(), 0);
+      assertEquals(a == Alliance.RED ? -57 : 57, transit.get(0).getX(), 0);
+      assertEquals(a == Alliance.RED ? -44 : 44, transit.get(1).getX(), 0);
+      assertEquals(transit.get(1).getX(), transit.get(2).getX(), 0);
     }
   }
 
@@ -113,6 +111,18 @@ public final class PreloadedHiveAutoRouteTest {
       assertEquals(heading, approach.get(0).getHeadingDegrees(), 0);
       assertEquals(heading, last(approach).getHeadingDegrees(), 0);
       assertEquals(heading, r.pickupTarget(Stage.FLOWER_2_PICKUP).getHeadingDegrees(), 0);
+    }
+  }
+
+  @Test public void finalShotMovesDirectlyFromFlowerTwoToShootingPose() {
+    for (Alliance a : Alliance.values()) {
+      PreloadedHiveAutoRoute r = new PreloadedHiveAutoRoute(a);
+      List<Waypoint> approach = r.approach(Stage.SECOND_REFILL_SHOT);
+      assertEquals(1, approach.size());
+      Waypoint shot = approach.get(0);
+      assertEquals(r.secondShootingTarget().getX(), shot.getX(), 0);
+      assertEquals(r.secondShootingTarget().getY(), shot.getY(), 0);
+      assertEquals(r.secondShootingTarget().getHeadingDegrees(), shot.getHeadingDegrees(), 0);
     }
   }
 
@@ -158,7 +168,7 @@ public final class PreloadedHiveAutoRouteTest {
           + (original.getY()-to.getY())*Math.sin(h), 1e-9);
       assertEquals(a == Alliance.RED ? -57 : 57, to.getX(), 1e-9);
       assertEquals(a == Alliance.RED ? -60 : 60, to.getY(), 1e-9);
-      Waypoint retreat=r.approach(Stage.FIRST_REFILL_SHOT).get(0);
+      Waypoint retreat=r.approach(Stage.SECOND_INITIAL_SHOT).get(0);
       assertEquals(from.getX(),retreat.getX(),0); assertEquals(from.getY(),retreat.getY(),0);
       assertEquals(to.getHeadingDegrees(),retreat.getHeadingDegrees(),0);
     }
@@ -181,11 +191,10 @@ public final class PreloadedHiveAutoRouteTest {
       assertEquals(13, Math.abs(last(approach).getX() - beforeGardenStrafe.getX()), 1e-9);
       assertEquals(beforeGardenStrafe.getY(), last(approach).getY(), 0);
 
-      List<Waypoint> back = r.approach(Stage.FIRST_REFILL_SHOT);
+      List<Waypoint> back = r.approach(Stage.SECOND_INITIAL_SHOT);
       assertEquals(back.get(0).getHeadingDegrees(), back.get(1).getHeadingDegrees(), 0);
       assertEquals(back.get(1).getX(), back.get(2).getX(), 0);
-      assertEquals(back.get(1).getY(), back.get(2).getY(), 0);
-      assertEquals(180, Math.abs(back.get(2).getHeadingDegrees() - back.get(1).getHeadingDegrees()), 0);
+      assertEquals(back.get(1).getHeadingDegrees(), back.get(2).getHeadingDegrees(), 0);
     }
   }
 

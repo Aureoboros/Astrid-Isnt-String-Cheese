@@ -93,6 +93,7 @@ public final class IntakeSubsystemTest {
     m.measuredVelocity = 1140; assertEquals(190,intake.getActualRpm(),0);
     intake.toggleDirection(); assertEquals(-2610,m.velocity,0); assertEquals(-435,intake.getCommandedRpm(),0);
     m.measuredVelocity = -1140; assertEquals(-190,intake.getActualRpm(),0);
+    m.position = 456; assertEquals(456, intake.getEncoderTicks());
     intake.setEnabled(false); assertEquals(0,intake.getCommandedRpm(),0); assertTrue(intake.isHolding());
     assertEquals(435,intake.getTargetRpm(),0);
   }

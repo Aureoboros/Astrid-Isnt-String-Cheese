@@ -26,7 +26,7 @@ toward parking. STOP or invalid Pinpoint/drive faults still halt this master-bra
 implementation. FlowerServo starts at 0.83 and stays stowed throughout.
 
 Drive power is 70%, with the existing garden approach, corridor, arrival tolerances
-and autonomous-to-teleop pose handoff. Existing four-batch/backup autos retain their
+and autonomous-to-teleop pose handoff. Existing two-tip/backup autos retain their
 two-second feed setting.
 
 Parking is the terminal destination; there is no move-out leg after it. The shared
@@ -42,7 +42,7 @@ pickup and parking using the route's `continuousFeedSeconds()`.
 
 ## Right-edge starting alignment
 
-Four-batch, 1Tip and Backup Red/Blue autos use the same right-aligned B1/E6
+Two-tip, 1Tip and Backup Red/Blue autos use the same right-aligned B1/E6
 start box, with the robot facing into the field and its rear touching the wall.
 With an 18 × 18-inch starting footprint, Red center is **(−33, −63, 90°)**
 and Blue center is **(33, 63, −90°)**. Red's right side aligns to X=−24;

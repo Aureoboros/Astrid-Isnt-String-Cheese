@@ -29,6 +29,7 @@ import org.firstinspires.ftc.teamcode.localization.LimelightPipelineConfiguratio
 import org.firstinspires.ftc.teamcode.control.HiveShotController;
 import org.firstinspires.ftc.teamcode.control.ContinuousAutoShot;
 import org.firstinspires.ftc.teamcode.control.GardenPickupWindow;
+import org.firstinspires.ftc.teamcode.control.FlowerPickupCycle;
 import org.firstinspires.ftc.teamcode.control.PollenBatchInventory;
 import org.firstinspires.ftc.teamcode.control.LimelightPanController;
 import org.firstinspires.ftc.teamcode.telemetry.CameraPanTelemetry;
@@ -98,6 +99,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   protected boolean usesSingleShooter() { return false; }
   protected boolean mechanismsEnabled() { return !HiveAutoConfig.DRY_RUN; }
   protected boolean usesGateFeeder() { return false; }
+  protected boolean usesEncoderLimitedFlowerPickup() { return false; }
   protected boolean stowsFlowerServo() { return mechanismsEnabled() && usesGateFeeder(); }
   protected boolean continueAfterStageErrors() { return false; }
   protected boolean skipStalledSteps() { return false; }
@@ -789,7 +791,11 @@ public class BiobuzzHiveAuto extends LinearOpMode {
       follower.setMaxPower(pickupDrivePower());
       GardenPickupWindow gardenWindow = currentStage == Stage.GARDEN_PICKUP && usesGateFeeder()
           ? new GardenPickupWindow(clock.seconds(), PreloadedHiveAutoConfig.GARDEN_PICKUP_MAX_SECONDS) : null;
-      if (autoIntake != null) { autoIntake.setState(true, IntakeSubsystem.Direction.FORWARD); }
+      boolean encoderLimitedFlower = usesEncoderLimitedFlowerPickup()
+          && currentStage == Stage.FLOWER_2_PICKUP && autoIntake != null;
+      if (autoIntake != null && !encoderLimitedFlower) {
+        autoIntake.setState(true, IntakeSubsystem.Direction.FORWARD);
+      }
       if (pickupIntake != null) { pickupIntake.setPower(HiveAutoConfig.PICKUP_INTAKE_POWER); }
       boolean arrived = move(destination, false, pickupPositionToleranceInches(), false, gardenWindow);
       if (gardenWindow != null) {
@@ -814,7 +820,37 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         return true;
       }
       if (!arrived) { return false; }
-      if (mechanismsEnabled()) {
+      if (mechanismsEnabled() && encoderLimitedFlower) {
+        follower.holdPoint(pose(destination), false);
+        FlowerPickupCycle cycle = new FlowerPickupCycle(autoIntake.getEncoderTicks(),
+            autoIntake.getEncoderTicksPerRevolution(), PreloadedHiveAutoConfig.FLOWER_PICKUP_REVOLUTIONS,
+            clock.seconds(), PreloadedHiveAutoConfig.FLOWER_PICKUP_TIMEOUT_SECONDS);
+        autoIntake.setState(true, IntakeSubsystem.Direction.FORWARD);
+        while (opModeIsActive() && !cycle.complete(autoIntake.getEncoderTicks())
+            && !cycle.expired(clock.seconds())) {
+          follower.update();
+          updateTags();
+          if (!healthy() || clock.seconds() >= scoringDeadline()) {
+            status = "Flower pickup interrupted; no refill assumed: " + actionFailureNextStep(); return false;
+          }
+          Pose p = follower.getPose();
+          double angle = Math.toRadians(destination.getHeadingDegrees()) - p.getHeading();
+          if (!positionWithinTolerance(Math.hypot(destination.getX() - p.getX(), destination.getY() - p.getY()),
+              pickupPositionToleranceInches())
+              || Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle))) > Math.toRadians(5)) {
+            status = "Flower pickup pose drift; no refill assumed: " + actionFailureNextStep(); return false;
+          }
+          telemetry.addData("Flower pickup revolutions", "%.2f / %d",
+              cycle.revolutions(autoIntake.getEncoderTicks()), cycle.getTargetRevolutions());
+          status = "Flower pickup: four encoder-counted intake revolutions";
+          show(); idle();
+        }
+        autoIntake.setState(false, IntakeSubsystem.Direction.FORWARD);
+        if (!cycle.complete(autoIntake.getEncoderTicks())) {
+          status = "Flower pickup failed: intake did not complete four revolutions before timeout";
+          return false;
+        }
+      } else if (mechanismsEnabled()) {
         follower.holdPoint(pose(destination), false);
         double started = clock.seconds();
         while (opModeIsActive() && clock.seconds() - started < HiveAutoConfig.PICKUP_HOLD_SECONDS) {

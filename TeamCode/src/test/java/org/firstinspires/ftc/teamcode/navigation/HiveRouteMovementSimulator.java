@@ -116,7 +116,13 @@ final class HiveRouteMovementSimulator {
         creepEnded = time;
         if (garden != null) {
           if (!dwell(garden.remaining(time))) { inventory.invalidate(); break; }
-        } else if (!dryRun && !dwell(HiveAutoConfig.PICKUP_HOLD_SECONDS)) { inventory.invalidate(); break; }
+        } else if (!dryRun) {
+          double pickupSeconds = route instanceof PreloadedHiveAutoRoute && stage == Stage.FLOWER_2_PICKUP
+              ? 60.0 * PreloadedHiveAutoConfig.FLOWER_PICKUP_REVOLUTIONS
+                  / org.firstinspires.ftc.teamcode.config.RobotConfig.Mechanisms.INTAKE_TARGET_RPM
+              : HiveAutoConfig.PICKUP_HOLD_SECONDS;
+          if (!dwell(pickupSeconds)) { inventory.invalidate(); break; }
+        }
         // Synthetic inventory assumes four available; real timed garden pickup reports count UNKNOWN.
         if (!inventoryUnknown) { inventory.recordPickup(); }
       } else if (dryRun) {

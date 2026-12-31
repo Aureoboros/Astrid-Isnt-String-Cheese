@@ -52,9 +52,18 @@ public final class Preloaded3tipHiveAutoRouteTest {
     assertTrue(field.footprintInsideField(pickup));
     assertFalse(org.firstinspires.ftc.teamcode.subsystems.FlowerServoSubsystem.isFlowerPickup(Stage.FIELD_PICKUP));
     PreloadedHiveAutoRoute original = new PreloadedHiveAutoRoute(Alliance.RED);
-    assertEquals(7, original.stages().size());
+    assertEquals(5, original.stages().size());
     List<Waypoint> parking = red.parkFrom(red.firstShootingTarget());
     assertPose(original.parkFrom(red.firstShootingTarget()).get(2), parking.get(2));
+  }
+
+  @Test public void secondHiveRefillMovesDirectlyFromFlowerTwoToShootingPose() {
+    for (Alliance alliance : Alliance.values()) {
+      Preloaded3tipHiveAutoRoute route = new Preloaded3tipHiveAutoRoute(alliance);
+      List<Waypoint> approach = route.approach(Stage.SECOND_REFILL_SHOT);
+      assertEquals(1, approach.size());
+      assertPose(route.secondShootingTarget(), approach.get(0));
+    }
   }
 
   @Test public void redAndBlueLiveSimulationsCompleteFiveFeedsAndParkAtBothSpeeds() {

@@ -3,11 +3,17 @@
 For the three-batch route that shoots only at hive 1, select **AutoBBackup** or
 **AutoRBackup**; see [backup autos](BIOBUZZ_BACKUP_AUTO.md).
 
-Select **BIOBUZZ: Blue 4 Batches + Park** or **BIOBUZZ: Red 4 Batches + Park** on
+Select **BIOBUZZ: Blue 2 Tips + Park** or **BIOBUZZ: Red 2 Tips + Park** on
 the Driver Station. Their alliance is locked by the selected OpMode. Place the robot
 at the displayed start; pressing **Play confirms placement and starts the route**.
 No A-button confirmation is required, and A has no effect during INIT in these entries.
 There are no controller commands after Play; Driver Station STOP aborts.
+
+![Red and Blue two-tip autonomous paths](media/BIOBUZZ_TWO_TIP_PATH.png)
+
+Separate views: [Red path PNG](media/RED_AUTO_POSITIONS.png) and
+[Blue path PNG](media/BLUE_AUTO_POSITIONS.png). Regenerate all three after building
+TeamCode with `python tools/diagrams/two_tip.py`.
 
 **Current setting: live autonomous at 70% route drive power.**
 `PreloadedHiveAutoConfig.DRY_RUN = false` enables intake, gate, Shoot1 and Limelight;
@@ -21,23 +27,20 @@ modes to simulated mechanisms. `HiveAutoConfig.DRY_RUN` applies only to the olde
 dual-shooter modes, which remain driving-only. The installed single-shooter/gate
 route checks its own settings independently of legacy commissioning flags.
 
-The current route supplies **eight nectars to each hive side**, in two batches
-of four. The robot starts with four preloads and collects three refills: first
-from the alliance garden, then from the two alliance flowers.
+The current route tips side 1 with its **four preloaded nectars**, then supplies
+**eight nectars to side 2** in two batches of four. It collects two refills: first
+from the alliance garden and then from flower 2.
 
-1. Approach side 1 and shoot four preloads. This batch does **not** require a tip.
+1. Approach side 1, shoot four preloads, and require a confirmed tip.
 2. Visit the alliance garden and pick up four.
-3. Return to **the same side 1**, shoot four more, and require a confirmed
-   tag high-to-low transition (eight delivered to side 1).
-4. Visit flower 1 to the robot's left and pick up four.
-5. Travel around the outer corridor to side 2 and shoot four. No tip is required yet.
-6. Visit flower 2, pick up four, and return to **the same side 2**.
-7. Shoot four more and require its confirmed high-to-low transition
+3. Travel around the outer corridor to side 2 and shoot four. No tip is required yet.
+4. Visit flower 2 and pick up four. The next stage moves directly from the
+   completed pickup pose to **the same side-2 shooting pose**, with no retreat or turn waypoint.
+5. Shoot four more and require its confirmed high-to-low transition
    (eight delivered to side 2), then retreat to the parking corner.
 
-The same side-1 detector is retained across batches 1/2 and the same side-2
-detector across batches 3/4. Expected inventory never exceeds four; the total
-feed estimate is **16** on an uninterrupted run. An interrupted feed/pickup makes
+The side-2 detector is retained across its two batches. Expected inventory never
+exceeds four; the total feed estimate is **12** on an uninterrupted run. An interrupted feed/pickup makes
 inventory unknown. With `CONTINUE_AFTER_STAGE_ERRORS = true` (current setting),
 the remaining pickups and shooting batches are still attempted; inventory stays
 unknown and those actions are not added to the known feed estimate. No Shoot2 motor is needed. Nectar counts remain timed/
@@ -61,7 +64,7 @@ or 1 inch / 5 degrees for pickup. Movement deadlines remain disabled: an unreach
 waypoint can keep correcting while making progress; five seconds without progress skips the stage. Feed/batch fault deadlines still end
 the affected action before continuing to the next stage.
 
-Four-batch stuck-step policy: translation, rotation or shooting with no meaningful
+Two-tip stuck-step policy: translation, rotation or shooting with no meaningful
 progress for **5 seconds** ends only the current stage. Movement progress means
 closing position error by at least 0.1 inch or heading error by at least 1 degree.
 Gate encoder advance, continuous-feed progress and improving shooter speed renew
@@ -79,10 +82,8 @@ fixed, inspect the pod/encoder/cabling. Pedro's localizer already calls
 
 ```mermaid
 flowchart LR
-    P["Side 1: shoot 4 preloads"] --> G["Garden: pick 4"]
-    G --> S1["Side 1: shoot 4, tip"]
-    S1 --> F1["Flower 1: pick 4"]
-    F1 --> S2["Side 2: shoot 4"]
+    P["Side 1: shoot 4 preloads, tip"] --> G["Garden: pick 4"]
+    G --> S2["Side 2: shoot 4"]
     S2 --> F2["Flower 2: pick 4"]
     F2 --> T2["Side 2: shoot 4, tip"]
     T2 --> Park["Park"]
@@ -96,10 +97,9 @@ rotated 180 degrees. With an 18-inch starting length:
 | Location | Red (X, Y, heading) | Blue (X, Y, heading) |
 | --- | --- | --- |
 | Start | (-33, -63, 90°), RED_B1_AUDIENCE right edge | (33, 63, −90°), BLUE_E6_FAR right edge |
-| Batches 1 and 2, side 1 | (-16, -45, 90°) | (16, 45, −90°) |
+| Preloaded batch, side 1 | (-16, -45, 90°) | (16, 45, −90°) |
 | Garden pickup | (-57, -60, −90°) | (57, 60, 90°) |
-| Flower 1 pickup | (-52.93, -24, 180°) | (52.93, 24, 0°) |
-| Batches 3 and 4, side 2 | (-16, 45, −90°) | (16, -45, 90°) |
+| Garden and flower-2 batches, side 2 | (-16, 45, −90°) | (16, -45, 90°) |
 | Flower 2 pickup | (-24, 52.93, 90°) | (24, -52.93, −90°) |
 | Park center: nearest inner corner | (-61, 48, 180°) | (61, -48, 0°) |
 
@@ -115,8 +115,8 @@ pickup `(57, 60, 90°)`. `GARDEN_PICKUP_STANDOFF_INCHES = 0` advances the pickup
 from its previous Y=±57 target to Y=±60. Final creep plus hold is capped at
 `GARDEN_PICKUP_MAX_SECONDS = 2`, starting when intake turns on; auto continues
 from its actual pose even if the creep finishes short. Collected count is unknown.
-Return travel also strafes to the corridor before turning
-in place. Red mirrors each pose by 180°. Shooting endpoints retain their existing field-frame coordinates. `GARDEN_STRAFE_BACKOFF_INCHES = 3` shortens the lateral garden approach from X=±60 to X=±57, including the pickup and retreat; garden Y standoff is now zero.
+After pickup, travel retreats to the corridor and crosses directly to side 2.
+Red mirrors each pose by 180°. Shooting endpoints retain their existing field-frame coordinates. `GARDEN_STRAFE_BACKOFF_INCHES = 3` shortens the lateral garden approach from X=±60 to X=±57, including the pickup and retreat; garden Y standoff is now zero.
 `Approach waypoint` and `Move signed field error X / Y` telemetry identify which
 leg is active and whether the position error is decreasing. Pinpoint pod offsets remain −2 inches back and −1 inch right in `RobotConfig.Pinpoint`.
 
@@ -248,21 +248,25 @@ control defaults.
 
 Garden pickups in the primary and backup routes now run intake for a maximum
 of **2 seconds total**, including the final 8-inch creep and any remaining
-hold. They do not add the flower pickup's separate 1.5-second dwell. On budget
+hold. The primary two-tip flower-2 pickup now waits until the final pickup pose,
+then runs the 435-RPM intake for exactly **four encoder-counted output-shaft
+revolutions** (nominally about 0.55 seconds) and returns it to HOLD. A two-second
+timeout prevents a stalled intake from trapping the route. On garden budget
 expiry, intake returns to HOLD and auto proceeds to the next shooting stage
 from its actual pose, even without reaching the garden target. Inventory remains
 UNKNOWN after this uncounted pickup; the enabled best-effort policy permits
-the following batch attempt. Flowers retain their existing arrival and dwell
-logic. Driver Station STOP and localization/drive faults still abort.
+the following batch attempt. The four-cycle flower limit applies only to the
+primary Red/Blue two-tip autos; other routes retain their existing pickup timing.
+Driver Station STOP and localization/drive faults still abort.
 
-Parking is attempted after all seven stages. A stalled intermediate parking
+Parking is attempted after all five stages. A stalled intermediate parking
 waypoint is skipped after five seconds and the next parking waypoint is attempted.
 A stalled final parking leg stops after five seconds; telemetry does not claim
 arrival. Failed/partial stages leave the pollen count UNKNOWN.
 
 ## Right-edge starting alignment
 
-Four-batch, 1Tip and Backup Red/Blue autos use the same right-aligned B1/E6
+Two-tip, 1Tip and Backup Red/Blue autos use the same right-aligned B1/E6
 start box, with the robot facing into the field and its rear touching the wall.
 With an 18 × 18-inch starting footprint, Red center is **(−33, −63, 90°)**
 and Blue center is **(33, 63, −90°)**. Red's right side aligns to X=−24;

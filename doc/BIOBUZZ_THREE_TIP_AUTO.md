@@ -8,7 +8,7 @@ after the third tip attempt. Regenerate after building TeamCode with
 
 Enabled Driver Station entries: **BIOBUZZ: Blue 3 Tips + Park** and
 **BIOBUZZ: Red 3 Tips + Park**. Alliance is locked; Play confirms the displayed
-right-aligned B1/E6 start. The existing 1-tip, four-batch and backup routes are unchanged.
+right-aligned B1/E6 start. The existing 1-tip, two-tip and backup routes are unchanged.
 
 | Order | Action | Planned result |
 | --- | --- | --- |
@@ -22,6 +22,9 @@ right-aligned B1/E6 start. The existing 1-tip, four-batch and backup routes are 
 | 8 | Pick up four from flower 1 | Refill |
 | 9 | Shoot four again at hive side 1 | Third tip attempt |
 | 10 | Return through the outer corridor to park | Stop and brake |
+
+After flower-2 pickup, stage 5 now drives directly to the hive-side-2 shooting
+pose. The former retreat and intermediate turn waypoint have been removed.
 
 These are five planned four-pollen batches, not measured counts. Each shot uses a
 fresh five-second continuous feed after RPM/pose readiness. Shooter is 3200 RPM
@@ -60,9 +63,9 @@ or drive faults still stop movement; this does not include TestRecovery-branch c
 Parking uses the actual current pose and saves the final Red/Blue pose for teleop.
 
 The existing untimed practice setting applies. Kinematic simulations of the full
-route at 70% power completed both alliances with about 688.37 inches of travel:
-49.88 seconds for the illustrative 100-in/s, 360-deg/s full-power profile, and
-99.88 seconds for 20-in/s, 72-deg/s. These are not measured robot timings or
+route at 70% power completed both alliances with about 683.56 inches of travel:
+49.44 seconds for the illustrative 100-in/s, 360-deg/s full-power profile, and
+98.48 seconds for 20-in/s, 72-deg/s. These are not measured robot timings or
 Pedro PID simulations; the current route is longer than the 30-second match AUTO.
 Injected individual-stage failures and five failed shooting phases still attempt
 later stages and park when simulated localization/drive remains healthy.

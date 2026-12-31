@@ -7,12 +7,12 @@ import java.util.List;
 import org.firstinspires.ftc.teamcode.config.PreloadedHiveAutoConfig;
 import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
 
-/** Eight nectars per hive side: preloads/garden on side 1, two flower batches on side 2. */
+/** Tip side 1 with preloads, then use garden and flower 2 batches to tip side 2. */
 public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
   private final Alliance alliance;
   private static final List<Stage> STAGES = Collections.unmodifiableList(Arrays.asList(
-      Stage.PRELOAD_SHOT, Stage.GARDEN_PICKUP, Stage.FIRST_REFILL_SHOT,
-      Stage.FLOWER_1_PICKUP, Stage.SECOND_INITIAL_SHOT, Stage.FLOWER_2_PICKUP, Stage.SECOND_REFILL_SHOT));
+      Stage.PRELOAD_SHOT, Stage.GARDEN_PICKUP, Stage.SECOND_INITIAL_SHOT,
+      Stage.FLOWER_2_PICKUP, Stage.SECOND_REFILL_SHOT));
 
   public PreloadedHiveAutoRoute(Alliance alliance) { super(alliance); this.alliance = alliance; }
 
@@ -28,11 +28,11 @@ public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
 
   @Override public List<Stage> stages() { return STAGES; }
   @Override public boolean requiresTip(Stage stage) {
-    return stage == Stage.FIRST_REFILL_SHOT || stage == Stage.SECOND_REFILL_SHOT;
+    return stage == Stage.PRELOAD_SHOT || stage == Stage.SECOND_REFILL_SHOT;
   }
   @Override public String description() {
-    return "Side 1: shoot 4 preloads -> garden: pick 4 -> side 1: shoot 4 and tip"
-        + " -> flower 1: pick 4 -> side 2: shoot 4 -> flower 2: pick 4 -> side 2: shoot 4 and tip -> park";
+    return "Side 1: shoot 4 preloads and tip -> garden: pick 4 -> side 2: shoot 4"
+        + " -> flower 2: pick 4 -> side 2: shoot 4 and tip -> park";
   }
 
   @Override public int tagMin(Stage stage) {
@@ -54,25 +54,25 @@ public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
             new Waypoint(-44, -52, -90),
             new Waypoint(redGardenX(), -52, -90));
       case FIRST_REFILL_SHOT:
-        // Back out to the garden approach before turning; return to the SAME first side.
+        // Shared by the one-tip, backup and three-tip routes.
         return points(new Waypoint(redGardenX(), -52, -90), new Waypoint(-44, -52, -90),
             new Waypoint(-44, -52, 90),
             new Waypoint(-44, -shootingY(), 90), redFirstShootingTarget());
       case FLOWER_1_PICKUP:
+        // Shared by the backup and three-tip routes.
         return points(new Waypoint(-44, -shootingY(), 180), new Waypoint(-44, -24, 180),
             redFlowerApproach(stage));
       case SECOND_INITIAL_SHOT:
-        // Back away from flower 1; use the outer corridor around the hive.
-        return points(new Waypoint(-44, -24, 180), new Waypoint(-44, shootingY(), 90),
-            redSecondShootingTarget());
+        // Leave the garden before turning, then cross to the opposite hive side in the outer corridor.
+        return points(new Waypoint(redGardenX(), -52, -90), new Waypoint(-44, -52, -90),
+            new Waypoint(-44, shootingY(), -90), redSecondShootingTarget());
       case FLOWER_2_PICKUP:
         // Face the flower during lateral travel, not on the short final approach segment.
         return points(new Waypoint(-24, shootingY(), 90),
             redFlowerApproach(stage));
       case SECOND_REFILL_SHOT:
-        // Back away from flower 2, then return to the SAME side 2 for its second batch.
-        return points(redFlowerApproach(Stage.FLOWER_2_PICKUP), new Waypoint(-24, shootingY(), -90),
-            redSecondShootingTarget());
+        // Go directly from the completed flower-2 pickup pose to the side-2 shooting pose.
+        return points(redSecondShootingTarget());
       default: throw new IllegalArgumentException("Stage is not in this route");
     }
   }

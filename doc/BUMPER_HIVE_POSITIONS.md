@@ -18,14 +18,14 @@ Coordinates are field-center inches and describe the **robot center**. Heading
 
 | Target | Red: X, Y, heading | Blue: X, Y, heading |
 | --- | --- | --- |
-| Garden pickup | −57, −60, −90° | 57, 57, 90° |
+| Garden pickup | −57, −60, −90° | 57, 60, 90° |
 | Flower 1 pickup | −52.93, −24, 180° | 52.93, 24, 0° |
 | Flower 2 pickup | −24, 52.93, 90° | 24, −52.93, −90° |
 | Park | −61, 48, 180° | 61, −48, 0° |
 
 Flower/garden markers show the **programmed robot-center position during pickup**,
 including the configured depth/reach/standoff adjustments. They are not measured
-flower or garden centers. These targets come from the primary Red/Blue four-batch
+flower or garden centers. These targets come from the primary Red/Blue two-tip
 autonomous routes. Backup autos share the garden, flower 1 and park targets;
 they do not visit flower 2.
 

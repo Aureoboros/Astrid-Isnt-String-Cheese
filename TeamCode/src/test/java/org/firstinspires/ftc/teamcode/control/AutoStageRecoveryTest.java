@@ -15,8 +15,8 @@ public final class AutoStageRecoveryTest {
         attempted++;
         assertTrue(recovery.mayContinue(false, true, stage.name(), "tag/pickup failure"));
       }
-      assertEquals(7, attempted);
-      assertEquals(7, recovery.getFailures());
+      assertEquals(5, attempted);
+      assertEquals(5, recovery.getFailures());
       assertTrue(recovery.getLastFailure().contains("SECOND_REFILL_SHOT"));
       assertTrue(recovery.allowsUnknownInventory());
     }

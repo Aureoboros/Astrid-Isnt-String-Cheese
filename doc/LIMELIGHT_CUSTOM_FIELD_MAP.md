@@ -29,6 +29,23 @@ physically face +X before Play. The old artifacts/readings below are historical
 source-frame diagnostics, not current upload instructions. Verify current
 coordinates at known poses before relying on absolute A-reset navigation.
 
+The symmetry-based Red counterpart is
+[`BIOBUZZ_OfficialAxes_RaisedRed.fmap`](../config/limelight/BIOBUZZ_OfficialAxes_RaisedRed.fmap).
+It applies the measured raised-Blue panel angle, height and spacing to the
+physically observed raised Red IDs 30–33, leaving the Blue hive flat. The Blue
+42–45 panel is rotated 180 degrees into Red 30–33, then shifted by the common
+X/Y offset measured from a robot at (-12,-48,90°) and all four `t6t_rs`
+translations. The Red panel center correction is approximately (-1.50,-1.83)
+inches from perfect rotational symmetry. This retains 30-degree/49-inch geometry
+while anchoring X/Y to the observed Red frame.
+
+For one upload containing both initially raised, opposite-corner panels, use
+[`BIOBUZZ_OfficialAxes_RaisedBoth.fmap`](../config/limelight/BIOBUZZ_OfficialAxes_RaisedBoth.fmap).
+It has Blue 42–45 and the physically observed Red 30–33 raised, both at the same
+30-degree face angle and 49-inch tag-center height. Blue 38–41 and Red 34–37
+remain at the supplied flat-state geometry. This is also symmetry-derived and
+must be checked against both physical hives before absolute localization use.
+
 
 ## Historical source-frame raised Blue panel: measured tag 44 and corrected tag axes
 

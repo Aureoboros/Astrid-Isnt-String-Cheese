@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.config;
 
-/** Four-batch route settings; shared timing/vision settings remain in HiveAutoConfig. */
+/** Primary two-tip route settings; shared timing/vision settings remain in HiveAutoConfig. */
 public final class PreloadedHiveAutoConfig {
   private PreloadedHiveAutoConfig() {}
   // Operator enabled live camera, intake, gate and Shoot1 for primary/backup Red and Blue routes.
@@ -10,7 +10,7 @@ public final class PreloadedHiveAutoConfig {
   // Attempt every stage even after a failed batch/pickup; STOP and positioning faults still abort.
   public static final boolean CONTINUE_AFTER_STAGE_ERRORS = true;
   public static final double STEP_STUCK_SECONDS = 5;
-  // Legacy/backup frozen-position guard; primary four-batch modes use STEP_STUCK_SECONDS.
+  // Legacy/backup frozen-position guard; primary two-tip modes use STEP_STUCK_SECONDS.
   public static final double NO_POSITION_CHANGE_SECONDS = 2;
   public static final double MIN_POSITION_CHANGE_INCHES = 0.1;
   public static final double MIN_TRANSLATION_COMMAND = 0.08;
@@ -32,6 +32,9 @@ public final class PreloadedHiveAutoConfig {
   public static final double FLOWER_PICKUP_DEPTH_INCHES = 3.57;
   public static final double FLOWER_PICKUP_CLEARANCE_INCHES = 1;
   public static final double FLOWER_CREEP_INCHES = 8;
+  /** Primary two-tip flower 2 collection count, measured from the 435-RPM intake encoder. */
+  public static final int FLOWER_PICKUP_REVOLUTIONS = 4;
+  public static final double FLOWER_PICKUP_TIMEOUT_SECONDS = 2;
   public static final double FLOWER_PICKUP_EXTRA_REACH_INCHES = 0;
   public static final double FLOWER_2_ADDITIONAL_REACH_INCHES = 0;
   public static final double GARDEN_PICKUP_STANDOFF_INCHES = 0;
@@ -92,6 +95,8 @@ public final class PreloadedHiveAutoConfig {
         && Double.isFinite(SHOOT_BATCH_TIMEOUT_SECONDS) && SHOOT_BATCH_TIMEOUT_SECONDS > 0
         && Double.isFinite(CONTINUOUS_SHOOT_FEED_SECONDS) && CONTINUOUS_SHOOT_FEED_SECONDS > 0
         && CONTINUOUS_SHOOT_FEED_SECONDS < SHOOT_BATCH_TIMEOUT_SECONDS
+        && FLOWER_PICKUP_REVOLUTIONS > 0 && Double.isFinite(FLOWER_PICKUP_TIMEOUT_SECONDS)
+        && FLOWER_PICKUP_TIMEOUT_SECONDS > 0
         && Double.isFinite(GARDEN_PICKUP_MAX_SECONDS) && GARDEN_PICKUP_MAX_SECONDS > 0;
   }
 }

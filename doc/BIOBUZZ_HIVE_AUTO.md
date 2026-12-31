@@ -1,7 +1,7 @@
 # BIOBUZZ: two hive-tip attempts, then park
 
-For the latest **Blue/Red four-batch garden-first plan**, delivering eight
-nectars per hive side, see [Preloaded hive autonomous](BIOBUZZ_PRELOADED_HIVE_AUTO.md).
+For the latest **Blue/Red two-tip garden-first plan**, delivering four nectars
+to side 1 and eight to side 2, see [Preloaded hive autonomous](BIOBUZZ_PRELOADED_HIVE_AUTO.md).
 Those are separate OpModes; the older routines described below remain available.
 
 `BiobuzzHiveAuto` implements the requested sequence using Pedro + Pinpoint for position and

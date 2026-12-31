@@ -31,7 +31,7 @@ Intake, gate, Shoot1 and camera operate. Both backup entries use the same auto
 route drive power (**70%**), final pickup approach (**70%**), PID/localizer tuning,
 tolerances, unlimited movement budget, action-error continuation and
 STOP checks. Backup routes retain their previous frozen-position fault behavior;
-the new five-second skip-on-stall policy applies to the primary four-batch modes.
+the new five-second skip-on-stall policy applies to the primary two-tip modes.
 
 Backup shots use the same continuous feed as primary Red/Blue: **3200-RPM reverse
 Shoot1 / 80-RPM reverse gate / 435-RPM forward intake**. Each reached shooting phase
@@ -91,7 +91,7 @@ pickup geometry and servo deployment match the primary autos.
 
 ## Right-edge starting alignment
 
-Four-batch, 1Tip and Backup Red/Blue autos use the same right-aligned B1/E6
+Two-tip, 1Tip and Backup Red/Blue autos use the same right-aligned B1/E6
 start box, with the robot facing into the field and its rear touching the wall.
 With an 18 × 18-inch starting footprint, Red center is **(−33, −63, 90°)**
 and Blue center is **(33, 63, −90°)**. Red's right side aligns to X=−24;

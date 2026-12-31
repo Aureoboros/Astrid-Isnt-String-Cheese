@@ -41,7 +41,10 @@ public final class Preloaded3tipHiveAutoRoute extends HiveAutoRoute {
         // Leave the garden without turning next to the wall, then cross in the outer corridor.
         return points(new Waypoint(redGardenX(), -52, -90), new Waypoint(-44, -52, -90),
             new Waypoint(-44, shootingY(), -90), redSecondShootingTarget());
-      case FLOWER_2_PICKUP: case SECOND_REFILL_SHOT: return shared.approach(stage);
+      case FLOWER_2_PICKUP: return shared.approach(stage);
+      case SECOND_REFILL_SHOT:
+        // Go directly from the completed flower-2 pickup pose to the side-2 shooting pose.
+        return points(redSecondShootingTarget());
       case FLOWER_1_PICKUP: return shared.approach(stage);
       case FIRST_FLOWER_REFILL_SHOT:
         return points(redFlowerApproach(Stage.FLOWER_1_PICKUP), new Waypoint(-44, -24, 180),

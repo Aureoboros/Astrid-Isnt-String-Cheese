@@ -80,7 +80,7 @@ The flower servo settings are independent of the turret's `CameraPanConfig`.
 
 ## Autonomous flower pickup
 
-Primary Red/Blue four-batch autos and `AutoBBackup` / `AutoRBackup` use
+Primary Red/Blue two-tip autos and `AutoBBackup` / `AutoRBackup` use
 `FlowerServoSubsystem` on the same Control Hub servo port 1. INIT disables PWM;
 **Play commands 0.83**. Before a flower approach, it commands **0.91** and stays
 there through the approach, final intake creep and pickup dwell. Completion or

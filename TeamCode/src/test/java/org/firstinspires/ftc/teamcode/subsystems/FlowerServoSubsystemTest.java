@@ -46,7 +46,7 @@ public final class FlowerServoSubsystemTest {
           assertEquals(events, io.events.size());
           if (flower) { flowers++; servo.stow(); }
         }
-        assertEquals(route instanceof BackupHiveAutoRoute ? 1 : 2, flowers);
+        assertEquals(1, flowers);
         assertEquals(0.83, servo.getCommandedPosition(), 0);
       }
     }
