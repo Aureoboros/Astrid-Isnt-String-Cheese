@@ -255,8 +255,8 @@ timeout prevents a stalled intake from trapping the route. On garden budget
 expiry, intake returns to HOLD and auto proceeds to the next shooting stage
 from its actual pose, even without reaching the garden target. Inventory remains
 UNKNOWN after this uncounted pickup; the enabled best-effort policy permits
-the following batch attempt. The four-cycle flower limit applies only to the
-primary Red/Blue two-tip autos; other routes retain their existing pickup timing.
+the following batch attempt. The four-cycle flower limit applies to the primary
+Red/Blue two-tip autos and both flower pickups in the three-tip autos; other routes retain their existing pickup timing.
 Driver Station STOP and localization/drive faults still abort.
 
 Parking is attempted after all five stages. A stalled intermediate parking

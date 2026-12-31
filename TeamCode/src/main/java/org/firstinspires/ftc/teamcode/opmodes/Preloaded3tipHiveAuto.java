@@ -10,4 +10,5 @@ public abstract class Preloaded3tipHiveAuto extends BackupHiveAutoBase {
   @Override protected HiveAutoRoute createRoute(Alliance alliance) { return new Preloaded3tipHiveAutoRoute(alliance); }
   @Override protected boolean canRunRoute() { return Preloaded3tipHiveAutoConfig.canRun(); }
   @Override protected boolean skipStalledSteps() { return true; }
+  @Override protected boolean usesEncoderLimitedFlowerPickup() { return true; }
 }

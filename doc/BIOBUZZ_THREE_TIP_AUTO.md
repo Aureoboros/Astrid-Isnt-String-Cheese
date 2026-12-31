@@ -26,6 +26,12 @@ right-aligned B1/E6 start. The existing 1-tip, two-tip and backup routes are unc
 After flower-2 pickup, stage 5 now drives directly to the hive-side-2 shooting
 pose. The former retreat and intermediate turn waypoint have been removed.
 
+Both flower pickups use the intake encoder rather than a fixed dwell: after the
+robot reaches the pickup pose, intake runs forward for exactly four output-shaft
+revolutions (nominally about 0.55 seconds at 435 RPM), then returns to HOLD. A
+two-second timeout prevents a stalled intake from trapping the route. Garden and
+side-wall field pickups retain their existing timing.
+
 These are five planned four-pollen batches, not measured counts. Each shot uses a
 fresh five-second continuous feed after RPM/pose readiness. Shooter is 3200 RPM
 reverse, gate 80 RPM reverse, intake 435 RPM forward, and drive power 70%.
@@ -64,8 +70,8 @@ Parking uses the actual current pose and saves the final Red/Blue pose for teleo
 
 The existing untimed practice setting applies. Kinematic simulations of the full
 route at 70% power completed both alliances with about 683.56 inches of travel:
-49.44 seconds for the illustrative 100-in/s, 360-deg/s full-power profile, and
-98.48 seconds for 20-in/s, 72-deg/s. These are not measured robot timings or
+47.56 seconds for the illustrative 100-in/s, 360-deg/s full-power profile, and
+96.56 seconds for 20-in/s, 72-deg/s. These are not measured robot timings or
 Pedro PID simulations; the current route is longer than the 30-second match AUTO.
 Injected individual-stage failures and five failed shooting phases still attempt
 later stages and park when simulated localization/drive remains healthy.

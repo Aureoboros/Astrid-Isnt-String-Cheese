@@ -117,7 +117,10 @@ final class HiveRouteMovementSimulator {
         if (garden != null) {
           if (!dwell(garden.remaining(time))) { inventory.invalidate(); break; }
         } else if (!dryRun) {
-          double pickupSeconds = route instanceof PreloadedHiveAutoRoute && stage == Stage.FLOWER_2_PICKUP
+          boolean fourCycleFlower = (route instanceof PreloadedHiveAutoRoute
+              || route instanceof Preloaded3tipHiveAutoRoute)
+              && (stage == Stage.FLOWER_1_PICKUP || stage == Stage.FLOWER_2_PICKUP);
+          double pickupSeconds = fourCycleFlower
               ? 60.0 * PreloadedHiveAutoConfig.FLOWER_PICKUP_REVOLUTIONS
                   / org.firstinspires.ftc.teamcode.config.RobotConfig.Mechanisms.INTAKE_TARGET_RPM
               : HiveAutoConfig.PICKUP_HOLD_SECONDS;

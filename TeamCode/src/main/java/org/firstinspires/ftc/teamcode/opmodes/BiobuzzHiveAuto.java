@@ -792,7 +792,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
       GardenPickupWindow gardenWindow = currentStage == Stage.GARDEN_PICKUP && usesGateFeeder()
           ? new GardenPickupWindow(clock.seconds(), PreloadedHiveAutoConfig.GARDEN_PICKUP_MAX_SECONDS) : null;
       boolean encoderLimitedFlower = usesEncoderLimitedFlowerPickup()
-          && currentStage == Stage.FLOWER_2_PICKUP && autoIntake != null;
+          && FlowerServoSubsystem.isFlowerPickup(currentStage) && autoIntake != null;
       if (autoIntake != null && !encoderLimitedFlower) {
         autoIntake.setState(true, IntakeSubsystem.Direction.FORWARD);
       }

@@ -24,9 +24,11 @@ public final class CompetitionRegistrationTest {
     assertTrue(names.contains("AutoRBackup"));
   }
 
-  @Test public void onlyPrimaryTwoTipAutosUseFourRevolutionFlowerPickup() {
+  @Test public void primaryTwoAndThreeTipAutosUseFourRevolutionFlowerPickup() {
     assertTrue(new RedPreloadedHiveAuto().usesEncoderLimitedFlowerPickup());
     assertTrue(new BluePreloadedHiveAuto().usesEncoderLimitedFlowerPickup());
+    assertTrue(new RedPreloaded3tipHiveAuto().usesEncoderLimitedFlowerPickup());
+    assertTrue(new BluePreloaded3tipHiveAuto().usesEncoderLimitedFlowerPickup());
     assertFalse(new AutoRBackup().usesEncoderLimitedFlowerPickup());
     assertFalse(new AutoBBackup().usesEncoderLimitedFlowerPickup());
   }
