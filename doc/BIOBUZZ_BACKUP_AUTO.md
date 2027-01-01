@@ -67,7 +67,8 @@ Before each shooting approach, Shoot1 spins up and intake starts forward while t
 gate holds. Each reached shooting phase then feeds continuously at the shared settings,
 with intake pausing only during gate jam recovery. Stage cleanup restores HOLD/OFF.
 
-Pickups run the same intake subsystem forward at 435 RPM, then return it to HOLD.
+Pickups run the same intake subsystem forward at 435 RPM. Flower 1 starts intake
+before the final straight 8-inch collection approach, then returns it to HOLD.
 Hold captures the encoder target once per transition; repeated commands do not
 follow an external push. Intake telemetry shows RUN/HOLD, commanded/measured RPM
 and hold target/error. STOP, positioning faults and final OpMode cleanup release

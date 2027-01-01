@@ -61,10 +61,13 @@ public final class PreloadedHiveAutoRoute extends HiveAutoRoute {
         return points(new Waypoint(redGardenX(), -52, -90), new Waypoint(-44, -52, -90),
             new Waypoint(-44, -52, 90),
             new Waypoint(-44, -shootingY(), 90), redFirstShootingTarget());
-      case FLOWER_1_PICKUP:
-        // Shared by the backup and three-tip routes.
-        return points(new Waypoint(-44, -shootingY(), 180), new Waypoint(-44, -24, 180),
-            redFlowerApproach(stage));
+      case FLOWER_1_PICKUP: {
+        // Shared by the backup and three-tip routes. Retreat without turning, rotate in the
+        // clear corridor, then travel parallel to the wall to the exact 8-inch creep start.
+        Waypoint flowerStart = redFlowerApproach(stage);
+        return points(new Waypoint(flowerStart.getX(), -shootingY(), 90),
+            new Waypoint(flowerStart.getX(), -shootingY(), 180), flowerStart);
+      }
       case SECOND_INITIAL_SHOT:
         // Leave the garden before turning, then cross to the opposite hive side in the outer corridor.
         return points(new Waypoint(redGardenX(), -52, -90), new Waypoint(-44, -52, -90),

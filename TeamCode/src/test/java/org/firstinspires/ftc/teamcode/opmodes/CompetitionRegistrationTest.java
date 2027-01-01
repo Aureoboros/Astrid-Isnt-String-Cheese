@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import org.junit.Test;
 import static org.junit.Assert.*;
+import org.firstinspires.ftc.teamcode.navigation.HiveAutoRoute.Stage;
 
 public final class CompetitionRegistrationTest {
   @Test public void pulledAutosHaveDistinctEnabledDriverStationEntries() {
@@ -31,6 +32,18 @@ public final class CompetitionRegistrationTest {
     assertTrue(new BluePreloaded3tipHiveAuto().usesEncoderLimitedFlowerPickup());
     assertFalse(new AutoRBackup().usesEncoderLimitedFlowerPickup());
     assertFalse(new AutoBBackup().usesEncoderLimitedFlowerPickup());
+  }
+
+  @Test public void everyCompetitionFlowerPickupRunsIntakeDuringFinalApproach() {
+    for (BiobuzzHiveAuto auto : new BiobuzzHiveAuto[] {
+        new RedPreloadedHiveAuto(), new BluePreloadedHiveAuto(),
+        new RedPreloaded3tipHiveAuto(), new BluePreloaded3tipHiveAuto(),
+        new AutoRBackup(), new AutoBBackup(), new OneTipRedAuto(), new OneTipBlueAuto()}) {
+      assertTrue(auto.intakeRunsDuringPickupApproach(Stage.FLOWER_1_PICKUP));
+      assertTrue(auto.intakeRunsDuringPickupApproach(Stage.FLOWER_2_PICKUP));
+      assertTrue(auto.intakeRunsDuringPickupApproach(Stage.GARDEN_PICKUP));
+      assertFalse(auto.intakeRunsDuringPickupApproach(Stage.PRELOAD_SHOT));
+    }
   }
 
   @Test public void threeTipFieldPickupIsOneSlowPassWithoutStationaryDwell() {

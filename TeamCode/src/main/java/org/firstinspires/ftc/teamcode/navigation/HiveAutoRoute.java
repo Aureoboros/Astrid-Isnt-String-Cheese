@@ -123,8 +123,13 @@ public class HiveAutoRoute {
   public List<Waypoint> approach(Stage stage) {
     switch (stage) {
       case PRELOAD_SHOT: return firstApproach();
-      case FLOWER_1_PICKUP:
-        return points(new Waypoint(-44, -shootingY(), 180), new Waypoint(-44, -24, 180), redFlowerApproach(stage));
+      case FLOWER_1_PICKUP: {
+        Waypoint flowerStart = redFlowerApproach(stage);
+        // Retreat laterally at the shooting heading, turn in the clear outer corridor, then
+        // approach the flower row squarely. Never blend the retreat and 90-degree turn.
+        return points(new Waypoint(flowerStart.getX(), -shootingY(), 90),
+            new Waypoint(flowerStart.getX(), -shootingY(), 180), flowerStart);
+      }
       case FIRST_REFILL_SHOT:
         return points(new Waypoint(-44, -24, 180), new Waypoint(-44, -shootingY(), 90), redFirstShootingTarget());
       case FLOWER_2_PICKUP:

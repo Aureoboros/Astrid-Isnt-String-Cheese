@@ -100,6 +100,8 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   protected boolean mechanismsEnabled() { return !HiveAutoConfig.DRY_RUN; }
   protected boolean usesGateFeeder() { return false; }
   protected boolean usesEncoderLimitedFlowerPickup() { return false; }
+  /** Every pickup runs the intake before the final collection approach begins. */
+  protected boolean intakeRunsDuringPickupApproach(Stage stage) { return stage.isPickup(); }
   protected boolean stowsFlowerServo() { return mechanismsEnabled() && usesGateFeeder(); }
   protected boolean continueAfterStageErrors() { return false; }
   protected boolean skipStalledSteps() { return false; }
@@ -820,7 +822,8 @@ public class BiobuzzHiveAuto extends LinearOpMode {
           ? new GardenPickupWindow(clock.seconds(), PreloadedHiveAutoConfig.GARDEN_PICKUP_MAX_SECONDS) : null;
       boolean encoderLimitedFlower = usesEncoderLimitedFlowerPickup()
           && FlowerServoSubsystem.isFlowerPickup(currentStage) && autoIntake != null;
-      if (autoIntake != null && !encoderLimitedFlower) {
+      int flowerStartTicks = encoderLimitedFlower ? autoIntake.getEncoderTicks() : 0;
+      if (autoIntake != null && intakeRunsDuringPickupApproach(currentStage)) {
         autoIntake.setState(true, IntakeSubsystem.Direction.FORWARD);
       }
       if (pickupIntake != null) { pickupIntake.setPower(HiveAutoConfig.PICKUP_INTAKE_POWER); }
@@ -849,7 +852,9 @@ public class BiobuzzHiveAuto extends LinearOpMode {
       if (!arrived) { return false; }
       if (mechanismsEnabled() && encoderLimitedFlower) {
         follower.holdPoint(pose(destination), false);
-        FlowerPickupCycle cycle = new FlowerPickupCycle(autoIntake.getEncoderTicks(),
+        // Count contacts produced during the intake-on 8-inch approach. If fewer than four
+        // occurred in motion, keep running at the target for only the remaining contacts.
+        FlowerPickupCycle cycle = new FlowerPickupCycle(flowerStartTicks,
             autoIntake.getEncoderTicksPerRevolution(), PreloadedHiveAutoConfig.FLOWER_PICKUP_APPROACHES,
             PreloadedHiveAutoConfig.FLOWER_PICKER_APPROACHES_PER_REVOLUTION, clock.seconds(),
             PreloadedHiveAutoConfig.FLOWER_PICKUP_TIMEOUT_SECONDS);

@@ -260,10 +260,11 @@ control defaults.
 
 Garden pickups in the primary and backup routes now run intake for a maximum
 of **2 seconds total**, including the final 8-inch creep and any remaining
-hold. The primary two-tip flower-2 pickup now waits until the final pickup pose,
-then runs the 435-RPM intake for exactly **four encoder-counted physical picker
-contacts**. The installed picker has two collection edges, so this is two output-shaft
-revolutions (nominally about 0.28 seconds), after which it returns to HOLD. A two-second
+hold. Every flower pickup starts the 435-RPM intake before its final straight
+8-inch approach and counts exactly **four encoder-counted physical picker contacts**
+across that movement. The installed picker has two collection edges, so this is two
+output-shaft revolutions; any contacts still missing at arrival are completed while
+holding the target, after which intake returns to HOLD. A two-second
 timeout prevents a stalled intake from trapping the route. On garden budget
 expiry, intake returns to HOLD and auto proceeds to the next shooting stage
 from its actual pose, even without reaching the garden target. Inventory remains

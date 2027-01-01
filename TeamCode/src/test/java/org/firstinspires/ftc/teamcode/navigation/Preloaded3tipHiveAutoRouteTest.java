@@ -72,7 +72,7 @@ public final class Preloaded3tipHiveAutoRouteTest {
       Preloaded3tipHiveAutoRoute route = new Preloaded3tipHiveAutoRoute(alliance);
       assertEquals(1, route.approach(Stage.FLOWER_2_PICKUP).size());
       assertTrue(route.turnsBeforeApproach(Stage.FLOWER_2_PICKUP));
-      assertEquals(2, route.approach(Stage.FLOWER_1_PICKUP).size());
+      assertEquals(3, route.approach(Stage.FLOWER_1_PICKUP).size());
       assertEquals(4, route.approach(Stage.FIRST_FLOWER_REFILL_SHOT).size());
       for (Stage stage : Arrays.asList(Stage.FLOWER_1_PICKUP, Stage.FIRST_FLOWER_REFILL_SHOT)) {
         List<Waypoint> points = route.approach(stage);
@@ -82,6 +82,28 @@ public final class Preloaded3tipHiveAutoRouteTest {
           assertTrue("Unexpected sub-inch translation in " + stage, distance == 0 || distance >= 1);
         }
       }
+    }
+  }
+
+  @Test public void flowerOneRetreatsTurnsAndAlignsBeforeStraightEightInchPickup() {
+    for (Alliance alliance : Alliance.values()) {
+      Preloaded3tipHiveAutoRoute route = new Preloaded3tipHiveAutoRoute(alliance);
+      List<Waypoint> approach = route.approach(Stage.FLOWER_1_PICKUP);
+      Waypoint shot = route.firstShootingTarget();
+      Waypoint retreat = approach.get(0), turn = approach.get(1), creepStart = approach.get(2);
+      Waypoint target = route.pickupTarget(Stage.FLOWER_1_PICKUP);
+      assertEquals(shot.getY(), retreat.getY(), 0);
+      assertEquals(shot.getHeadingDegrees(), retreat.getHeadingDegrees(), 0);
+      assertEquals(retreat.getX(), turn.getX(), 0); assertEquals(retreat.getY(), turn.getY(), 0);
+      assertEquals(target.getHeadingDegrees(), turn.getHeadingDegrees(), 0);
+      assertEquals(creepStart.getX(), turn.getX(), 0);
+      assertEquals(target.getHeadingDegrees(), creepStart.getHeadingDegrees(), 0);
+      double h = Math.toRadians(target.getHeadingDegrees());
+      double forward = (target.getX() - creepStart.getX()) * Math.cos(h)
+          + (target.getY() - creepStart.getY()) * Math.sin(h);
+      double lateral = -(target.getX() - creepStart.getX()) * Math.sin(h)
+          + (target.getY() - creepStart.getY()) * Math.cos(h);
+      assertEquals(8, forward, 1e-6); assertEquals(0, lateral, 1e-6);
     }
   }
 

@@ -49,7 +49,7 @@ public final class Preloaded3tipHiveAutoRoute extends HiveAutoRoute {
         // Go directly from the completed flower-2 pickup pose to the side-2 shooting pose.
         return points(redSecondShootingTarget());
       case FLOWER_1_PICKUP:
-        return points(new Waypoint(-44, -shootingY(), 180), redFlowerApproach(stage));
+        return shared.approach(stage);
       case FIRST_FLOWER_REFILL_SHOT:
         return points(redFlowerApproach(Stage.FLOWER_1_PICKUP),
             new Waypoint(redFlowerApproach(Stage.FLOWER_1_PICKUP).getX(), -24, 90),

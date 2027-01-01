@@ -27,17 +27,19 @@ After flower-2 pickup, stage 5 turns in place at the pickup pose and then drives
 directly to the hive-side-2 shooting pose. The former retreat and intermediate
 field waypoint remain removed; rotation is no longer blended with translation.
 
-Both flower pickups use the intake encoder rather than a fixed dwell: after the
-robot reaches the pickup pose, intake runs forward for exactly four physical
-picker contacts. With two collection edges, that is two output-shaft revolutions
-(nominally about 0.28 seconds at 435 RPM), then it returns to HOLD. A
+Both flower pickups use the intake encoder rather than a fixed dwell. Intake starts
+before the final straight 8-inch approach and counts four physical picker contacts
+across that movement. With two collection edges, that is two output-shaft revolutions;
+if fewer than four contacts occur during the approach, intake continues at the target
+for only the remainder, then returns to HOLD. A
 two-second timeout prevents a stalled intake from trapping the route. Garden and
 side-wall field pickups retain their existing timing.
 
 Flower-2 entry uses one calculated creep-start pose after an in-place turn. The
-0.07-inch duplicate point is removed. Flower-1 entry and exit also go directly
-through the calculated X=±44.93 approach line, removing both 0.93-inch alignment
-segments while retaining the outer-corridor legs and explicit turns.
+0.07-inch duplicate point is removed. Flower 1 now retreats laterally from the hive
+without rotating, turns in place on the calculated X=±44.93 outer approach line,
+then travels parallel to the wall to the creep start. This removes the former diagonal
+entry while retaining explicit turns and avoiding sub-inch alignment segments.
 
 These are five planned four-pollen batches, not measured counts. Each shot uses a
 fresh five-second continuous feed after RPM/pose readiness. Shooter is 3200 RPM
@@ -78,9 +80,9 @@ or drive faults still stop movement; this does not include TestRecovery-branch c
 Parking uses the actual current pose and saves the final Red/Blue pose for teleop.
 
 The existing untimed practice setting applies. Kinematic simulations of the full
-route at 70% power completed both alliances with about 657.68 inches of travel:
-45.46 seconds for the illustrative 100-in/s, 360-deg/s full-power profile, and
-94.46 seconds for 20-in/s, 72-deg/s. These are not measured robot timings or
+route at 70% power completed both alliances with about 658.58 inches of travel:
+45.92 seconds for the illustrative 100-in/s, 360-deg/s full-power profile, and
+96.44 seconds for 20-in/s, 72-deg/s. These are not measured robot timings or
 Pedro PID simulations; the current route is longer than the 30-second match AUTO.
 Injected individual-stage failures and five failed shooting phases still attempt
 later stages and park when simulated localization/drive remains healthy.

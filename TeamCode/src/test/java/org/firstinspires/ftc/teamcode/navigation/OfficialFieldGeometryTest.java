@@ -20,7 +20,8 @@ public final class OfficialFieldGeometryTest {
     for (Alliance a : Alliance.values()) {
       double sign = a == Alliance.BLUE ? 1 : -1;
       for (HiveAutoRoute route : Arrays.asList(new HiveAutoRoute(a),
-          new PreloadedHiveAutoRoute(a), new BackupHiveAutoRoute(a))) {
+          new PreloadedHiveAutoRoute(a), new Preloaded3tipHiveAutoRoute(a),
+          new BackupHiveAutoRoute(a))) {
         for (Stage stage : Arrays.asList(Stage.FLOWER_1_PICKUP, Stage.FLOWER_2_PICKUP)) {
           if (route instanceof BackupHiveAutoRoute && stage == Stage.FLOWER_2_PICKUP) { continue; }
           Waypoint target = route.pickupTarget(stage);
@@ -57,7 +58,8 @@ public final class OfficialFieldGeometryTest {
   @Test public void deployedFiveAndHalfInchComponentClearsWallsAndNominalFrameDuringFlowerApproaches() {
     BiobuzzFieldMap field = new BiobuzzFieldMap(18,18);
     for (Alliance alliance : Alliance.values()) {
-      for (HiveAutoRoute route : Arrays.asList(new PreloadedHiveAutoRoute(alliance),new BackupHiveAutoRoute(alliance))) {
+      for (HiveAutoRoute route : Arrays.asList(new PreloadedHiveAutoRoute(alliance),
+          new Preloaded3tipHiveAutoRoute(alliance), new BackupHiveAutoRoute(alliance))) {
         Waypoint previous = field.startPose(route.start());
         for (Stage stage : route.stages()) {
           java.util.ArrayList<Waypoint> points = new java.util.ArrayList<>(route.approach(stage));
