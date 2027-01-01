@@ -97,6 +97,8 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   protected HiveAutoRoute createRoute(Alliance alliance) { return new HiveAutoRoute(alliance); }
   protected boolean canRunRoute() { return HiveAutoConfig.canRun(); }
   protected boolean usesSingleShooter() { return false; }
+  /** Primary two/three-tip routes may keep Shoot1 at target RPM from Play until final cleanup. */
+  protected boolean keepShooterSpunUp() { return false; }
   protected boolean mechanismsEnabled() { return !HiveAutoConfig.DRY_RUN; }
   protected boolean usesGateFeeder() { return false; }
   protected boolean usesEncoderLimitedFlowerPickup() { return false; }
@@ -794,7 +796,7 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         if (!shot.isDone() && progress.expired(now)) {
           status = "Continuous shot stalled for 5 seconds: " + actionFailureNextStep(); return false;
         }
-        singleShooter.setActive(shot.shooterOn());
+        singleShooter.setActive(keepShooterSpunUp() || shot.shooterOn());
         if (!shot.feederOn()) {
           gateMotor.setState(false, PreloadedHiveAutoConfig.GATE_REVERSED, PreloadedHiveAutoConfig.GATE_RPM);
         }
@@ -1015,7 +1017,12 @@ public class BiobuzzHiveAuto extends LinearOpMode {
     if (intakeFeeder != null) { intakeFeeder.setPower(0); }
     if (pickupIntake != null) { pickupIntake.setPower(0); }
     if (shooter != null) { shooter.stop(); }
-    if (singleShooter != null) { singleShooter.stop(); }
+    if (singleShooter != null) {
+      if (keepShooterSpunUp() && mechanismsEnabled() && opModeIsActive()) {
+        singleShooter.setState(true, PreloadedHiveAutoConfig.SHOOT_REVERSED,
+            PreloadedHiveAutoConfig.SHOOT_RPM);
+      } else { singleShooter.stop(); }
+    }
   }
 
   private void finishActionMechanisms() {

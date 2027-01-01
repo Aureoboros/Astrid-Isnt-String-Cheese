@@ -34,6 +34,18 @@ public final class CompetitionRegistrationTest {
     assertFalse(new AutoBBackup().usesEncoderLimitedFlowerPickup());
   }
 
+  @Test public void onlyPrimaryTwoAndThreeTipAutosKeepShootOneSpunUpForWholeRoute() {
+    for (BiobuzzHiveAuto auto : new BiobuzzHiveAuto[] {new RedPreloadedHiveAuto(),
+        new BluePreloadedHiveAuto(), new RedPreloaded3tipHiveAuto(),
+        new BluePreloaded3tipHiveAuto()}) {
+      assertTrue(auto.keepShooterSpunUp());
+    }
+    for (BiobuzzHiveAuto auto : new BiobuzzHiveAuto[] {new AutoRBackup(), new AutoBBackup(),
+        new OneTipRedAuto(), new OneTipBlueAuto()}) {
+      assertFalse(auto.keepShooterSpunUp());
+    }
+  }
+
   @Test public void everyCompetitionFlowerPickupRunsIntakeDuringFinalApproach() {
     for (BiobuzzHiveAuto auto : new BiobuzzHiveAuto[] {
         new RedPreloadedHiveAuto(), new BluePreloadedHiveAuto(),

@@ -46,6 +46,8 @@ turn waypoint is removed and the executor does not retry the flower approach.
 These are five planned four-pollen batches, not measured counts. Each shot uses a
 fresh five-second continuous feed after RPM/pose readiness. Shooter is 3200 RPM
 reverse, gate 80 RPM reverse, intake 435 RPM forward, and drive power 70%.
+Shoot1 starts at Play and remains at target RPM through every travel, pickup,
+shooting, and parking stage; STOP, a hardware fault, or final OpMode cleanup stops it.
 Gate jam recovery remains active and intake pauses while the gate recovers.
 
 | Robot-center pose (inches, degrees) | Red | Blue |

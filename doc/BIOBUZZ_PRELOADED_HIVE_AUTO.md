@@ -26,7 +26,9 @@ TeamCode with `python tools/diagrams/two_tip.py`.
 **Current setting: live autonomous at 70% route drive power.**
 `PreloadedHiveAutoConfig.DRY_RUN = false` enables intake, gate, Shoot1 and Limelight;
 `MECHANISMS_ENABLED` derives from it. Shoot1 runs at **3200 RPM reverse**, with
-**80 RPM reverse** gate feeding. All shooting phases use continuous feeding; tag/tip observations are telemetry only.
+**80 RPM reverse** gate feeding. In the primary two-tip autos, Shoot1 starts at Play
+and remains at target RPM through travel, pickups, shooting phases, and parking.
+All shooting phases use continuous feeding; tag/tip observations are telemetry only.
 Both routes use `HiveAutoConfig.MAX_DRIVE_POWER = 0.70` for travel and final
 pickup approaches. The former **0.15** slow-creep power is removed from these modes. Movement budgets remain unlimited and existing
 positioning, jam recovery and action-failure handling remain active.
@@ -183,8 +185,10 @@ are telemetry only for continuous shots; they do not stop feeding or suppress a
 later phase. No tag visibility is required to run a timed batch. The route still
 attempts parking after its stages. STOP/unusable Pinpoint halts movement.
 Five seconds without shooting progress skips the phase; persistent gate fault or
-the 20-second overall shot timeout also ends that phase. Stage cleanup stops Shoot1
-and returns intake/gate to HOLD. Pickups and parking keep Shoot1 off.
+the 20-second overall shot timeout also ends that phase. In primary two-tip autos,
+stage cleanup leaves Shoot1 running and returns only intake/gate to HOLD. STOP,
+fault, or final OpMode cleanup stops Shoot1. Backup and one-tip modes retain their
+per-phase shooter behavior.
 
 ## Files for quick changes
 
@@ -224,12 +228,13 @@ gated batches and jam behavior. These do not reproduce physical nectar flow.
 
 ## Intake and gate coordination
 
-At Play intake and gate capture their current positions and HOLD. Before each
-shooting approach, Shoot1 spins up and intake starts forward while the gate holds.
+At Play, intake and gate capture their current positions and HOLD while Shoot1 starts
+at 3200 RPM reverse. Shoot1 remains running throughout the primary two-tip route.
+Before each shooting approach, intake starts forward while the gate holds.
 At the shooting pose, continuous feeding follows the RPM startup gate described
 above. Jam recovery remains nonblocking and pauses intake until gate motion resumes.
-After each phase, Shoot1 stops and intake/gate return to HOLD. STOP/fault/final cleanup
-releases holding torque and stops the mechanisms. Pickups use the same forward
+After each phase, intake/gate return to HOLD while Shoot1 remains running.
+STOP/fault/final cleanup releases holding torque and stops the mechanisms. Pickups use the same forward
 435-RPM intake target as teleop. Gate speed/direction use the shared teleop settings.
 
 ## Flower servo deployment

@@ -16,6 +16,7 @@ public final class BluePreloadedHiveAuto extends BiobuzzHiveAuto {
   @Override protected HiveAutoRoute createRoute(Alliance alliance) { return new PreloadedHiveAutoRoute(alliance); }
   @Override protected boolean canRunRoute() { return PreloadedHiveAutoConfig.canRun(); }
   @Override protected boolean usesSingleShooter() { return true; }
+  @Override protected boolean keepShooterSpunUp() { return true; }
   @Override protected boolean mechanismsEnabled() { return PreloadedHiveAutoConfig.MECHANISMS_ENABLED; }
   @Override protected boolean usesGateFeeder() { return true; }
   @Override protected boolean usesEncoderLimitedFlowerPickup() { return true; }
