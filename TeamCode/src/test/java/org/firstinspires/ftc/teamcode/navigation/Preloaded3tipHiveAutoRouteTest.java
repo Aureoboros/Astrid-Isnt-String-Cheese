@@ -82,7 +82,8 @@ public final class Preloaded3tipHiveAutoRouteTest {
       Preloaded3tipHiveAutoRoute route = new Preloaded3tipHiveAutoRoute(alliance);
       assertEquals(1, route.approach(Stage.FLOWER_2_PICKUP).size());
       assertTrue(route.turnsBeforeApproach(Stage.FLOWER_2_PICKUP));
-      assertEquals(3, route.approach(Stage.FLOWER_1_PICKUP).size());
+      assertEquals(2, route.approach(Stage.FLOWER_1_PICKUP).size());
+      assertTrue(route.turnsBeforeApproach(Stage.FLOWER_1_PICKUP));
       assertEquals(4, route.approach(Stage.FIRST_FLOWER_REFILL_SHOT).size());
       for (Stage stage : Arrays.asList(Stage.FLOWER_1_PICKUP, Stage.FIRST_FLOWER_REFILL_SHOT)) {
         List<Waypoint> points = route.approach(stage);
@@ -95,25 +96,25 @@ public final class Preloaded3tipHiveAutoRouteTest {
     }
   }
 
-  @Test public void flowerOneRetreatsTurnsAndAlignsBeforeStraightEightInchPickup() {
+  @Test public void bothFlowersTurnOnceEndAtOneCreepStartThenPickupStraightEightInches() {
     for (Alliance alliance : Alliance.values()) {
       Preloaded3tipHiveAutoRoute route = new Preloaded3tipHiveAutoRoute(alliance);
-      List<Waypoint> approach = route.approach(Stage.FLOWER_1_PICKUP);
-      Waypoint shot = route.firstShootingTarget();
-      Waypoint retreat = approach.get(0), turn = approach.get(1), creepStart = approach.get(2);
-      Waypoint target = route.pickupTarget(Stage.FLOWER_1_PICKUP);
-      assertEquals(shot.getY(), retreat.getY(), 0);
-      assertEquals(shot.getHeadingDegrees(), retreat.getHeadingDegrees(), 0);
-      assertEquals(retreat.getX(), turn.getX(), 0); assertEquals(retreat.getY(), turn.getY(), 0);
-      assertEquals(target.getHeadingDegrees(), turn.getHeadingDegrees(), 0);
-      assertEquals(creepStart.getX(), turn.getX(), 0);
-      assertEquals(target.getHeadingDegrees(), creepStart.getHeadingDegrees(), 0);
-      double h = Math.toRadians(target.getHeadingDegrees());
-      double forward = (target.getX() - creepStart.getX()) * Math.cos(h)
-          + (target.getY() - creepStart.getY()) * Math.sin(h);
-      double lateral = -(target.getX() - creepStart.getX()) * Math.sin(h)
-          + (target.getY() - creepStart.getY()) * Math.cos(h);
-      assertEquals(8, forward, 1e-6); assertEquals(0, lateral, 1e-6);
+      for (Stage stage : Arrays.asList(Stage.FLOWER_2_PICKUP, Stage.FLOWER_1_PICKUP)) {
+        List<Waypoint> approach = route.approach(stage);
+        assertEquals(stage == Stage.FLOWER_2_PICKUP ? 1 : 2, approach.size());
+        assertTrue(route.turnsBeforeApproach(stage));
+        Waypoint creepStart = approach.get(approach.size() - 1), target = route.pickupTarget(stage);
+        assertEquals(target.getHeadingDegrees(), creepStart.getHeadingDegrees(), 0);
+        double h = Math.toRadians(target.getHeadingDegrees());
+        double forward = (target.getX() - creepStart.getX()) * Math.cos(h)
+            + (target.getY() - creepStart.getY()) * Math.sin(h);
+        double lateral = -(target.getX() - creepStart.getX()) * Math.sin(h)
+            + (target.getY() - creepStart.getY()) * Math.cos(h);
+        assertEquals(8, forward, 1e-6); assertEquals(0, lateral, 1e-6);
+      }
+      List<Waypoint> flowerOne = route.approach(Stage.FLOWER_1_PICKUP);
+      assertEquals(flowerOne.get(0).getX(), flowerOne.get(1).getX(), 0);
+      assertEquals(route.firstShootingTarget().getY(), flowerOne.get(0).getY(), 0);
     }
   }
 
@@ -173,8 +174,11 @@ public final class Preloaded3tipHiveAutoRouteTest {
     double radius = Math.hypot(9, 9);
     for (Waypoint sample : sim.samples) {
       assertTrue("Robot footprint leaves field", sim.field.footprintInsideField(sample));
-      assertFalse("Route crosses nominal hive frame", Math.abs(sample.getX()) < 49.46 / 2 + radius
-          && Math.abs(sample.getY()) < 38.95 / 2 + radius);
+      assertFalse(String.format(java.util.Locale.US,
+          "Route crosses nominal hive frame at (%.2f, %.2f, %.1f deg)",
+          sample.getX(), sample.getY(), sample.getHeadingDegrees()),
+          Math.abs(sample.getX()) < 49.46 / 2 + radius
+              && Math.abs(sample.getY()) < 38.95 / 2 + radius);
     }
   }
   private void assertPose(Waypoint expected, Waypoint actual) {

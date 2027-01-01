@@ -28,15 +28,16 @@ public final class PreloadedHiveAutoConfigTest {
     assertTrue(PreloadedHiveAutoConfig.SHOOT_REVERSED);
   }
 
-  @Test public void installedFourEdgePickerStopsAfterOneOutputRevolution() {
+  @Test public void installedEightContactPickerStopsAfterFourApproaches() {
     assertEquals(4, PreloadedHiveAutoConfig.FLOWER_PICKUP_APPROACHES);
-    assertEquals(4, PreloadedHiveAutoConfig.FLOWER_PICKER_APPROACHES_PER_REVOLUTION, 0);
+    assertEquals(8, PreloadedHiveAutoConfig.FLOWER_PICKER_APPROACHES_PER_REVOLUTION, 0);
     org.firstinspires.ftc.teamcode.control.FlowerPickupCycle cycle =
         new org.firstinspires.ftc.teamcode.control.FlowerPickupCycle(100,
             RobotConfig.IntakeMotor.TICKS_PER_REVOLUTION,
             PreloadedHiveAutoConfig.FLOWER_PICKUP_APPROACHES,
             PreloadedHiveAutoConfig.FLOWER_PICKER_APPROACHES_PER_REVOLUTION, 0, 2);
-    assertFalse(cycle.complete(100 + 384));
-    assertTrue(cycle.complete(100 + 385));
+    // Half of the 384.5-tick output revolution produces exactly four approaches.
+    assertFalse(cycle.complete(100 + 192));
+    assertTrue(cycle.complete(100 + 193));
   }
 }

@@ -32,9 +32,9 @@ public final class PreloadedHiveAutoConfig {
   public static final double FLOWER_PICKUP_DEPTH_INCHES = 3.57;
   public static final double FLOWER_PICKUP_CLEARANCE_INCHES = 1;
   public static final double FLOWER_CREEP_INCHES = 8;
-  /** Four physical picker contacts; the installed picker presents four edges per output revolution. */
+  /** Four physical picker contacts; the installed picker presents eight contacts per output revolution. */
   public static final int FLOWER_PICKUP_APPROACHES = 4;
-  public static final double FLOWER_PICKER_APPROACHES_PER_REVOLUTION = 4;
+  public static final double FLOWER_PICKER_APPROACHES_PER_REVOLUTION = 8;
   public static final double FLOWER_PICKUP_TIMEOUT_SECONDS = 2;
   public static final double FLOWER_PICKUP_EXTRA_REACH_INCHES = 0;
   public static final double FLOWER_2_ADDITIONAL_REACH_INCHES = 0;

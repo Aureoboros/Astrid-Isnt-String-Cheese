@@ -29,17 +29,19 @@ field waypoint remain removed; rotation is no longer blended with translation.
 
 Both flower pickups use the intake encoder rather than a fixed dwell. Intake starts
 before the final straight 8-inch approach and counts four physical picker contacts
-across that movement. With four collection edges, that is one output-shaft revolution;
+across that movement. With eight contacts per output-shaft revolution, that is one-half
+output-shaft revolution;
 if fewer than four contacts occur during the approach, intake continues at the target
-for only the remainder, then returns to HOLD. A
+for only the remainder. If contact four occurs during the approach, intake enters HOLD
+immediately while the robot completes that one drive. A
 two-second timeout prevents a stalled intake from trapping the route. Garden and
 side-wall field pickups retain their existing timing.
 
-Flower-2 entry uses one calculated creep-start pose after an in-place turn. The
-0.07-inch duplicate point is removed. Flower 1 now retreats laterally from the hive
-without rotating, turns in place on the calculated X=±44.93 outer approach line,
-then travels parallel to the wall to the creep start. This removes the former diagonal
-entry while retaining explicit turns and avoiding sub-inch alignment segments.
+Both flower entries now turn once before translation and end at one calculated
+creep-start pose before making one straight 8-inch pickup pass. Flower 2 needs one
+translation. Flower 1 retains one additional clearance translation along Y=±45 because
+the direct shot-to-creep-start line crosses the hive footprint; its old zero-distance
+turn waypoint is removed and the executor does not retry the flower approach.
 
 These are five planned four-pollen batches, not measured counts. Each shot uses a
 fresh five-second continuous feed after RPM/pose readiness. Shooter is 3200 RPM

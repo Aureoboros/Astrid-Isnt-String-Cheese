@@ -26,7 +26,8 @@ It does not model Pedro dynamics, friction, acceleration, actual feeding, servo
 transit or camera latency. Actual robot times require measured speed/load data.
 
 Garden final approach and hold share a **2-second intake budget**. The primary
-two-tip flower-2 pickup models four physical picker contacts—two intake revolutions at 435 RPM—after arrival;
+two-tip flower-2 pickup models four physical picker contacts—one-half intake output-shaft
+revolution at 435 RPM—after arrival;
 other routes retain their 1.5-second pickup hold. Live simulations use the production continuous-shot controller, ideal RPM/gate
 feedback, and a two-second feed duration. Nectar counts and tip outcomes remain
 UNKNOWN; the explicit driving-only simulator still uses hypothetical four-count inventory. Twenty-ms model

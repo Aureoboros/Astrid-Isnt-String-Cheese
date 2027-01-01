@@ -488,6 +488,12 @@ public class BiobuzzHiveAuto extends LinearOpMode {
 
   private boolean move(Waypoint p, boolean parking, double toleranceInches, boolean turnInPlace,
       GardenPickupWindow gardenWindow) {
+    return move(p, parking, toleranceInches, turnInPlace, gardenWindow, null);
+  }
+
+  /** A flower cycle is monitored during motion so the fast intake stops at contact four. */
+  private boolean move(Waypoint p, boolean parking, double toleranceInches, boolean turnInPlace,
+      GardenPickupWindow gardenWindow, FlowerPickupCycle flowerCycle) {
     target = p;
     if (!healthy()) { return false; }
     Pose from = follower.getPose();
@@ -505,10 +511,16 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         PreloadedHiveAutoConfig.NO_POSITION_CHANGE_SECONDS,
         PreloadedHiveAutoConfig.MIN_POSITION_CHANGE_INCHES);
     int encoderXAtStart = pinpoint.getEncoderX(), encoderYAtStart = pinpoint.getEncoderY();
+    boolean flowerCycleStopped = false;
     try {
       while (opModeIsActive()) {
         follower.update();
         updateTags();
+        if (!flowerCycleStopped && flowerCycle != null
+            && flowerCycle.complete(autoIntake.getEncoderTicks())) {
+          autoIntake.setState(false, IntakeSubsystem.Direction.FORWARD);
+          flowerCycleStopped = true;
+        }
         if (!healthy()) { return false; }
         double now = clock.seconds();
         if (gardenWindow != null && gardenWindow.expired(now)) {
@@ -551,6 +563,11 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         telemetry.addData("Move signed field error X / Y", "%.2f / %.2f in",
             p.getX() - current.getX(), p.getY() - current.getY());
         telemetry.addData("Move control", turnInPlace ? "Hold XY and turn" : "Follow approach path");
+        if (flowerCycle != null) {
+          telemetry.addData("Flower picker contacts", "%.2f / %d%s",
+              flowerCycle.approaches(autoIntake.getEncoderTicks()), flowerCycle.getTargetApproaches(),
+              flowerCycleStopped ? " (HOLD)" : "");
+        }
         boolean atPose = positionWithinTolerance(positionError, toleranceInches)
             && headingError <= Math.toRadians(5);
         if (!atPose) { settled = -1; }
@@ -823,11 +840,16 @@ public class BiobuzzHiveAuto extends LinearOpMode {
       boolean encoderLimitedFlower = usesEncoderLimitedFlowerPickup()
           && FlowerServoSubsystem.isFlowerPickup(currentStage) && autoIntake != null;
       int flowerStartTicks = encoderLimitedFlower ? autoIntake.getEncoderTicks() : 0;
+      FlowerPickupCycle flowerCycle = encoderLimitedFlower ? new FlowerPickupCycle(flowerStartTicks,
+          autoIntake.getEncoderTicksPerRevolution(), PreloadedHiveAutoConfig.FLOWER_PICKUP_APPROACHES,
+          PreloadedHiveAutoConfig.FLOWER_PICKER_APPROACHES_PER_REVOLUTION, clock.seconds(),
+          PreloadedHiveAutoConfig.FLOWER_PICKUP_TIMEOUT_SECONDS) : null;
       if (autoIntake != null && intakeRunsDuringPickupApproach(currentStage)) {
         autoIntake.setState(true, IntakeSubsystem.Direction.FORWARD);
       }
       if (pickupIntake != null) { pickupIntake.setPower(HiveAutoConfig.PICKUP_INTAKE_POWER); }
-      boolean arrived = move(destination, false, pickupPositionToleranceInches(), false, gardenWindow);
+      boolean arrived = move(destination, false, pickupPositionToleranceInches(), false, gardenWindow,
+          flowerCycle);
       if (gardenWindow != null) {
         if (!healthy() || movementFault || clock.seconds() >= scoringDeadline()) { return false; }
         if (!arrived && !gardenWindow.expired(clock.seconds())) { return false; }
@@ -854,13 +876,11 @@ public class BiobuzzHiveAuto extends LinearOpMode {
         follower.holdPoint(pose(destination), false);
         // Count contacts produced during the intake-on 8-inch approach. If fewer than four
         // occurred in motion, keep running at the target for only the remaining contacts.
-        FlowerPickupCycle cycle = new FlowerPickupCycle(flowerStartTicks,
-            autoIntake.getEncoderTicksPerRevolution(), PreloadedHiveAutoConfig.FLOWER_PICKUP_APPROACHES,
-            PreloadedHiveAutoConfig.FLOWER_PICKER_APPROACHES_PER_REVOLUTION, clock.seconds(),
-            PreloadedHiveAutoConfig.FLOWER_PICKUP_TIMEOUT_SECONDS);
-        autoIntake.setState(true, IntakeSubsystem.Direction.FORWARD);
-        while (opModeIsActive() && !cycle.complete(autoIntake.getEncoderTicks())
-            && !cycle.expired(clock.seconds())) {
+        if (!flowerCycle.complete(autoIntake.getEncoderTicks())) {
+          autoIntake.setState(true, IntakeSubsystem.Direction.FORWARD);
+        }
+        while (opModeIsActive() && !flowerCycle.complete(autoIntake.getEncoderTicks())
+            && !flowerCycle.expired(clock.seconds())) {
           follower.update();
           updateTags();
           if (!healthy() || clock.seconds() >= scoringDeadline()) {
@@ -874,14 +894,14 @@ public class BiobuzzHiveAuto extends LinearOpMode {
             status = "Flower pickup pose drift; no refill assumed: " + actionFailureNextStep(); return false;
           }
           telemetry.addData("Flower picker contacts", "%.2f / %d",
-              cycle.approaches(autoIntake.getEncoderTicks()), cycle.getTargetApproaches());
+              flowerCycle.approaches(autoIntake.getEncoderTicks()), flowerCycle.getTargetApproaches());
           telemetry.addData("Flower intake revolutions", "%.2f",
-              cycle.revolutions(autoIntake.getEncoderTicks()));
+              flowerCycle.revolutions(autoIntake.getEncoderTicks()));
           status = "Flower pickup: four encoder-counted picker contacts";
           show(); idle();
         }
         autoIntake.setState(false, IntakeSubsystem.Direction.FORWARD);
-        if (!cycle.complete(autoIntake.getEncoderTicks())) {
+        if (!flowerCycle.complete(autoIntake.getEncoderTicks())) {
           status = "Flower pickup failed: intake did not complete four picker contacts before timeout";
           return false;
         }
