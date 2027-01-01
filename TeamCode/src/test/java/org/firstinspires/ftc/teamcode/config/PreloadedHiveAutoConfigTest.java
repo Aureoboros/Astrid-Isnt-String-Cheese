@@ -27,4 +27,16 @@ public final class PreloadedHiveAutoConfigTest {
     assertEquals(3200, RobotConfig.TeleTourney.SHOOTER_INITIAL_RPM, 0);
     assertTrue(PreloadedHiveAutoConfig.SHOOT_REVERSED);
   }
+
+  @Test public void installedFourEdgePickerStopsAfterOneOutputRevolution() {
+    assertEquals(4, PreloadedHiveAutoConfig.FLOWER_PICKUP_APPROACHES);
+    assertEquals(4, PreloadedHiveAutoConfig.FLOWER_PICKER_APPROACHES_PER_REVOLUTION, 0);
+    org.firstinspires.ftc.teamcode.control.FlowerPickupCycle cycle =
+        new org.firstinspires.ftc.teamcode.control.FlowerPickupCycle(100,
+            RobotConfig.IntakeMotor.TICKS_PER_REVOLUTION,
+            PreloadedHiveAutoConfig.FLOWER_PICKUP_APPROACHES,
+            PreloadedHiveAutoConfig.FLOWER_PICKER_APPROACHES_PER_REVOLUTION, 0, 2);
+    assertFalse(cycle.complete(100 + 384));
+    assertTrue(cycle.complete(100 + 385));
+  }
 }

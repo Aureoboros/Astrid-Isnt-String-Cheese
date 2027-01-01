@@ -109,7 +109,7 @@ for number in range(11):
         row = TARGETS[alliance][number]
         text(x, y, f"({row[3]:g}, {row[4] + 0.0:g}, {row[5]:g} deg)", 23)
 
-text(70, 1602, "Field pickup (6) is at the midpoint of the alliance side wall. Tip labels show planned attempts.", 23)
+text(70, 1602, "Field pickup (6): one 16-inch intake-on pass; robot front stops 3 inches from the side wall.", 23)
 text(70, 1640, "Simulated duration is about 50–100 seconds. Drive cap is 70%, feeds last five seconds, and the wheels brake at park.", 23)
 OUT = ROOT / "doc/media/BIOBUZZ_THREE_TIP_PATH.png"
 OUT.parent.mkdir(parents=True, exist_ok=True)

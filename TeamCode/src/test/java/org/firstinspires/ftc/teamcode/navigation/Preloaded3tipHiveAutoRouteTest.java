@@ -4,7 +4,9 @@ import static org.junit.Assert.*;
 import java.util.Arrays;
 import java.util.List;
 import org.junit.Test;
+import org.firstinspires.ftc.teamcode.config.Preloaded3tipHiveAutoConfig;
 import org.firstinspires.ftc.teamcode.config.PreloadedHiveAutoConfig;
+import org.firstinspires.ftc.teamcode.config.RobotConfig;
 import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
 import org.firstinspires.ftc.teamcode.navigation.HiveAutoRoute.Stage;
 
@@ -48,7 +50,15 @@ public final class Preloaded3tipHiveAutoRouteTest {
       if (stage.isPickup()) { assertMirrored(red.pickupTarget(stage), blue.pickupTarget(stage)); }
     }
     Waypoint pickup = red.pickupTarget(Stage.FIELD_PICKUP);
-    assertEquals(-52, pickup.getX(), 0); assertEquals(0, pickup.getY(), 0); assertEquals(180, pickup.getHeadingDegrees(), 0);
+    assertEquals(-60, pickup.getX(), 0); assertEquals(0, pickup.getY(), 0); assertEquals(180, pickup.getHeadingDegrees(), 0);
+    assertEquals(Preloaded3tipHiveAutoConfig.FIELD_PICKUP_WALL_CLEARANCE_INCHES,
+        BiobuzzFieldMap.HALF_FIELD_INCHES - Math.abs(pickup.getX())
+            - RobotConfig.Autonomous.START_LENGTH_INCHES / 2, 0);
+    List<Waypoint> fieldApproach = red.approach(Stage.FIELD_PICKUP);
+    Waypoint pickupStart = fieldApproach.get(fieldApproach.size() - 1);
+    assertEquals(-44, pickupStart.getX(), 0); assertEquals(0, pickupStart.getY(), 0);
+    assertEquals(16, Math.hypot(pickup.getX() - pickupStart.getX(),
+        pickup.getY() - pickupStart.getY()), 0);
     assertTrue(field.footprintInsideField(pickup));
     assertFalse(org.firstinspires.ftc.teamcode.subsystems.FlowerServoSubsystem.isFlowerPickup(Stage.FIELD_PICKUP));
     PreloadedHiveAutoRoute original = new PreloadedHiveAutoRoute(Alliance.RED);

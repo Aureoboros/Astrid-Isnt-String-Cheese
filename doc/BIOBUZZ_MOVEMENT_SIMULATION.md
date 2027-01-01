@@ -35,7 +35,7 @@ steps can round the encoder-cycle duration upward slightly.
 | Pickup | Faster travel to approach | Final approach | Hold | Total | Slower travel to approach | Final approach | Hold | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Garden | 1.90 s | 0.24 s | 1.78 s | **3.92 s** | 7.54 s | 0.70 s | 1.32 s | **9.56 s** |
-| Flower 2 | 1.08 s | 0.24 s | 0.28 s / 4 contacts | **1.60 s** | 4.38 s | 0.68 s | 0.28 s / 4 contacts | **5.34 s** |
+| Flower 2 | 1.08 s | 0.24 s | 0.14 s / 4 contacts | **1.46 s** | 4.38 s | 0.68 s | 0.14 s / 4 contacts | **5.20 s** |
 
 Both alliances have the same modeled timing. Pickup total includes travel from
 the previous shot and ends before retreat. Final approach is at normal speed.
@@ -45,9 +45,9 @@ the previous shot and ends before retreat. Final approach is at normal speed.
 | Preload shot | 3.32 s | 5.50 s |
 | Garden pickup | 7.24 s | 15.06 s |
 | Garden batch at side 2 | 12.14 s | 28.30 s |
-| Flower 2 pickup | 13.74 s | 33.64 s |
-| Flower 2 batch / side-2 tip | 17.16 s | 40.52 s |
-| Park | **18.56 s** | **45.84 s** |
+| Flower 2 pickup | 13.60 s | 33.50 s |
+| Flower 2 batch / side-2 tip | 17.02 s | 40.38 s |
+| Park | **18.42 s** | **45.70 s** |
 
 These are unlimited-practice scenarios, not proof of meeting a 30-second match
 deadline. Current backup modes also use full-speed pickups but retain their

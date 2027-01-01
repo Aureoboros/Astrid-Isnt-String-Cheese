@@ -262,8 +262,8 @@ Garden pickups in the primary and backup routes now run intake for a maximum
 of **2 seconds total**, including the final 8-inch creep and any remaining
 hold. Every flower pickup starts the 435-RPM intake before its final straight
 8-inch approach and counts exactly **four encoder-counted physical picker contacts**
-across that movement. The installed picker has two collection edges, so this is two
-output-shaft revolutions; any contacts still missing at arrival are completed while
+across that movement. The installed picker has four collection edges, so this is one
+output-shaft revolution; any contacts still missing at arrival are completed while
 holding the target, after which intake returns to HOLD. A two-second
 timeout prevents a stalled intake from trapping the route. On garden budget
 expiry, intake returns to HOLD and auto proceeds to the next shooting stage

@@ -4,8 +4,12 @@ package org.firstinspires.ftc.teamcode.config;
 public final class Preloaded3tipHiveAutoConfig {
   private Preloaded3tipHiveAutoConfig() {}
   public static final double SHOOT_FEED_SECONDS = 5;
-  /** Robot-center pickup at the midpoint of the Red side wall; Blue is rotated 180 degrees. */
-  public static final double RED_FIELD_PICKUP_X = -52;
+  /** Stop with the front of the 18-inch robot this far from the side wall. */
+  public static final double FIELD_PICKUP_WALL_CLEARANCE_INCHES = 3;
+  /** Robot-center target at the midpoint of the Red side wall; Blue is rotated 180 degrees. */
+  public static final double RED_FIELD_PICKUP_X = -72
+      + RobotConfig.Autonomous.START_LENGTH_INCHES / 2
+      + FIELD_PICKUP_WALL_CLEARANCE_INCHES;
   public static final double RED_FIELD_PICKUP_Y = 0;
   public static final double RED_FIELD_PICKUP_HEADING_DEGREES = 180;
   /** One intake-on pass along the four-pollen line; transit to its start remains at route speed. */
@@ -16,6 +20,8 @@ public final class Preloaded3tipHiveAutoConfig {
         && SHOOT_FEED_SECONDS > 0 && SHOOT_FEED_SECONDS < PreloadedHiveAutoConfig.SHOOT_BATCH_TIMEOUT_SECONDS
         && Double.isFinite(FIELD_PICKUP_DRIVE_POWER) && FIELD_PICKUP_DRIVE_POWER > 0
         && FIELD_PICKUP_DRIVE_POWER <= HiveAutoConfig.MAX_DRIVE_POWER
+        && Double.isFinite(FIELD_PICKUP_WALL_CLEARANCE_INCHES)
+        && FIELD_PICKUP_WALL_CLEARANCE_INCHES > 0
         && Double.isFinite(RED_FIELD_PICKUP_X) && Double.isFinite(RED_FIELD_PICKUP_Y)
         && Double.isFinite(RED_FIELD_PICKUP_HEADING_DEGREES);
   }
