@@ -8,7 +8,7 @@ the displayed alliance start pose; Play confirms placement and starts the route.
 | Position (robot-center inches, heading) | 1TipR | 1TipB |
 | --- | --- | --- |
 | Start | (−33, −63, 90°) | (33, 63, −90°) |
-| Both shooting phases | (−16, −45, 90°) | (16, 45, −90°) |
+| Both shooting phases | (−27, −46, 90°) | (27, 46, −90°) |
 | Garden pickup | (−57, −60, −90°) | (57, 60, 90°) |
 | Park | (−61, 48, 180°) | (61, −48, 0°) |
 

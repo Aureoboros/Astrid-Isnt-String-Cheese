@@ -11,8 +11,8 @@ Coordinates are field-center inches and describe the **robot center**. Heading
 
 | Alliance | Physical left bumper: X, Y, heading | Physical right bumper: X, Y, heading |
 | --- | --- | --- |
-| Blue | 16, −45, 90° | 16, 45, −90° |
-| Red | −16, 45, −90° | −16, −45, 90° |
+| Blue | 27, −46, 90° | 27, 46, −90° |
+| Red | −27, 46, −90° | −27, −46, 90° |
 
 ## Autonomous pickup and park targets
 
@@ -63,7 +63,7 @@ supplied TU06 edition; it does not establish whether a newer Team Update exists.
 | Flower 1 | Figures 9-2/9-5 pp.65/67 | Red route approaches the left-wall flower at nominal seam Y=−24; blue approaches the right-wall flower at Y=24. Current targets (−52.93,−24,180°) and (52.93,24,0°) line up with those nominal wall anchors. |
 | Flower 2 | Figures 9-2/9-5 pp.65/67 | Red route approaches the far-wall flower at nominal seam X=−24; blue the audience-wall flower at X=24. Current targets (−24,52.93,90°) and (24,−52.93,−90°) line up with those nominal wall anchors. |
 | Parking | Figures 9-2/9-3 pp.65–66; §10.5.4 p.90 | Red loading zone lies in A5; blue in F2. Approximately 11 in deep into the field and 23 in along the wall. Park (−61,48,180°) / (61,−48,0°) is the nominal inner corner, based on 24-in seams and 11-in depth. PARK requires part of the robot within the zone, not its center at a particular coordinate. |
-| Bumper destinations | Current `HiveAutoRoute` | The manual prescribes no shooting robot poses or turret presets. Current ±16 X, ±45 Y endpoints remain team-selected, not officially verified shooting positions. They are not the hive centers. |
+| Bumper destinations | Current `HiveAutoRoute` | The manual prescribes no shooting robot poses or turret presets. Current ±27 X, ±46 Y endpoints remain team-selected, not officially verified shooting positions. They are not the hive centers. |
 
 The amber diamonds in the updated PNG denote **nominal flower wall/seam anchors**,
 not flower centers. Colored tape regions are approximate: the manual says their
@@ -99,8 +99,8 @@ Red IDs 30–37 now lie in −X; Blue IDs 38–45 in +X. Far-side clusters 30–
 42–45 have +Y; audience-side clusters 34–37 and 38–41 have −Y (Figure 9-17 p.77).
 The previously measured Blue tag 44 (−14,10,49) becomes **(10,14,49) inches**.
 
-After the frame rotation and the player-viewpoint bumper swap, the endpoints are Blue LB **(16,−45,90°)**,
-RB **(16,45,−90°)**, with Red mirrored. Turret presets remain LB 0.16 / RB 0.24.
+After the frame rotation and the player-viewpoint bumper swap, the endpoints are Blue LB **(27,−46,90°)**,
+RB **(27,46,−90°)**, with Red mirrored. Turret presets remain LB 0.16 / RB 0.24.
 Bumper corridor waypoints use X=±44, Y=±51. Autonomous shooting positions, starts,
 gardens and parking were already in the audience-oriented frame and retain their
 coordinates; flower pickups now use the shared depth/footprint calculation.
@@ -126,8 +126,8 @@ included once in the shown robot-center targets; garden approaches, pickups and 
 
 ## Shared autonomous and bumper shooting targets
 
-`HiveNavigationConfig.BLUE_BUMPER_X_INCHES=16` and
-`BUMPER_SHOOT_Y_INCHES=45` now define both bumper and autonomous shooting poses.
+`HiveNavigationConfig.BLUE_BUMPER_X_INCHES=27` and
+`BUMPER_SHOOT_Y_INCHES=46` now define both bumper and autonomous shooting poses.
 `HiveAutoRoute.firstShootingTarget()` is the right-bumper pose (hive side 1);
 `secondShootingTarget()` is the left-bumper pose (side 2). Primary, backup and
 legacy hive routes share these targets; the separate `FortyEight` route uses
@@ -136,5 +136,5 @@ shooting backoff.
 
 | Alliance | Auto side 1 / right bumper | Auto side 2 / left bumper |
 | --- | --- | --- |
-| Blue | (16,45,−90°) | (16,−45,90°) |
-| Red | (−16,−45,90°) | (−16,45,−90°) |
+| Blue | (27,46,−90°) | (27,−46,90°) |
+| Red | (−27,−46,90°) | (−27,46,−90°) |

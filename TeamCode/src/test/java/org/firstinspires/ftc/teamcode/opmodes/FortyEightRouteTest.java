@@ -70,9 +70,9 @@ public final class FortyEightRouteTest {
     assertEquals(-44, crossing.get(1).getX(), 0);
     Waypoint first = last(FortyEight.approach(FortyEight.Stage.SIDE_1_PRELOAD_SHOT, Alliance.RED, route));
     Waypoint second = last(crossing);
-    assertEquals(-16, first.getX(), 0); assertEquals(-45, first.getY(), 0);
+    assertEquals(-27, first.getX(), 0); assertEquals(-46, first.getY(), 0);
     assertEquals(90, first.getHeadingDegrees(), 0);
-    assertEquals(-16, second.getX(), 0); assertEquals(45, second.getY(), 0);
+    assertEquals(-27, second.getX(), 0); assertEquals(46, second.getY(), 0);
     assertEquals(-90, second.getHeadingDegrees(), 0);
   }
 

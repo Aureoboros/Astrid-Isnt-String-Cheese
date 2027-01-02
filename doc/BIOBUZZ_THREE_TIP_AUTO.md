@@ -53,8 +53,8 @@ Gate jam recovery remains active and intake pauses while the gate recovers.
 | Robot-center pose (inches, degrees) | Red | Blue |
 | --- | --- | --- |
 | Start | (−33, −63, 90°) | (33, 63, −90°) |
-| Hive side 1: shots 1, 4, 5 | (−16, −45, 90°) | (16, 45, −90°) |
-| Hive side 2: shots 2, 3 | (−16, 45, −90°) | (16, −45, 90°) |
+| Hive side 1: shots 1, 4, 5 | (−27, −46, 90°) | (27, 46, −90°) |
+| Hive side 2: shots 2, 3 | (−27, 46, −90°) | (27, −46, 90°) |
 | Garden pickup | (−57, −60, −90°) | (57, 60, 90°) |
 | Flower 2 pickup | (−24, 52.93, 90°) | (24, −52.93, −90°) |
 | Field pickup at wall midpoint | (−60, 0, 180°) | (60, 0, 0°) |

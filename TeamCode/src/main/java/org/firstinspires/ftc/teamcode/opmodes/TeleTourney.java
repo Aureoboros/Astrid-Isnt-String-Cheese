@@ -127,7 +127,7 @@ public class TeleTourney extends LinearOpMode {
           mechanisms.isGateReversed() ? "REVERSE" : "FORWARD");
       telemetry.addLine("D-pad left/right: turret pan left/right | Release: automatic tag tracking");
       telemetry.addLine("Flower servo: holds 0.83 throughout teleop after Play");
-      telemetry.addLine("Bumpers (player POV): Blue L (16,-45,90); R (16,45,-90); Red mirrored");
+      telemetry.addLine("Bumpers: Red L (-27,46,-90), R (-27,-46,90); Blue L (27,-46,90), R (27,46,-90)");
       telemetry.addData("Required LL map", RobotConfig.Localization.FIELD_MAP_FILE);
       telemetry.addLine("Turret presets: left bumper 0.16 | right bumper 0.24 | D-pad clears preset");
       telemetry.addLine("Known field pose required | Any stick/trigger input cancels");

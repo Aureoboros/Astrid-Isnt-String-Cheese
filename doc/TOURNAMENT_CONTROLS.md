@@ -14,8 +14,8 @@ Buttons act once per press; overlapping presses on both controllers count once.
 | D-pad up / down | Shooter + / −50 RPM, bounded to 0–6000 |
 | D-pad left / right | Pan turret left / right while held; automatic tracking resumes on release |
 | A | Absolute MegaTag2 field X/Y reset; retain independently initialized Pinpoint heading |
-| Left bumper | Hive waypoint route: Blue (16, −45, 90°); Red (−16, 45, −90°) |
-| Right bumper | Hive waypoint route: Blue (16, 45, −90°); Red (−16, −45, 90°) |
+| Left bumper | Hive waypoint route: Blue (27, −46, 90°); Red (−27, 46, −90°) |
+| Right bumper | Hive waypoint route: Blue (27, 46, −90°); Red (−27, −46, 90°) |
 
 The gate starts in HOLD at Play with 80 RPM reverse selected. Its existing jam
 recovery remains active while feeding. Selected speeds survive mechanism toggles. Motors remain unpowered during INIT and stop on Driver Station STOP.
@@ -52,8 +52,8 @@ inactive behavior.
 Bumper left/right follows the alliance players' viewpoint beside their garden.
 The previous physical bumper destinations and turret presets are swapped together. Left/right bumper follows
 the corresponding `HiveAutoRoute.leftHiveApproach()` / `rightHiveApproach()`.
-Blue's left/right endpoints are **(16, −45, 90°)** / **(16, 45, −90°)**; Red
-mirrors both to **(−16, 45, −90°)** / **(−16, −45, 90°)**. Both tournament modes keep the alliance selected during INIT
+Blue's left/right endpoints are **(27, −46, 90°)** / **(27, 46, −90°)**; Red
+mirrors both to **(−27, 46, −90°)** / **(−27, −46, 90°)**. Both tournament modes keep the alliance selected during INIT
 for the entire run, including after A resets and driving across field center.
 In INIT, D-pad left selects Red and right selects Blue. TeleTourney inherits the
 last auto alliance when available; without a handoff its explicit default is Red.
@@ -62,7 +62,7 @@ the team alliance. TeleOpTourney retains its existing start/auto-pose selection.
 the pose to a waypoint, and never overrides the selected autonomous handoff.
 From elsewhere, it first reaches the current side’s outer X lane (±44), then
 the requested cell’s outer Y lane (±51). It crosses to the selected alliance's
-X lane at that outer Y, then approaches X=±16, Y=±45. From the players' viewpoint, LB selects Blue's audience-side
+X lane at that outer Y, then approaches X=±27, Y=±46. From the players' viewpoint, LB selects Blue's audience-side
 cell / Red's far-side cell; RB selects the other end of the same alliance hive.
 At the appropriate outer approach pose it starts the final leg directly. At the
 final X/Y with the wrong heading it turns in place without a corridor detour. Release sticks/triggers
@@ -267,8 +267,8 @@ not relax map, camera, position or stability checks.
 
 | Selected alliance | Left bumper final pose (inches, degrees) | Right bumper final pose |
 | --- | --- | --- |
-| Blue | (16, -45, 90) | (16, 45, -90) |
-| Red | (-16, 45, -90) | (-16, -45, 90) |
+| Blue | (27, -46, 90) | (27, 46, -90) |
+| Red | (-27, 46, -90) | (-27, -46, 90) |
 
 These are the measured bumper shooting targets in `HiveAutoRoute`, separate from the
 primary autonomous shooting poses. They are not inferred from tag ID or current
@@ -300,9 +300,9 @@ It does not automatically restart driving. `Last bumper arrival pose` and
 `Last bumper arrival target` preserve the completion snapshot; `LB/RB current
 position / heading error` show each destination's error against current pose.
 
-For Blue left, target (16, −45, 90°) and current pose (16, −39, 90°) mean six inches
+For Blue left, target (27, −46, 90°) and current pose (27, −40, 90°) mean six inches
 of current error. That cannot satisfy the arrival check. A stored completion at
-Y=−45 followed by live Y=−39 indicates a later reported-pose change; a different
+Y=−46 followed by live Y=−40 indicates a later reported-pose change; a different
 stored target indicates different route/settings in the running app. These are
 separate from the physical discrepancy between robot center and localization.
 

@@ -117,9 +117,9 @@ rotated 180 degrees. With an 18-inch starting length:
 | Location | Red (X, Y, heading) | Blue (X, Y, heading) |
 | --- | --- | --- |
 | Start | (-33, -63, 90°), RED_B1_AUDIENCE right edge | (33, 63, −90°), BLUE_E6_FAR right edge |
-| Preloaded batch, side 1 | (-16, -45, 90°) | (16, 45, −90°) |
+| Preloaded batch, side 1 | (-27, -46, 90°) | (27, 46, −90°) |
 | Garden pickup | (-57, -60, −90°) | (57, 60, 90°) |
-| Garden and flower-2 batches, side 2 | (-16, 45, −90°) | (16, -45, 90°) |
+| Garden and flower-2 batches, side 2 | (-27, 46, −90°) | (27, -46, 90°) |
 | Flower 2 pickup | (-24, 52.93, 90°) | (24, -52.93, −90°) |
 | Park center: near side | (-61, 24, 180°) | (61, -24, 0°) |
 
@@ -129,8 +129,8 @@ turning in the outer corridor. This new garden leg needs physical reach/clearanc
 verification.
 
 Garden transit now separates the initial strafe from the 180° turn. Blue goes
-from the first shot `(16, 45, −90°)` to `(44, 45, −90°)`, turns in place to
-`(44, 45, 90°)`, then travels to `(44, 52, 90°)`, `(57, 52, 90°)` and the garden
+from the first shot `(27, 46, −90°)` to `(44, 46, −90°)`, turns in place to
+`(44, 46, 90°)`, then travels to `(44, 52, 90°)`, `(57, 52, 90°)` and the garden
 pickup `(57, 60, 90°)`. `GARDEN_PICKUP_STANDOFF_INCHES = 0` advances the pickup three inches
 from its previous Y=±57 target to Y=±60. Final creep plus hold is capped at
 `GARDEN_PICKUP_MAX_SECONDS = 2`, starting when intake turns on; auto continues

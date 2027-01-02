@@ -11,8 +11,8 @@ toward the Blue side; +Y points away from the audience. Heading 0° faces +X,
 | --- | ---: | ---: | ---: |
 | Blue start | 33 | 63 | −90° |
 | Garden pickup | 57 | 60 | 90° |
-| Hive side 1, preloaded batch | 16 | 45 | −90° |
-| Hive side 2, garden and flower-2 batches | 16 | −45 | 90° |
+| Hive side 1, preloaded batch | 27 | 46 | −90° |
+| Hive side 2, garden and flower-2 batches | 27 | −46 | 90° |
 | Flower 2 pickup | 24 | −52.93 | −90° |
 | Park: near side | 61 | −24 | 0° |
 
@@ -20,8 +20,8 @@ Sequence: start → hive side 1 → garden → hive side 2 → flower 2 → hive
 → park. The dashed route includes approach and retreat
 waypoints; do not drive straight between all named destinations.
 
-Garden transit: `(16, 45, −90°)` → `(44, 45, −90°)` → **turn in place**
-to `(44, 45, 90°)` → `(44, 52, 90°)` → `(57, 52, 90°)` → `(57, 60, 90°)`.
+Garden transit: `(27, 46, −90°)` → `(44, 46, −90°)` → **turn in place**
+to `(44, 46, 90°)` → `(44, 52, 90°)` → `(57, 52, 90°)` → `(57, 60, 90°)`.
 Garden pickup advances three inches to Y=60 (`GARDEN_PICKUP_STANDOFF_INCHES = 0`).
 Intake runs for at most two seconds across final creep and hold, then auto
 continues from the actual pose; no four-pollen pickup count is guaranteed.
