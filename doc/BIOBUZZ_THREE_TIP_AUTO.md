@@ -45,6 +45,7 @@ turn waypoint is removed and the executor does not retry the flower approach.
 These are five planned four-pollen batches, not measured counts. Each shot now uses
 the same two-second continuous feed as the 2-tip autos after RPM/pose readiness. Shooter is 3200 RPM
 reverse, gate 80 RPM reverse, intake 435 RPM forward, and drive power 70%.
+The final 8-inch Flower 1 and Flower 2 pickup passes use 35%; their transit remains 70%.
 Shoot1 starts at Play and remains at target RPM through every travel, pickup,
 shooting, and parking stage; STOP, a hardware fault, or final OpMode cleanup stops it.
 Gate jam recovery remains active and intake pauses while the gate recovers.
@@ -85,8 +86,8 @@ Parking uses the actual current pose and saves the final Red/Blue pose for teleo
 
 The existing untimed practice setting applies. Kinematic simulations of the full
 route at 70% power completed both alliances with about 674.58 inches of travel:
-31.10 seconds for the illustrative 100-in/s, 360-deg/s full-power profile, and
-82.70 seconds for 20-in/s, 72-deg/s. These are not measured robot timings or
+31.34 seconds for the illustrative 100-in/s, 360-deg/s full-power profile, and
+83.88 seconds for 20-in/s, 72-deg/s. These are not measured robot timings or
 Pedro PID simulations; the current route is longer than the 30-second match AUTO.
 Injected individual-stage failures and five failed shooting phases still attempt
 later stages and park when simulated localization/drive remains healthy.

@@ -110,7 +110,7 @@ for number in range(11):
         text(x, y, f"({row[3]:g}, {row[4] + 0.0:g}, {row[5]:g} deg)", 23)
 
 text(70, 1602, "Field pickup (6): one 16-inch intake-on pass; robot front stops 3 inches from the side wall.", 23)
-text(70, 1640, "Drive cap is 70%, every feed lasts two seconds, and the wheels brake at park.", 23)
+text(70, 1640, "Transit cap is 70%, flower pickup passes are 35%, feeds last two seconds, and wheels brake at park.", 23)
 OUT = ROOT / "doc/media/BIOBUZZ_THREE_TIP_PATH.png"
 OUT.parent.mkdir(parents=True, exist_ok=True)
 img.save(OUT)

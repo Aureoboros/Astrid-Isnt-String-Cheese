@@ -32,6 +32,8 @@ public final class PreloadedHiveAutoConfig {
   public static final double FLOWER_PICKUP_DEPTH_INCHES = 3.57;
   public static final double FLOWER_PICKUP_CLEARANCE_INCHES = 1;
   public static final double FLOWER_CREEP_INCHES = 8;
+  /** Final 8-inch Flower 1/2 collection pass only; route transit remains at 70%. */
+  public static final double FLOWER_PICKUP_DRIVE_POWER = 0.35;
   /** Four physical picker contacts; the installed picker presents eight contacts per output revolution. */
   public static final int FLOWER_PICKUP_APPROACHES = 4;
   public static final double FLOWER_PICKER_APPROACHES_PER_REVOLUTION = 8;
@@ -78,6 +80,8 @@ public final class PreloadedHiveAutoConfig {
         && HiveAutoConfig.MAX_DRIVE_POWER <= 1
         && Double.isFinite(HiveAutoConfig.PICKUP_DRIVE_POWER) && HiveAutoConfig.PICKUP_DRIVE_POWER > 0
         && HiveAutoConfig.PICKUP_DRIVE_POWER <= HiveAutoConfig.MAX_DRIVE_POWER
+        && Double.isFinite(FLOWER_PICKUP_DRIVE_POWER) && FLOWER_PICKUP_DRIVE_POWER > 0
+        && FLOWER_PICKUP_DRIVE_POWER <= HiveAutoConfig.MAX_DRIVE_POWER
         && Double.isFinite(HiveAutoConfig.ROBOT_ORIGIN_HEIGHT_INCHES)
         && Double.isFinite(HiveAutoConfig.LOW_MIN_INCHES) && Double.isFinite(HiveAutoConfig.LOW_MAX_INCHES)
         && Double.isFinite(HiveAutoConfig.HIGH_MIN_INCHES) && Double.isFinite(HiveAutoConfig.HIGH_MAX_INCHES)

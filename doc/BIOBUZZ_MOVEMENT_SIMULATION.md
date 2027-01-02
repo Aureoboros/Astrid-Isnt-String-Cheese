@@ -1,7 +1,8 @@
 # Red / Blue autonomous simulation — December 6, 2026
 
-Primary and backup final pickup approaches now use **70%** drive power, the same
-as normal travel. The former 15% slow-creep power is removed. Tuned endpoint
+Primary and backup normal transit uses **70%** drive power. The final straight
+8-inch Flower 1/2 pickup pass uses **35%** to reduce Pedro overshoot/reapproach;
+transit to its creep start remains at 70%. Tuned endpoint
 coordinates and approach spacing are unchanged: Blue garden (57,60), flowers
 (52.93,24) / (24,−52.93); Red mirrors them. Shooting targets match bumpers.
 
@@ -11,7 +12,7 @@ corridor from the actual pose. All five stages are attempted before parking.
 Stalled intermediate parking waypoints are skipped; a stalled final leg stops
 without claiming arrival. STOP or an unusable Pinpoint pose still stops driving.
 
-The build and all **520 tests passed**. Simulations inject a movement stall into
+The build and all **536 tests passed**. Simulations inject a movement stall into
 each primary stage for both alliances, plus failed shooting waits at all three shooting
 stages. Every such run attempts all five stages and parks. Sampled recovery
 paths pass nominal hive-frame/field-clearance checks. Progress-timer tests also

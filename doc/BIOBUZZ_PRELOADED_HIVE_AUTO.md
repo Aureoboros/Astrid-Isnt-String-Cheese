@@ -33,8 +33,10 @@ TeamCode with `python tools/diagrams/two_tip.py`.
 **80 RPM reverse** gate feeding. In the primary two-tip autos, Shoot1 starts at Play
 and remains at target RPM through travel, pickups, shooting phases, and parking.
 All shooting phases use continuous feeding; tag/tip observations are telemetry only.
-Both routes use `HiveAutoConfig.MAX_DRIVE_POWER = 0.70` for travel and final
-pickup approaches. The former **0.15** slow-creep power is removed from these modes. Movement budgets remain unlimited and existing
+Both routes use `HiveAutoConfig.MAX_DRIVE_POWER = 0.70` for normal travel and
+garden pickup. The final straight 8-inch Flower 1/2 collection pass uses
+`PreloadedHiveAutoConfig.FLOWER_PICKUP_DRIVE_POWER = 0.35`; transit to its creep
+start remains at 70%. Movement budgets remain unlimited and existing
 positioning, jam recovery and action-failure handling remain active.
 Set `PreloadedHiveAutoConfig.DRY_RUN = true` to return these modes and the backup
 modes to simulated mechanisms. `HiveAutoConfig.DRY_RUN` applies only to the older

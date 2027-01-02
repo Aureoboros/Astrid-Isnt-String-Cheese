@@ -71,4 +71,17 @@ public final class CompetitionRegistrationTest {
       assertFalse(auto.skipsPickupHold(org.firstinspires.ftc.teamcode.navigation.HiveAutoRoute.Stage.FLOWER_2_PICKUP));
     }
   }
+
+  @Test public void primaryTwoAndThreeTipAutosSlowOnlyFinalFlowerPickupPasses() {
+    for (BiobuzzHiveAuto auto : new BiobuzzHiveAuto[] {new RedPreloadedHiveAuto(),
+        new BluePreloadedHiveAuto(), new RedPreloaded3tipHiveAuto(),
+        new BluePreloaded3tipHiveAuto()}) {
+      assertEquals(org.firstinspires.ftc.teamcode.config.PreloadedHiveAutoConfig.FLOWER_PICKUP_DRIVE_POWER,
+          auto.pickupDrivePower(Stage.FLOWER_1_PICKUP), 0);
+      assertEquals(org.firstinspires.ftc.teamcode.config.PreloadedHiveAutoConfig.FLOWER_PICKUP_DRIVE_POWER,
+          auto.pickupDrivePower(Stage.FLOWER_2_PICKUP), 0);
+      assertEquals(org.firstinspires.ftc.teamcode.config.HiveAutoConfig.MAX_DRIVE_POWER,
+          auto.pickupDrivePower(Stage.GARDEN_PICKUP), 0);
+    }
+  }
 }

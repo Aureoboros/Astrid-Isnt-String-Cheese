@@ -109,7 +109,10 @@ public class BiobuzzHiveAuto extends LinearOpMode {
   protected boolean skipStalledSteps() { return false; }
   protected boolean brakeAfterMovement() { return false; }
   protected double pickupDrivePower() { return HiveAutoConfig.PICKUP_DRIVE_POWER; }
-  protected double pickupDrivePower(Stage stage) { return pickupDrivePower(); }
+  protected double pickupDrivePower(Stage stage) {
+    return FlowerServoSubsystem.isFlowerPickup(stage)
+        ? PreloadedHiveAutoConfig.FLOWER_PICKUP_DRIVE_POWER : pickupDrivePower();
+  }
   protected boolean skipsPickupHold(Stage stage) { return false; }
   protected double autoBudgetSeconds() { return HiveAutoConfig.AUTO_BUDGET_SECONDS; }
   protected double legTimeoutSeconds() { return HiveAutoConfig.LEG_TIMEOUT_SECONDS; }

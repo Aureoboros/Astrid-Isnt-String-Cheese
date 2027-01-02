@@ -116,6 +116,8 @@ final class HiveRouteMovementSimulator {
             ? new GardenPickupWindow(time, PreloadedHiveAutoConfig.GARDEN_PICKUP_MAX_SECONDS) : null;
         double pickupPower = route instanceof Preloaded3tipHiveAutoRoute && stage == Stage.FIELD_PICKUP
             ? org.firstinspires.ftc.teamcode.config.Preloaded3tipHiveAutoConfig.FIELD_PICKUP_DRIVE_POWER
+            : stage == Stage.FLOWER_1_PICKUP || stage == Stage.FLOWER_2_PICKUP
+                ? PreloadedHiveAutoConfig.FLOWER_PICKUP_DRIVE_POWER
             : route instanceof PreloadedHiveAutoRoute || route instanceof BackupHiveAutoRoute
                 || route instanceof OneTipAutoRoute || route instanceof Preloaded3tipHiveAutoRoute
                 ? HiveAutoConfig.MAX_DRIVE_POWER : HiveAutoConfig.PICKUP_DRIVE_POWER;
