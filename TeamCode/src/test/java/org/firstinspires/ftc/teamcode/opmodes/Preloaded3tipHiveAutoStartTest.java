@@ -9,8 +9,8 @@ import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
 
 public final class Preloaded3tipHiveAutoStartTest {
   @Test public void bothEntriesAreEnabledLiveAndUseLockedAllianceAndPlayConfirmation() {
-    assertEquals("BIOBUZZ: Blue 3 Tips + Park", BluePreloaded3tipHiveAuto.class.getAnnotation(Autonomous.class).name());
-    assertEquals("BIOBUZZ: Red 3 Tips + Park", RedPreloaded3tipHiveAuto.class.getAnnotation(Autonomous.class).name());
+    assertEquals("3TipB", BluePreloaded3tipHiveAuto.class.getAnnotation(Autonomous.class).name());
+    assertEquals("3TipR", RedPreloaded3tipHiveAuto.class.getAnnotation(Autonomous.class).name());
     assertNull(BluePreloaded3tipHiveAuto.class.getAnnotation(Disabled.class));
     assertNull(RedPreloaded3tipHiveAuto.class.getAnnotation(Disabled.class));
     assertEquals(Alliance.BLUE, new BluePreloaded3tipHiveAuto().initialAlliance());

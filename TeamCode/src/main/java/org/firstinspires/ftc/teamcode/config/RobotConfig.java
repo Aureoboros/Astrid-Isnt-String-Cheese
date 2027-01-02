@@ -260,6 +260,9 @@ public final class RobotConfig {
     // Defaults use the R102 maximum. Measure these before using the BIOBUZZ field presets.
     public static final double START_LENGTH_INCHES = 18.0;
     public static final double START_WIDTH_INCHES = 18.0;
+    /** Measured autonomous-INIT MegaTag correction: reported -69 Y is physical -63 Y. */
+    public static final double INIT_LIMELIGHT_X_OFFSET_INCHES = 0.0;
+    public static final double INIT_LIMELIGHT_Y_OFFSET_INCHES = 6.0;
     public static final double POSITION_TOLERANCE_INCHES = 1.5;
     public static final double HEADING_TOLERANCE_DEGREES = 2.0;
     public static final double MAX_DRIVE_POWER = 0.6;

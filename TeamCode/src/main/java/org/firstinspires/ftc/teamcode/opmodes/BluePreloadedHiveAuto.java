@@ -8,7 +8,7 @@ import org.firstinspires.ftc.teamcode.navigation.HiveAutoRoute;
 import org.firstinspires.ftc.teamcode.navigation.PreloadedHiveAutoRoute;
 
 /** Blue wall start; tip side 1 with preloads, then tip side 2 using garden and flower 2 refills. */
-@Autonomous(name = "BIOBUZZ: Blue 2 Tips + Park", group = "Competition")
+@Autonomous(name = "2TipB", group = "Competition")
 public final class BluePreloadedHiveAuto extends BiobuzzHiveAuto {
   @Override protected Alliance initialAlliance() { return Alliance.BLUE; }
   @Override protected boolean allowAllianceSelection() { return false; }

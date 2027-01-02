@@ -56,6 +56,7 @@ the custom XML profile keeps Expansion motor port 2. See [Shooter setup](SHOOTER
 
 | Controls / OpMode | Where to edit |
 | --- | --- |
+| Autonomous INIT Limelight pose offset | `RobotConfig.Autonomous.INIT_LIMELIGHT_X_OFFSET_INCHES = 0` and `INIT_LIMELIGHT_Y_OFFSET_INCHES = 6` correct the stable mapped pose before it anchors Pinpoint. This applies to autonomous INIT localization only; configured route points and teleop A resets are unchanged. |
 | Tournament entries | Both share the [current tournament controls](TOURNAMENT_CONTROLS.md). TeleOpTourney retains alliance/auto-end pose selection and intake ON at Play; TeleTourney starts intake in HOLD. TeleTourney, TeleTourneyDouble and TeleOpTourney all use an 80% drive cap. |
 | Shared driving: left stick Y forward/back, X strafe, triggers rotate | [DualGamepadDriveControls.java](../TeamCode/src/main/java/org/firstinspires/ftc/teamcode/control/DualGamepadDriveControls.java): `read(...)`, `fromInputs(...)`, deadband and rotation shaping. Gamepad 1 takes priority while active. TeleTourney converts right/CW commands to Pedro's left/CCW convention. |
 | TeleTourney drive power limit | `RobotConfig.TeleTourney.MAX_DRIVE_POWER = 0.80` caps drive/strafe/rotation and push recovery at 80% in TeleTourney, TeleTourneyDouble and TeleOpTourney (`RobotConfig.TeleOpTourney.MAX_DRIVE_POWER` aliases the shared cap). `TeleTourney` applies it through Pedro's `setMaxPower(...)`; telemetry shows the limit. Set to `1.0` to restore full power. |
@@ -276,7 +277,7 @@ and brake. See [placement details](NINE_RED_AUTO.md).
 
 ## Red / Blue three-tip autos
 
-Driver Station **BIOBUZZ: Red 3 Tips + Park** / **Blue 3 Tips + Park** are enabled
+Driver Station **3TipR** / **3TipB** are enabled
 by `RedPreloaded3tipHiveAuto.java` / `BluePreloaded3tipHiveAuto.java`. Shared settings
 are in `Preloaded3tipHiveAuto.java`; `Preloaded3tipHiveAutoRoute.java` defines:
 preloads to side 1 → garden → side 2 → flower 2 → side 2 → field at wall midpoint

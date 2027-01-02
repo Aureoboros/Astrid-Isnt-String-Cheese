@@ -1,6 +1,6 @@
 # Blue auto positions
 
-Current OpMode: **BIOBUZZ: Blue 2 Tips + Park**. Start box: `BLUE_E6_FAR`, right edge aligned while facing into the field.
+Current OpMode: **2TipB**. Start box: `BLUE_E6_FAR`, right edge aligned while facing into the field.
 Coordinates are the robot center in inches from field center `(0, 0)`. +X points
 toward the Blue side; +Y points away from the audience. Heading 0° faces +X,
 90° faces +Y, 180° faces −X, and −90° faces the audience (−Y).

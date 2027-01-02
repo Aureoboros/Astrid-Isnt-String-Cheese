@@ -6,8 +6,7 @@ The PNG comes from compiled production waypoints, including the final parking le
 after the third tip attempt. Regenerate after building TeamCode with
 `python tools/diagrams/three_tip.py` (requires Pillow and Android Studio's Java).
 
-Enabled Driver Station entries: **BIOBUZZ: Blue 3 Tips + Park** and
-**BIOBUZZ: Red 3 Tips + Park**. Alliance is locked; Play confirms the displayed
+Enabled Driver Station entries: **3TipB** and **3TipR**. Alliance is locked; Play confirms the displayed
 right-aligned B1/E6 start. The existing 1-tip, two-tip and backup routes are unchanged.
 
 | Order | Action | Planned result |

@@ -3,7 +3,7 @@
 For the three-batch route that shoots only at hive 1, select **AutoBBackup** or
 **AutoRBackup**; see [backup autos](BIOBUZZ_BACKUP_AUTO.md).
 
-Select **BIOBUZZ: Blue 2 Tips + Park** or **BIOBUZZ: Red 2 Tips + Park** on
+Select **2TipB** or **2TipR** on
 the Driver Station. Their alliance is locked by the selected OpMode. Place the robot
 at the displayed start; pressing **Play confirms placement and starts the route**.
 No A-button confirmation is required, and A has no effect during INIT in these entries.
@@ -16,6 +16,10 @@ Pinpoint odometry continues updating during this wait, so an externally moved ro
 retains that displacement relative to the finalized field anchor. Play uses this live
 vision-anchored Pinpoint pose. If vision never finalizes, Play falls back to the configured
 Red/Blue start. Changing alliance in a selectable OpMode clears the latch and reacquires.
+The accepted autonomous INIT MegaTag pose applies the measured translation correction
+`X + 0`, `Y + 6 inches` from `RobotConfig.Autonomous`; this converts the observed
+`(-33,-69)` camera result to the measured `(-33,-63)` robot-center start. This offset
+is auto-INIT-only and does not alter route coordinates or teleop pose resets.
 
 ![Red and Blue two-tip autonomous paths](media/BIOBUZZ_TWO_TIP_PATH.png)
 

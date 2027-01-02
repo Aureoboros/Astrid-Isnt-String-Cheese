@@ -61,7 +61,9 @@ public final class BiobuzzFieldAuto extends LinearOpMode {
     initLocalizer = new AutonomousInitPoseLocalizer(RobotConfig.TeleTourney.POSE_RESET_FRAMES,
         RobotConfig.TeleTourney.POSE_RESET_TIMEOUT_SECONDS,
         RobotConfig.TeleTourney.POSE_RESET_SPREAD_INCHES,
-        RobotConfig.TeleTourney.POSE_RESET_HEADING_SPREAD_DEGREES, 72);
+        RobotConfig.TeleTourney.POSE_RESET_HEADING_SPREAD_DEGREES, 72,
+        RobotConfig.Autonomous.INIT_LIMELIGHT_X_OFFSET_INCHES,
+        RobotConfig.Autonomous.INIT_LIMELIGHT_Y_OFFSET_INCHES);
     initLocalizer.reset(System.nanoTime() / 1e9);
     try {
       tags = new AprilTagTracker(hardwareMap);

@@ -23,6 +23,20 @@ public final class AutonomousInitPoseLocalizerTest {
     assertTrue(init.getStatus().contains("FINALIZED"));
   }
 
+  @Test public void measuredAutoInitOffsetCorrectsMinus69ToPhysicalMinus63() {
+    AutonomousInitPoseLocalizer init = new AutonomousInitPoseLocalizer(2, 4, 2, 5, 72,
+        0, 6);
+    init.reset(0);
+    assertNull(init.update(.1, true, true, true, 1,
+        pose(-33, -63, 90), pose(-33, -69, 90)));
+    PoseEstimate correction = init.update(.2, true, true, true, 2,
+        pose(-33, -63, 90), pose(-33, -69, 90));
+    assertNotNull(correction);
+    assertEquals(-33, correction.getX(), 1e-9);
+    assertEquals(-63, correction.getY(), 1e-9);
+    assertEquals(90, correction.getHeadingDegrees(), 1e-9);
+  }
+
   @Test public void firstAcceptedPoseIsLatchedWithoutFurtherSampling() {
     AutonomousInitPoseLocalizer init = new AutonomousInitPoseLocalizer(2, 4, 2, 5, 72);
     init.reset(0);

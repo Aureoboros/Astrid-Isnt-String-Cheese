@@ -12,15 +12,18 @@ public final class CompetitionRegistrationTest {
   @Test public void pulledAutosHaveDistinctEnabledDriverStationEntries() {
     Set<String> names = new HashSet<>();
     for (Class<?> auto : new Class<?>[] {BluePreloadedHiveAuto.class,
-        RedPreloadedHiveAuto.class, EightJustEight.class, FortyEight.class,
+        RedPreloadedHiveAuto.class, BluePreloaded3tipHiveAuto.class,
+        RedPreloaded3tipHiveAuto.class, EightJustEight.class, FortyEight.class,
         AutoBBackup.class, AutoRBackup.class}) {
       assertNull(auto.getAnnotation(Disabled.class));
       Autonomous annotation = auto.getAnnotation(Autonomous.class);
       assertNotNull(annotation);
       assertTrue("Duplicate Driver Station name: " + annotation.name(), names.add(annotation.name()));
     }
-    assertTrue(names.contains("BIOBUZZ: Red 2 Tips + Park"));
-    assertTrue(names.contains("BIOBUZZ: Blue 2 Tips + Park"));
+    assertTrue(names.contains("2TipR"));
+    assertTrue(names.contains("2TipB"));
+    assertTrue(names.contains("3TipR"));
+    assertTrue(names.contains("3TipB"));
     assertTrue(names.contains("AutoBBackup"));
     assertTrue(names.contains("AutoRBackup"));
   }

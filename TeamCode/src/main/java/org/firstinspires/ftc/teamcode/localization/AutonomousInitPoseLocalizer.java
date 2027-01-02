@@ -9,14 +9,29 @@ public final class AutonomousInitPoseLocalizer {
   private static final double RETRY_DELAY_SECONDS = 0.25;
 
   private final AbsolutePoseReset samples;
+  private final double fieldXOffsetInches;
+  private final double fieldYOffsetInches;
   private double nextAttemptSeconds;
   private double lastAppliedSeconds = Double.NaN;
   private PoseEstimate lastApplied;
 
   public AutonomousInitPoseLocalizer(int requiredFrames, double timeoutSeconds,
       double spreadInches, double headingSpreadDegrees, double fieldHalfSizeInches) {
+    this(requiredFrames, timeoutSeconds, spreadInches, headingSpreadDegrees,
+        fieldHalfSizeInches, 0, 0);
+  }
+
+  /** Applies measured camera/map translation bias before the pose is latched into Pinpoint. */
+  public AutonomousInitPoseLocalizer(int requiredFrames, double timeoutSeconds,
+      double spreadInches, double headingSpreadDegrees, double fieldHalfSizeInches,
+      double fieldXOffsetInches, double fieldYOffsetInches) {
+    if (!Double.isFinite(fieldXOffsetInches) || !Double.isFinite(fieldYOffsetInches)) {
+      throw new IllegalArgumentException("INIT field-pose offsets must be finite");
+    }
     samples = new AbsolutePoseReset(requiredFrames, timeoutSeconds, spreadInches,
         headingSpreadDegrees, fieldHalfSizeInches);
+    this.fieldXOffsetInches = fieldXOffsetInches;
+    this.fieldYOffsetInches = fieldYOffsetInches;
   }
 
   /** Discard an old alliance/start solution and immediately start acquiring the new placement. */
@@ -42,8 +57,12 @@ public final class AutonomousInitPoseLocalizer {
       nextAttemptSeconds = nowSeconds + RETRY_DELAY_SECONDS;
       return null;
     }
+    PoseEstimate adjustedFieldPose = fieldPose == null ? null : new PoseEstimate(
+        fieldPose.getX() + fieldXOffsetInches,
+        fieldPose.getY() + fieldYOffsetInches,
+        fieldPose.getHeadingDegrees());
     samples.update(nowSeconds, limelightConnected, cameraReady, false,
-        frameTimestamp, odometry, fieldPose);
+        frameTimestamp, odometry, adjustedFieldPose);
     PoseEstimate correction = samples.takeCorrection();
     if (correction != null) {
       lastApplied = correction;
