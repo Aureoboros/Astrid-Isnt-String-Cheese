@@ -18,7 +18,9 @@ public final class Preloaded3tipHiveAutoRouteTest {
   @Test public void sequenceHasFiveShotsFourPickupsAndThreeTipAttemptsOnCorrectSides() {
     for (Alliance alliance : Alliance.values()) {
       Preloaded3tipHiveAutoRoute route = new Preloaded3tipHiveAutoRoute(alliance);
-      assertEquals(ORDER, route.stages()); assertEquals(5, route.continuousFeedSeconds(), 0);
+      assertEquals(ORDER, route.stages());
+      assertEquals(PreloadedHiveAutoConfig.CONTINUOUS_SHOOT_FEED_SECONDS,
+          route.continuousFeedSeconds(), 0);
       int shots = 0, pickups = 0, tips = 0, newCycles = 0;
       for (Stage stage : route.stages()) {
         if (stage.isPickup()) { pickups++; continue; }
@@ -129,7 +131,11 @@ public final class Preloaded3tipHiveAutoRouteTest {
         assertEquals(alliance == Alliance.RED ? -61 : 61, sim.current.getX(), 0);
         assertEquals(alliance == Alliance.RED ? 24 : -24, sim.current.getY(), 0);
         for (HiveRouteMovementSimulator.StageTiming timing : sim.stageTimings) {
-          if (!timing.stage.isPickup()) { assertTrue(timing.completed - timing.approachEnded >= 5); }
+          if (!timing.stage.isPickup()) {
+            double dwell = timing.completed - timing.approachEnded;
+            assertTrue(dwell >= sim.route.continuousFeedSeconds());
+            assertTrue(dwell < sim.route.continuousFeedSeconds() + .5);
+          }
           if (timing.stage == Stage.GARDEN_PICKUP) {
             assertEquals(2, timing.completed - timing.approachEnded, .021);
           }

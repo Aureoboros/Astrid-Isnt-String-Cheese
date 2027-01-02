@@ -5,7 +5,7 @@ import org.firstinspires.ftc.teamcode.navigation.BiobuzzFieldMap.Alliance;
 import org.firstinspires.ftc.teamcode.navigation.HiveAutoRoute;
 import org.firstinspires.ftc.teamcode.navigation.Preloaded3tipHiveAutoRoute;
 
-/** Shared live mechanism controls and five-second continuous batches for three tip attempts. */
+/** Shared live mechanism controls and two-tip-matched continuous batches for three tip attempts. */
 public abstract class Preloaded3tipHiveAuto extends BackupHiveAutoBase {
   @Override protected HiveAutoRoute createRoute(Alliance alliance) { return new Preloaded3tipHiveAutoRoute(alliance); }
   @Override protected boolean canRunRoute() { return Preloaded3tipHiveAutoConfig.canRun(); }

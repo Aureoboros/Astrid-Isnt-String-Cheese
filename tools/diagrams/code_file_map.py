@@ -105,7 +105,7 @@ card(60, 745, 830, 330, "TELEOP COORDINATOR", [
 
 card(920, 745, 890, 330, "AUTO COORDINATOR", [
     ("opmodes/BiobuzzHiveAuto.java", "Shared movement, pickups, shooting, recovery and parking"),
-    ("opmodes/Preloaded3tipHiveAuto.java", "3-tip overrides: five-second shots and field pickup"),
+    ("opmodes/Preloaded3tipHiveAuto.java", "3-tip overrides: 2-tip-matched shots and field pickup"),
     ("opmodes/BackupHiveAutoBase.java", "Shared one-tip/backup mechanism behavior"),
     ("control/AutoStageRecovery.java", "Continue/skip behavior after a failed stage"),
 ], "#f2edff", "#7254b3")

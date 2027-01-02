@@ -3,7 +3,9 @@ package org.firstinspires.ftc.teamcode.config;
 /** Extra settings for five shooting batches targeting three hive tips. */
 public final class Preloaded3tipHiveAutoConfig {
   private Preloaded3tipHiveAutoConfig() {}
-  public static final double SHOOT_FEED_SECONDS = 5;
+  /** Keep every 3-tip shooting phase identical to the primary 2-tip continuous feed. */
+  public static final double SHOOT_FEED_SECONDS =
+      PreloadedHiveAutoConfig.CONTINUOUS_SHOOT_FEED_SECONDS;
   /** Stop with the front of the 18-inch robot this far from the side wall. */
   public static final double FIELD_PICKUP_WALL_CLEARANCE_INCHES = 3;
   /** Robot-center target at the midpoint of the Red side wall; Blue is rotated 180 degrees. */
